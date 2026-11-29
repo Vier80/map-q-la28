@@ -1,5 +1,5 @@
 {
- "simulazione": "2026-11-05 10:31",
+ "simulazione": "2026-11-29 14:34",
  "eventi": {
   "Men's Singles": {
    "nome": "Singolare maschile",
@@ -7,7 +7,7 @@
    "per_voce": 1,
    "genere": "M",
    "tipo": "singolare",
-   "classifica": "2026-11-05",
+   "classifica": "2026-11-29",
    "voci": [
     {
      "pos": 1,
@@ -16,7 +16,7 @@
      "noc": "GER",
      "stato": "Qualificato",
      "via": "Ammissione diretta (ranking singolare)",
-     "dettagli": "singolare 1, doppio 105"
+     "dettagli": "singolare 1, doppio 106"
     },
     {
      "pos": 2,
@@ -43,7 +43,7 @@
      "noc": "USA",
      "stato": "Qualificato",
      "via": "Ammissione diretta (ranking singolare)",
-     "dettagli": "singolare 4, doppio 156"
+     "dettagli": "singolare 4, doppio 152"
     },
     {
      "pos": 5,
@@ -52,25 +52,25 @@
      "noc": "RUS",
      "stato": "Qualificato",
      "via": "Ammissione diretta (ranking singolare)",
-     "dettagli": "singolare 5, doppio 256"
+     "dettagli": "singolare 5, doppio 254"
     },
     {
      "pos": 6,
      "ranking": 6,
-     "nome": "Flavio Cobolli",
-     "noc": "ITA",
-     "stato": "Qualificato",
-     "via": "Ammissione diretta (ranking singolare)",
-     "dettagli": "singolare 6, doppio 364"
-    },
-    {
-     "pos": 7,
-     "ranking": 7,
      "nome": "Arthur Fils",
      "noc": "FRA",
      "stato": "Qualificato",
      "via": "Ammissione diretta (ranking singolare)",
-     "dettagli": "singolare 7"
+     "dettagli": "singolare 6"
+    },
+    {
+     "pos": 7,
+     "ranking": 7,
+     "nome": "Flavio Cobolli",
+     "noc": "ITA",
+     "stato": "Qualificato",
+     "via": "Ammissione diretta (ranking singolare)",
+     "dettagli": "singolare 7, doppio 359"
     },
     {
      "pos": 8,
@@ -84,8 +84,8 @@
     {
      "pos": 9,
      "ranking": 9,
-     "nome": "Alex de Minaur",
-     "noc": "AUS",
+     "nome": "Taylor Fritz",
+     "noc": "USA",
      "stato": "Qualificato",
      "via": "Ammissione diretta (ranking singolare)",
      "dettagli": "singolare 9"
@@ -97,82 +97,91 @@
      "noc": "ESP",
      "stato": "Qualificato",
      "via": "Ammissione diretta (ranking singolare)",
-     "dettagli": "singolare 10, doppio 358"
+     "dettagli": "singolare 10, doppio 353"
     },
     {
      "pos": 11,
      "ranking": 11,
-     "nome": "Novak Djoković",
-     "noc": "SRB",
+     "nome": "Alex de Minaur",
+     "noc": "AUS",
      "stato": "Qualificato",
      "via": "Ammissione diretta (ranking singolare)",
-     "dettagli": "singolare 11, doppio 571"
+     "dettagli": "singolare 11"
     },
     {
      "pos": 12,
      "ranking": 12,
-     "nome": "Taylor Fritz",
-     "noc": "USA",
+     "nome": "Novak Djoković",
+     "noc": "SRB",
      "stato": "Qualificato",
      "via": "Ammissione diretta (ranking singolare)",
-     "dettagli": "singolare 12"
+     "dettagli": "singolare 12, doppio 569"
     },
     {
      "pos": 13,
      "ranking": 13,
-     "nome": "Félix Auger-Aliassime",
-     "noc": "CAN",
-     "stato": "Qualificato",
-     "via": "Ammissione diretta (ranking singolare)",
-     "dettagli": "singolare 13, doppio 573"
-    },
-    {
-     "pos": 14,
-     "ranking": 14,
      "nome": "Tommy Paul",
      "noc": "USA",
      "stato": "Qualificato",
      "via": "Ammissione diretta (ranking singolare)",
-     "dettagli": "singolare 14"
+     "dettagli": "singolare 13"
     },
     {
-     "pos": 15,
-     "ranking": 15,
+     "pos": 14,
+     "ranking": 14,
      "nome": "Jiří Lehečka",
      "noc": "CZE",
      "stato": "Qualificato",
      "via": "Ammissione diretta (ranking singolare)",
-     "dettagli": "singolare 15, doppio 362"
+     "dettagli": "singolare 14, doppio 357"
     },
     {
-     "pos": 16,
-     "ranking": 16,
+     "pos": 15,
+     "ranking": 15,
      "nome": "Jakub Menšík",
      "noc": "CZE",
      "stato": "Qualificato",
      "via": "Ammissione diretta (ranking singolare)",
-     "dettagli": "singolare 16, doppio 579"
+     "dettagli": "singolare 15, doppio 577"
     },
     {
-     "pos": 17,
-     "ranking": 17,
+     "pos": 16,
+     "ranking": 16,
      "nome": "Alejandro Davidovich Fokina",
      "noc": "ESP",
      "stato": "Qualificato",
      "via": "Ammissione diretta (ranking singolare)",
-     "dettagli": "singolare 17"
+     "dettagli": "singolare 16"
+    },
+    {
+     "pos": 17,
+     "ranking": 17,
+     "nome": "Félix Auger-Aliassime",
+     "noc": "CAN",
+     "stato": "Qualificato",
+     "via": "Ammissione diretta (ranking singolare)",
+     "dettagli": "singolare 17, doppio 571"
     },
     {
      "pos": 18,
+     "ranking": 18,
+     "nome": "Casper Ruud",
+     "noc": "NOR",
+     "stato": "Qualificato",
+     "via": "Ammissione diretta (ranking singolare)",
+     "dettagli": "singolare 18, doppio 576"
+    },
+    {
+     "pos": 19,
      "ranking": 20,
      "nome": "Francisco Cerúndolo",
      "noc": "ARG",
      "stato": "Qualificato",
      "via": "Ammissione diretta (ranking singolare)",
-     "dettagli": "singolare 20"
+     "dettagli": "singolare 20, doppio 122"
     },
     {
-     "pos": 19,
+     "pos": 20,
      "ranking": 21,
      "nome": "Luciano Darderi",
      "noc": "ITA",
@@ -181,58 +190,49 @@
      "dettagli": "singolare 21, doppio 191"
     },
     {
-     "pos": 20,
-     "ranking": 22,
+     "pos": 21,
+     "ranking": 23,
      "nome": "Andrey Rublev",
      "noc": "RUS",
      "stato": "Qualificato",
      "via": "Ammissione diretta (ranking singolare)",
-     "dettagli": "singolare 22, doppio 218"
-    },
-    {
-     "pos": 21,
-     "ranking": 23,
-     "nome": "Casper Ruud",
-     "noc": "NOR",
-     "stato": "Qualificato",
-     "via": "Ammissione diretta (ranking singolare)",
-     "dettagli": "singolare 23, doppio 578"
+     "dettagli": "singolare 23, doppio 222"
     },
     {
      "pos": 22,
      "ranking": 24,
-     "nome": "Lorenzo Musetti",
-     "noc": "ITA",
-     "stato": "Qualificato",
-     "via": "Ammissione diretta (ranking singolare)",
-     "dettagli": "singolare 24, doppio 211"
-    },
-    {
-     "pos": 23,
-     "ranking": 25,
      "nome": "Karen Khachanov",
      "noc": "RUS",
      "stato": "Qualificato",
      "via": "Ammissione diretta (ranking singolare)",
-     "dettagli": "singolare 25, doppio 219"
+     "dettagli": "singolare 24, doppio 223"
     },
     {
-     "pos": 24,
-     "ranking": 26,
+     "pos": 23,
+     "ranking": 25,
      "nome": "Alexander Bublik",
      "noc": "KAZ",
      "stato": "Qualificato",
      "via": "Ammissione diretta (ranking singolare)",
-     "dettagli": "singolare 26, doppio 202"
+     "dettagli": "singolare 25, doppio 206"
     },
     {
-     "pos": 25,
-     "ranking": 27,
+     "pos": 24,
+     "ranking": 26,
      "nome": "Valentin Vacherot",
      "noc": "MON",
      "stato": "Qualificato",
      "via": "Ammissione diretta (ranking singolare)",
-     "dettagli": "singolare 27, doppio 112"
+     "dettagli": "singolare 26, doppio 118"
+    },
+    {
+     "pos": 25,
+     "ranking": 27,
+     "nome": "Lorenzo Musetti",
+     "noc": "ITA",
+     "stato": "Qualificato",
+     "via": "Ammissione diretta (ranking singolare)",
+     "dettagli": "singolare 27, doppio 214"
     },
     {
      "pos": 26,
@@ -246,29 +246,29 @@
     {
      "pos": 27,
      "ranking": 29,
-     "nome": "Hubert Hurkacz",
-     "noc": "POL",
-     "stato": "Qualificato",
-     "via": "Ammissione diretta (ranking singolare)",
-     "dettagli": "singolare 29, doppio 886"
-    },
-    {
-     "pos": 28,
-     "ranking": 30,
-     "nome": "Alejandro Tabilo",
-     "noc": "CHI",
-     "stato": "Qualificato",
-     "via": "Ammissione diretta (ranking singolare)",
-     "dettagli": "singolare 30, doppio 175"
-    },
-    {
-     "pos": 29,
-     "ranking": 31,
      "nome": "Tomás Martín Etcheverry",
      "noc": "ARG",
      "stato": "Qualificato",
      "via": "Ammissione diretta (ranking singolare)",
-     "dettagli": "singolare 31"
+     "dettagli": "singolare 29, doppio 82"
+    },
+    {
+     "pos": 28,
+     "ranking": 30,
+     "nome": "Hubert Hurkacz",
+     "noc": "POL",
+     "stato": "Qualificato",
+     "via": "Ammissione diretta (ranking singolare)",
+     "dettagli": "singolare 30, doppio 884"
+    },
+    {
+     "pos": 29,
+     "ranking": 31,
+     "nome": "Alejandro Tabilo",
+     "noc": "CHI",
+     "stato": "Qualificato",
+     "via": "Ammissione diretta (ranking singolare)",
+     "dettagli": "singolare 31, doppio 175"
     },
     {
      "pos": 30,
@@ -286,25 +286,25 @@
      "noc": "PER",
      "stato": "Qualificato",
      "via": "Ammissione diretta (ranking singolare)",
-     "dettagli": "singolare 33, doppio 418"
+     "dettagli": "singolare 33, doppio 419"
     },
     {
      "pos": 32,
      "ranking": 34,
+     "nome": "Luca Van Assche",
+     "noc": "FRA",
+     "stato": "Qualificato",
+     "via": "Ammissione diretta (ranking singolare)",
+     "dettagli": "singolare 34, doppio 581"
+    },
+    {
+     "pos": 33,
+     "ranking": 36,
      "nome": "Stefanos Tsitsipas",
      "noc": "GRE",
      "stato": "Qualificato",
      "via": "Ammissione diretta (ranking singolare)",
-     "dettagli": "singolare 34, doppio 258"
-    },
-    {
-     "pos": 33,
-     "ranking": 37,
-     "nome": "Botic van de Zandschulp",
-     "noc": "NED",
-     "stato": "Qualificato",
-     "via": "Ammissione diretta (ranking singolare)",
-     "dettagli": "singolare 37, doppio 171"
+     "dettagli": "singolare 36, doppio 256"
     },
     {
      "pos": 34,
@@ -322,25 +322,25 @@
      "noc": "GER",
      "stato": "Qualificato",
      "via": "Ammissione diretta (ranking singolare)",
-     "dettagli": "singolare 39, doppio 212"
+     "dettagli": "singolare 39, doppio 215"
     },
     {
      "pos": 36,
      "ranking": 40,
-     "nome": "Zizou Bergs",
-     "noc": "BEL",
+     "nome": "Botic van de Zandschulp",
+     "noc": "NED",
      "stato": "Qualificato",
      "via": "Ammissione diretta (ranking singolare)",
-     "dettagli": "singolare 40, doppio 396"
+     "dettagli": "singolare 40, doppio 171"
     },
     {
      "pos": 37,
      "ranking": 41,
-     "nome": "João Fonseca",
-     "noc": "BRA",
+     "nome": "Nuno Borges",
+     "noc": "POR",
      "stato": "Qualificato",
      "via": "Ammissione diretta (ranking singolare)",
-     "dettagli": "singolare 41, doppio 110"
+     "dettagli": "singolare 41, doppio 306"
     },
     {
      "pos": 38,
@@ -354,47 +354,47 @@
     {
      "pos": 39,
      "ranking": 44,
-     "nome": "Arthur Géa",
-     "noc": "FRA",
+     "nome": "Zizou Bergs",
+     "noc": "BEL",
      "stato": "Qualificato",
      "via": "Ammissione diretta (ranking singolare)",
-     "dettagli": "singolare 44"
+     "dettagli": "singolare 44, doppio 392"
     },
     {
      "pos": 40,
      "ranking": 45,
-     "nome": "Cameron Norrie",
-     "noc": "GBR",
-     "stato": "Qualificato",
-     "via": "Ammissione diretta (ranking singolare)",
-     "dettagli": "singolare 45"
-    },
-    {
-     "pos": 41,
-     "ranking": 46,
      "nome": "Quentin Halys",
      "noc": "FRA",
      "stato": "Qualificato",
      "via": "Ammissione diretta (ranking singolare)",
-     "dettagli": "singolare 46, doppio 65"
+     "dettagli": "singolare 45, doppio 37"
+    },
+    {
+     "pos": 41,
+     "ranking": 46,
+     "nome": "João Fonseca",
+     "noc": "BRA",
+     "stato": "Qualificato",
+     "via": "Ammissione diretta (ranking singolare)",
+     "dettagli": "singolare 46, doppio 115"
     },
     {
      "pos": 42,
-     "ranking": 48,
-     "nome": "Mariano Navone",
+     "ranking": 47,
+     "nome": "Thiago Agustín Tirante",
      "noc": "ARG",
      "stato": "Qualificato",
      "via": "Ammissione diretta (ranking singolare)",
-     "dettagli": "singolare 48"
+     "dettagli": "singolare 47, doppio 276"
     },
     {
      "pos": 43,
      "ranking": 49,
-     "nome": "Nuno Borges",
-     "noc": "POR",
+     "nome": "Mariano Navone",
+     "noc": "ARG",
      "stato": "Qualificato",
      "via": "Ammissione diretta (ranking singolare)",
-     "dettagli": "singolare 49, doppio 307"
+     "dettagli": "singolare 49"
     },
     {
      "pos": 44,
@@ -417,8 +417,8 @@
     {
      "pos": 46,
      "ranking": 52,
-     "nome": "Sebastián Báez",
-     "noc": "ARG",
+     "nome": "Cameron Norrie",
+     "noc": "GBR",
      "stato": "Qualificato",
      "via": "Ammissione diretta (ranking singolare)",
      "dettagli": "singolare 52"
@@ -435,101 +435,101 @@
     {
      "pos": 48,
      "ranking": 56,
-     "nome": "Adolfo Daniel Vallejo",
-     "noc": "PAR",
-     "stato": "Qualificato",
-     "via": "Ammissione diretta (ranking singolare)",
-     "dettagli": "singolare 56, doppio 540"
-    },
-    {
-     "pos": 49,
-     "ranking": 57,
      "nome": "Jaime Faria",
      "noc": "POR",
      "stato": "Qualificato",
      "via": "Ammissione diretta (ranking singolare)",
-     "dettagli": "singolare 57, doppio 446"
+     "dettagli": "singolare 56, doppio 453"
+    },
+    {
+     "pos": 49,
+     "ranking": 58,
+     "nome": "Rinky Hijikata",
+     "noc": "AUS",
+     "stato": "Qualificato",
+     "via": "Ammissione diretta (ranking singolare)",
+     "dettagli": "singolare 58, doppio 181"
     },
     {
      "pos": 50,
-     "ranking": 58,
-     "nome": "Yannick Hanfmann",
-     "noc": "GER",
-     "stato": "Qualificato",
-     "via": "Ammissione diretta (ranking singolare)",
-     "dettagli": "singolare 58, doppio 279"
-    },
-    {
-     "pos": 51,
-     "ranking": 60,
-     "nome": "Miomir Kecmanović",
-     "noc": "SRB",
-     "stato": "Qualificato",
-     "via": "Ammissione diretta (ranking singolare)",
-     "dettagli": "singolare 60"
-    },
-    {
-     "pos": 52,
-     "ranking": 61,
-     "nome": "Fábián Marozsán",
-     "noc": "HUN",
-     "stato": "Qualificato",
-     "via": "Ammissione diretta (ranking singolare)",
-     "dettagli": "singolare 61"
-    },
-    {
-     "pos": 53,
-     "ranking": 62,
-     "nome": "Vít Kopřiva",
-     "noc": "CZE",
-     "stato": "Qualificato",
-     "via": "Ammissione diretta (ranking singolare)",
-     "dettagli": "singolare 62, doppio 580"
-    },
-    {
-     "pos": 54,
-     "ranking": 63,
-     "nome": "Daniel Altmaier",
-     "noc": "GER",
-     "stato": "Qualificato",
-     "via": "Ammissione diretta (ranking singolare)",
-     "dettagli": "singolare 63, doppio 200"
-    },
-    {
-     "pos": 55,
-     "ranking": 69,
+     "ranking": 59,
      "nome": "Tomáš Macháč",
      "noc": "CZE",
      "stato": "Qualificato",
      "via": "Ammissione diretta (ranking singolare)",
-     "dettagli": "singolare 69, doppio 245"
+     "dettagli": "singolare 59, doppio 241"
+    },
+    {
+     "pos": 51,
+     "ranking": 61,
+     "nome": "Adolfo Daniel Vallejo",
+     "noc": "PAR",
+     "stato": "Qualificato",
+     "via": "Ammissione diretta (ranking singolare)",
+     "dettagli": "singolare 61, doppio 542"
+    },
+    {
+     "pos": 52,
+     "ranking": 63,
+     "nome": "Fábián Marozsán",
+     "noc": "HUN",
+     "stato": "Qualificato",
+     "via": "Ammissione diretta (ranking singolare)",
+     "dettagli": "singolare 63, doppio 257"
+    },
+    {
+     "pos": 53,
+     "ranking": 64,
+     "nome": "Miomir Kecmanović",
+     "noc": "SRB",
+     "stato": "Qualificato",
+     "via": "Ammissione diretta (ranking singolare)",
+     "dettagli": "singolare 64"
+    },
+    {
+     "pos": 54,
+     "ranking": 67,
+     "nome": "Yannick Hanfmann",
+     "noc": "GER",
+     "stato": "Qualificato",
+     "via": "Ammissione diretta (ranking singolare)",
+     "dettagli": "singolare 67, doppio 275"
+    },
+    {
+     "pos": 55,
+     "ranking": 69,
+     "nome": "Vít Kopřiva",
+     "noc": "CZE",
+     "stato": "Qualificato",
+     "via": "Ammissione diretta (ranking singolare)",
+     "dettagli": "singolare 69, doppio 578"
     },
     {
      "pos": 56,
-     "ranking": 70,
-     "nome": "James Duckworth",
-     "noc": "AUS",
+     "ranking": 72,
+     "nome": "Daniel Altmaier",
+     "noc": "GER",
      "stato": "Qualificato",
      "via": "Ammissione diretta (ranking singolare)",
-     "dettagli": "singolare 70"
+     "dettagli": "singolare 72, doppio 200"
     },
     {
      "pos": 57,
-     "ranking": 71,
-     "nome": "Roman Safiullin",
-     "noc": "RUS",
+     "ranking": 73,
+     "nome": "Alex Molčan",
+     "noc": "SVK",
      "stato": "Qualificato",
      "via": "Paese ospitante (riassegnato: un atleta USA e' gia' qualificato)",
-     "dettagli": "singolare 71"
+     "dettagli": "singolare 73"
     },
     {
      "pos": 58,
-     "ranking": 85,
+     "ranking": 86,
      "nome": "Coleman Wong",
      "noc": "HKG",
      "stato": "Qualificato",
      "via": "Continentale - 2026 Asian Games",
-     "dettagli": "singolare 85, doppio 885"
+     "dettagli": "singolare 86, doppio 883"
     },
     {
      "pos": 59,
@@ -560,21 +560,21 @@
     },
     {
      "pos": 62,
-     "ranking": 96,
+     "ranking": 101,
      "nome": "Marin Čilić",
      "noc": "CRO",
      "stato": "Qualificato",
      "via": "Campione Slam/olimpico (1 titolo)",
-     "dettagli": "singolare 96"
+     "dettagli": "singolare 101"
     },
     {
      "pos": 63,
-     "ranking": 77,
-     "nome": "Hamad Medjedović",
-     "noc": "SRB",
+     "ranking": 74,
+     "nome": "Roman Safiullin",
+     "noc": "RUS",
      "stato": "Qualificato",
      "via": "Posto campioni riassegnato (primo escluso in classifica)",
-     "dettagli": "singolare 77"
+     "dettagli": "singolare 74"
     },
     {
      "pos": 64,
@@ -588,74 +588,74 @@
     {
      "pos": 101,
      "ranking": 78,
-     "nome": "Alex Molčan",
-     "noc": "SVK",
+     "nome": "Hamad Medjedović",
+     "noc": "SRB",
      "stato": "Riserva",
      "via": "Prima riserva n.1",
      "dettagli": "singolare 78"
     },
     {
      "pos": 102,
-     "ranking": 82,
+     "ranking": 81,
      "nome": "Kamil Majchrzak",
      "noc": "POL",
      "stato": "Riserva",
      "via": "Riserva n.2",
-     "dettagli": "singolare 82"
+     "dettagli": "singolare 81"
     },
     {
      "pos": 103,
-     "ranking": 83,
-     "nome": "Rinky Hijikata",
-     "noc": "AUS",
+     "ranking": 82,
+     "nome": "Toby Samuel",
+     "noc": "GBR",
      "stato": "Riserva",
      "via": "Riserva n.3",
-     "dettagli": "singolare 83"
+     "dettagli": "singolare 82"
     },
     {
      "pos": 104,
-     "ranking": 87,
-     "nome": "Nikoloz Basilashvili",
-     "noc": "GEO",
+     "ranking": 83,
+     "nome": "James Duckworth",
+     "noc": "AUS",
      "stato": "Riserva",
      "via": "Riserva n.4",
-     "dettagli": "singolare 87"
+     "dettagli": "singolare 83"
     },
     {
      "pos": 105,
-     "ranking": 88,
-     "nome": "Damir Džumhur",
-     "noc": "BIH",
+     "ranking": 84,
+     "nome": "Nikoloz Basilashvili",
+     "noc": "GEO",
      "stato": "Riserva",
      "via": "Riserva n.5",
-     "dettagli": "singolare 88"
+     "dettagli": "singolare 84"
     },
     {
      "pos": 106,
-     "ranking": 90,
-     "nome": "Jacob Fearnley",
-     "noc": "GBR",
+     "ranking": 88,
+     "nome": "Thiago Seyboth Wild",
+     "noc": "BRA",
      "stato": "Riserva",
      "via": "Riserva n.6",
-     "dettagli": "singolare 90"
+     "dettagli": "singolare 88"
     },
     {
      "pos": 107,
-     "ranking": 92,
+     "ranking": 89,
      "nome": "Dino Prižmić",
      "noc": "CRO",
      "stato": "Riserva",
      "via": "Riserva n.7",
-     "dettagli": "singolare 92"
+     "dettagli": "singolare 89"
     },
     {
      "pos": 108,
-     "ranking": 93,
-     "nome": "Yunchaokete Bu",
-     "noc": "CHN",
+     "ranking": 90,
+     "nome": "Jacob Fearnley",
+     "noc": "GBR",
      "stato": "Riserva",
      "via": "Riserva n.8",
-     "dettagli": "singolare 93"
+     "dettagli": "singolare 90"
     }
    ]
   },
@@ -665,7 +665,7 @@
    "per_voce": 1,
    "genere": "W",
    "tipo": "singolare",
-   "classifica": "2026-11-02",
+   "classifica": "2026-11-23",
    "voci": [
     {
      "pos": 1,
@@ -679,20 +679,20 @@
     {
      "pos": 2,
      "ranking": 2,
-     "nome": "Aryna Sabalenka",
-     "noc": "BLR",
-     "stato": "Qualificato",
-     "via": "Ammissione diretta (ranking singolare)",
-     "dettagli": "singolare 2, doppio 574"
-    },
-    {
-     "pos": 3,
-     "ranking": 3,
      "nome": "Mirra Andreeva",
      "noc": "RUS",
      "stato": "Qualificato",
      "via": "Ammissione diretta (ranking singolare)",
-     "dettagli": "singolare 3, doppio 41"
+     "dettagli": "singolare 2, doppio 41"
+    },
+    {
+     "pos": 3,
+     "ranking": 3,
+     "nome": "Aryna Sabalenka",
+     "noc": "BLR",
+     "stato": "Qualificato",
+     "via": "Ammissione diretta (ranking singolare)",
+     "dettagli": "singolare 3, doppio 574"
     },
     {
      "pos": 4,
@@ -701,7 +701,7 @@
      "noc": "USA",
      "stato": "Qualificato",
      "via": "Ammissione diretta (ranking singolare)",
-     "dettagli": "singolare 4, doppio 148"
+     "dettagli": "singolare 4, doppio 149"
     },
     {
      "pos": 5,
@@ -710,7 +710,7 @@
      "noc": "USA",
      "stato": "Qualificato",
      "via": "Ammissione diretta (ranking singolare)",
-     "dettagli": "singolare 5, doppio 84"
+     "dettagli": "singolare 5, doppio 88"
     },
     {
      "pos": 6,
@@ -724,20 +724,20 @@
     {
      "pos": 7,
      "ranking": 7,
-     "nome": "Karolina Muchova",
-     "noc": "CZE",
-     "stato": "Qualificato",
-     "via": "Ammissione diretta (ranking singolare)",
-     "dettagli": "singolare 7, doppio 569"
-    },
-    {
-     "pos": 8,
-     "ranking": 8,
      "nome": "Linda Noskova",
      "noc": "CZE",
      "stato": "Qualificato",
      "via": "Ammissione diretta (ranking singolare)",
-     "dettagli": "singolare 8, doppio 40"
+     "dettagli": "singolare 7, doppio 40"
+    },
+    {
+     "pos": 8,
+     "ranking": 8,
+     "nome": "Karolina Muchova",
+     "noc": "CZE",
+     "stato": "Qualificato",
+     "via": "Ammissione diretta (ranking singolare)",
+     "dettagli": "singolare 8, doppio 566"
     },
     {
      "pos": 9,
@@ -755,7 +755,7 @@
      "noc": "UKR",
      "stato": "Qualificato",
      "via": "Ammissione diretta (ranking singolare)",
-     "dettagli": "singolare 10, doppio 137"
+     "dettagli": "singolare 10, doppio 135"
     },
     {
      "pos": 11,
@@ -764,7 +764,7 @@
      "noc": "RUS",
      "stato": "Qualificato",
      "via": "Ammissione diretta (ranking singolare)",
-     "dettagli": "singolare 11, doppio 17"
+     "dettagli": "singolare 11, doppio 18"
     },
     {
      "pos": 12,
@@ -773,7 +773,7 @@
      "noc": "POL",
      "stato": "Qualificato",
      "via": "Ammissione diretta (ranking singolare)",
-     "dettagli": "singolare 12, doppio 164"
+     "dettagli": "singolare 12, doppio 166"
     },
     {
      "pos": 13,
@@ -782,7 +782,7 @@
      "noc": "USA",
      "stato": "Qualificato",
      "via": "Ammissione diretta (ranking singolare)",
-     "dettagli": "singolare 13, doppio 76"
+     "dettagli": "singolare 13, doppio 77"
     },
     {
      "pos": 14,
@@ -791,34 +791,34 @@
      "noc": "BEL",
      "stato": "Qualificato",
      "via": "Ammissione diretta (ranking singolare)",
-     "dettagli": "singolare 14, doppio 10"
+     "dettagli": "singolare 14, doppio 12"
     },
     {
      "pos": 15,
      "ranking": 15,
-     "nome": "Sorana Cirstea",
-     "noc": "ROU",
-     "stato": "Qualificato",
-     "via": "Ammissione diretta (ranking singolare)",
-     "dettagli": "singolare 15, doppio 125"
-    },
-    {
-     "pos": 16,
-     "ranking": 16,
-     "nome": "Naomi Osaka",
-     "noc": "JPN",
-     "stato": "Qualificato",
-     "via": "Ammissione diretta (ranking singolare)",
-     "dettagli": "singolare 16"
-    },
-    {
-     "pos": 17,
-     "ranking": 17,
      "nome": "Alexandra Eala",
      "noc": "PHI",
      "stato": "Qualificato",
      "via": "Ammissione diretta (ranking singolare)",
-     "dettagli": "singolare 17, doppio 146"
+     "dettagli": "singolare 15, doppio 147"
+    },
+    {
+     "pos": 16,
+     "ranking": 16,
+     "nome": "Sorana Cirstea",
+     "noc": "ROU",
+     "stato": "Qualificato",
+     "via": "Ammissione diretta (ranking singolare)",
+     "dettagli": "singolare 16, doppio 127"
+    },
+    {
+     "pos": 17,
+     "ranking": 17,
+     "nome": "Naomi Osaka",
+     "noc": "JPN",
+     "stato": "Qualificato",
+     "via": "Ammissione diretta (ranking singolare)",
+     "dettagli": "singolare 17"
     },
     {
      "pos": 18,
@@ -827,13 +827,13 @@
      "noc": "CAN",
      "stato": "Qualificato",
      "via": "Ammissione diretta (ranking singolare)",
-     "dettagli": "singolare 18, doppio 74"
+     "dettagli": "singolare 18, doppio 75"
     },
     {
      "pos": 19,
      "ranking": 19,
-     "nome": "Belinda Bencic",
-     "noc": "SUI",
+     "nome": "Madison Keys",
+     "noc": "USA",
      "stato": "Qualificato",
      "via": "Ammissione diretta (ranking singolare)",
      "dettagli": "singolare 19"
@@ -841,38 +841,38 @@
     {
      "pos": 20,
      "ranking": 20,
-     "nome": "Victoria Mboko",
-     "noc": "CAN",
+     "nome": "Belinda Bencic",
+     "noc": "SUI",
      "stato": "Qualificato",
      "via": "Ammissione diretta (ranking singolare)",
-     "dettagli": "singolare 20, doppio 139"
+     "dettagli": "singolare 20"
     },
     {
      "pos": 21,
      "ranking": 21,
-     "nome": "Qinwen Zheng",
-     "noc": "CHN",
+     "nome": "Victoria Mboko",
+     "noc": "CAN",
      "stato": "Qualificato",
      "via": "Ammissione diretta (ranking singolare)",
-     "dettagli": "singolare 21"
+     "dettagli": "singolare 21, doppio 140"
     },
     {
      "pos": 22,
      "ranking": 22,
-     "nome": "Amanda Anisimova",
-     "noc": "USA",
+     "nome": "Qinwen Zheng",
+     "noc": "CHN",
      "stato": "Qualificato",
      "via": "Ammissione diretta (ranking singolare)",
      "dettagli": "singolare 22"
     },
     {
      "pos": 23,
-     "ranking": 23,
+     "ranking": 24,
      "nome": "Marie Bouzkova",
      "noc": "CZE",
      "stato": "Qualificato",
      "via": "Ammissione diretta (ranking singolare)",
-     "dettagli": "singolare 23, doppio 35"
+     "dettagli": "singolare 24, doppio 34"
     },
     {
      "pos": 24,
@@ -890,34 +890,34 @@
      "noc": "RUS",
      "stato": "Qualificato",
      "via": "Ammissione diretta (ranking singolare)",
-     "dettagli": "singolare 26, doppio 508"
+     "dettagli": "singolare 26, doppio 512"
     },
     {
      "pos": 26,
-     "ranking": 27,
+     "ranking": 28,
      "nome": "Anastasia Potapova",
      "noc": "AUT",
      "stato": "Qualificato",
      "via": "Ammissione diretta (ranking singolare)",
-     "dettagli": "singolare 27, doppio 426"
+     "dettagli": "singolare 28, doppio 421"
     },
     {
      "pos": 27,
      "ranking": 29,
-     "nome": "Nikola Bartunkova",
-     "noc": "CZE",
-     "stato": "Qualificato",
-     "via": "Ammissione diretta (ranking singolare)",
-     "dettagli": "singolare 29, doppio 350"
-    },
-    {
-     "pos": 28,
-     "ranking": 30,
      "nome": "Maria Sakkari",
      "noc": "GRE",
      "stato": "Qualificato",
      "via": "Ammissione diretta (ranking singolare)",
-     "dettagli": "singolare 30"
+     "dettagli": "singolare 29"
+    },
+    {
+     "pos": 28,
+     "ranking": 30,
+     "nome": "Nikola Bartunkova",
+     "noc": "CZE",
+     "stato": "Qualificato",
+     "via": "Ammissione diretta (ranking singolare)",
+     "dettagli": "singolare 30, doppio 355"
     },
     {
      "pos": 29,
@@ -926,7 +926,7 @@
      "noc": "RUS",
      "stato": "Qualificato",
      "via": "Ammissione diretta (ranking singolare)",
-     "dettagli": "singolare 32, doppio 53"
+     "dettagli": "singolare 32, doppio 55"
     },
     {
      "pos": 30,
@@ -944,16 +944,16 @@
      "noc": "ITA",
      "stato": "Qualificato",
      "via": "Ammissione diretta (ranking singolare)",
-     "dettagli": "singolare 35, doppio 25"
+     "dettagli": "singolare 35, doppio 16"
     },
     {
      "pos": 32,
-     "ranking": 36,
+     "ranking": 37,
      "nome": "Talia Gibson",
      "noc": "AUS",
      "stato": "Qualificato",
      "via": "Ammissione diretta (ranking singolare)",
-     "dettagli": "singolare 36, doppio 79"
+     "dettagli": "singolare 37, doppio 71"
     },
     {
      "pos": 33,
@@ -962,7 +962,7 @@
      "noc": "CHN",
      "stato": "Qualificato",
      "via": "Ammissione diretta (ranking singolare)",
-     "dettagli": "singolare 38, doppio 77"
+     "dettagli": "singolare 38, doppio 80"
     },
     {
      "pos": 34,
@@ -985,83 +985,83 @@
     {
      "pos": 36,
      "ranking": 43,
-     "nome": "Cristina Bucsa",
-     "noc": "ESP",
+     "nome": "Magda Linette",
+     "noc": "POL",
      "stato": "Qualificato",
      "via": "Ammissione diretta (ranking singolare)",
-     "dettagli": "singolare 43, doppio 11"
+     "dettagli": "singolare 43, doppio 176"
     },
     {
      "pos": 37,
      "ranking": 44,
+     "nome": "Cristina Bucsa",
+     "noc": "ESP",
+     "stato": "Qualificato",
+     "via": "Ammissione diretta (ranking singolare)",
+     "dettagli": "singolare 44, doppio 11"
+    },
+    {
+     "pos": 38,
+     "ranking": 45,
      "nome": "Kamilla Rakhimova",
      "noc": "UZB",
      "stato": "Qualificato",
      "via": "Ammissione diretta (ranking singolare)",
-     "dettagli": "singolare 44, doppio 171"
+     "dettagli": "singolare 45, doppio 175"
     },
     {
-     "pos": 38,
-     "ranking": 46,
+     "pos": 39,
+     "ranking": 48,
      "nome": "Kimberly Birrell",
      "noc": "AUS",
      "stato": "Qualificato",
      "via": "Ammissione diretta (ranking singolare)",
-     "dettagli": "singolare 46, doppio 119"
-    },
-    {
-     "pos": 39,
-     "ranking": 49,
-     "nome": "Katie Boulter",
-     "noc": "GBR",
-     "stato": "Qualificato",
-     "via": "Ammissione diretta (ranking singolare)",
-     "dettagli": "singolare 49, doppio 284"
+     "dettagli": "singolare 48, doppio 123"
     },
     {
      "pos": 40,
      "ranking": 50,
+     "nome": "Katie Boulter",
+     "noc": "GBR",
+     "stato": "Qualificato",
+     "via": "Ammissione diretta (ranking singolare)",
+     "dettagli": "singolare 50, doppio 294"
+    },
+    {
+     "pos": 41,
+     "ranking": 51,
      "nome": "Magdalena Frech",
      "noc": "POL",
      "stato": "Qualificato",
      "via": "Ammissione diretta (ranking singolare)",
-     "dettagli": "singolare 50, doppio 228"
-    },
-    {
-     "pos": 41,
-     "ranking": 52,
-     "nome": "Sonay Kartal",
-     "noc": "GBR",
-     "stato": "Qualificato",
-     "via": "Ammissione diretta (ranking singolare)",
-     "dettagli": "singolare 52"
+     "dettagli": "singolare 51, doppio 231"
     },
     {
      "pos": 42,
      "ranking": 53,
-     "nome": "Lilli Tagger",
-     "noc": "AUT",
+     "nome": "Sonay Kartal",
+     "noc": "GBR",
      "stato": "Qualificato",
      "via": "Ammissione diretta (ranking singolare)",
-     "dettagli": "singolare 53, doppio 198"
+     "dettagli": "singolare 53"
     },
     {
      "pos": 43,
      "ranking": 54,
+     "nome": "Lilli Tagger",
+     "noc": "AUT",
+     "stato": "Qualificato",
+     "via": "Ammissione diretta (ranking singolare)",
+     "dettagli": "singolare 54, doppio 202"
+    },
+    {
+     "pos": 44,
+     "ranking": 55,
      "nome": "Yuliia Starodubtseva",
      "noc": "UKR",
      "stato": "Qualificato",
      "via": "Ammissione diretta (ranking singolare)",
-     "dettagli": "singolare 54, doppio 152"
-    },
-    {
-     "pos": 44,
-     "ranking": 56,
-     "nome": "Mayar Sherif",
-     "noc": "EGY",
-     "stato": "Qualificato",
-     "via": "Ammissione diretta (ranking singolare)",
-     "dettagli": "singolare 56"
+     "dettagli": "singolare 55, doppio 160"
     },
     {
      "pos": 45,
@@ -1079,88 +1079,88 @@
      "noc": "DEN",
      "stato": "Qualificato",
      "via": "Ammissione diretta (ranking singolare)",
-     "dettagli": "singolare 58, doppio 100"
+     "dettagli": "singolare 58, doppio 101"
     },
     {
      "pos": 47,
      "ranking": 60,
-     "nome": "Elena-Gabriela Ruse",
-     "noc": "ROU",
+     "nome": "Janice Tjen",
+     "noc": "INA",
      "stato": "Qualificato",
      "via": "Ammissione diretta (ranking singolare)",
-     "dettagli": "singolare 60, doppio 93"
+     "dettagli": "singolare 60, doppio 43"
     },
     {
      "pos": 48,
      "ranking": 61,
-     "nome": "Tamara Korpatsch",
-     "noc": "GER",
+     "nome": "Elena-Gabriela Ruse",
+     "noc": "ROU",
      "stato": "Qualificato",
      "via": "Ammissione diretta (ranking singolare)",
-     "dettagli": "singolare 61, doppio 123"
+     "dettagli": "singolare 61, doppio 93"
     },
     {
      "pos": 49,
-     "ranking": 63,
-     "nome": "Lanlana Tararudee",
-     "noc": "THA",
-     "stato": "Qualificato",
-     "via": "Ammissione diretta (ranking singolare)",
-     "dettagli": "singolare 63, doppio 481"
-    },
-    {
-     "pos": 50,
-     "ranking": 64,
-     "nome": "Yulia Putintseva",
-     "noc": "KAZ",
-     "stato": "Qualificato",
-     "via": "Ammissione diretta (ranking singolare)",
-     "dettagli": "singolare 64, doppio 334"
-    },
-    {
-     "pos": 51,
-     "ranking": 66,
-     "nome": "Tatjana Maria",
-     "noc": "GER",
-     "stato": "Qualificato",
-     "via": "Ammissione diretta (ranking singolare)",
-     "dettagli": "singolare 66, doppio 168"
-    },
-    {
-     "pos": 52,
-     "ranking": 67,
+     "ranking": 62,
      "nome": "Zeynep Sonmez",
      "noc": "TUR",
      "stato": "Qualificato",
      "via": "Ammissione diretta (ranking singolare)",
-     "dettagli": "singolare 67, doppio 147"
+     "dettagli": "singolare 62, doppio 148"
+    },
+    {
+     "pos": 50,
+     "ranking": 63,
+     "nome": "Yulia Putintseva",
+     "noc": "KAZ",
+     "stato": "Qualificato",
+     "via": "Ammissione diretta (ranking singolare)",
+     "dettagli": "singolare 63, doppio 343"
+    },
+    {
+     "pos": 51,
+     "ranking": 64,
+     "nome": "Lanlana Tararudee",
+     "noc": "THA",
+     "stato": "Qualificato",
+     "via": "Ammissione diretta (ranking singolare)",
+     "dettagli": "singolare 64, doppio 481"
+    },
+    {
+     "pos": 52,
+     "ranking": 66,
+     "nome": "Tamara Korpatsch",
+     "noc": "GER",
+     "stato": "Qualificato",
+     "via": "Ammissione diretta (ranking singolare)",
+     "dettagli": "singolare 66, doppio 126"
     },
     {
      "pos": 53,
-     "ranking": 68,
-     "nome": "Magda Linette",
-     "noc": "POL",
+     "ranking": 67,
+     "nome": "Tatjana Maria",
+     "noc": "GER",
      "stato": "Qualificato",
      "via": "Ammissione diretta (ranking singolare)",
-     "dettagli": "singolare 68, doppio 173"
+     "dettagli": "singolare 67, doppio 172"
     },
     {
      "pos": 54,
      "ranking": 69,
-     "nome": "Camila Osorio",
-     "noc": "COL",
+     "nome": "Mayar Sherif",
+     "noc": "EGY",
      "stato": "Qualificato",
      "via": "Ammissione diretta (ranking singolare)",
-     "dettagli": "singolare 69, doppio 433"
+     "dettagli": "singolare 69"
     },
     {
      "pos": 55,
      "ranking": 70,
-     "nome": "Maria Timofeeva",
-     "noc": "UZB",
+     "nome": "Camila Osorio",
+     "noc": "COL",
      "stato": "Qualificato",
      "via": "Ammissione diretta (ranking singolare)",
-     "dettagli": "singolare 70, doppio 261"
+     "dettagli": "singolare 70, doppio 435"
     },
     {
      "pos": 56,
@@ -1169,25 +1169,25 @@
      "noc": "ESP",
      "stato": "Qualificato",
      "via": "Ammissione diretta (ranking singolare)",
-     "dettagli": "singolare 71, doppio 443"
+     "dettagli": "singolare 71, doppio 442"
     },
     {
      "pos": 57,
      "ranking": 72,
-     "nome": "Elisabetta Cocciaretto",
-     "noc": "ITA",
+     "nome": "Maria Timofeeva",
+     "noc": "UZB",
      "stato": "Qualificato",
      "via": "Paese ospitante (riassegnato: un atleta USA e' gia' qualificato)",
-     "dettagli": "singolare 72, doppio 306"
+     "dettagli": "singolare 72, doppio 263"
     },
     {
      "pos": 58,
-     "ranking": 80,
+     "ranking": 83,
      "nome": "Xiyu Wang",
      "noc": "CHN",
      "stato": "Qualificato",
      "via": "Continentale - 2026 Asian Games",
-     "dettagli": "singolare 80, doppio 459"
+     "dettagli": "singolare 83, doppio 460"
     },
     {
      "pos": 59,
@@ -1218,21 +1218,21 @@
     },
     {
      "pos": 62,
-     "ranking": 106,
-     "nome": "Emma Raducanu",
-     "noc": "GBR",
-     "stato": "Qualificato",
-     "via": "Campione Slam/olimpico (1 titolo)",
-     "dettagli": "singolare 106"
-    },
-    {
-     "pos": 63,
-     "ranking": 109,
+     "ranking": 76,
      "nome": "Bianca Andreescu",
      "noc": "CAN",
      "stato": "Qualificato",
      "via": "Campione Slam/olimpico (1 titolo)",
-     "dettagli": "singolare 109"
+     "dettagli": "singolare 76"
+    },
+    {
+     "pos": 63,
+     "ranking": 108,
+     "nome": "Emma Raducanu",
+     "noc": "GBR",
+     "stato": "Qualificato",
+     "via": "Campione Slam/olimpico (1 titolo)",
+     "dettagli": "singolare 108"
     },
     {
      "pos": 64,
@@ -1246,8 +1246,8 @@
     {
      "pos": 101,
      "ranking": 73,
-     "nome": "Daria Kasatkina",
-     "noc": "AUS",
+     "nome": "Elisabetta Cocciaretto",
+     "noc": "ITA",
      "stato": "Riserva",
      "via": "Prima riserva n.1",
      "dettagli": "singolare 73"
@@ -1255,8 +1255,8 @@
     {
      "pos": 102,
      "ranking": 74,
-     "nome": "Anna Bondar",
-     "noc": "HUN",
+     "nome": "Daria Kasatkina",
+     "noc": "AUS",
      "stato": "Riserva",
      "via": "Riserva n.2",
      "dettagli": "singolare 74"
@@ -1264,8 +1264,8 @@
     {
      "pos": 103,
      "ranking": 75,
-     "nome": "Janice Tjen",
-     "noc": "INA",
+     "nome": "Anna Bondar",
+     "noc": "HUN",
      "stato": "Riserva",
      "via": "Riserva n.3",
      "dettagli": "singolare 75"
@@ -1273,47 +1273,47 @@
     {
      "pos": 104,
      "ranking": 77,
-     "nome": "Mananchaya Sawangkaew",
-     "noc": "THA",
+     "nome": "Antonia Ruzic",
+     "noc": "CRO",
      "stato": "Riserva",
      "via": "Riserva n.4",
      "dettagli": "singolare 77"
     },
     {
      "pos": 105,
-     "ranking": 79,
-     "nome": "Jaqueline Cristian",
-     "noc": "ROU",
+     "ranking": 80,
+     "nome": "Mananchaya Sawangkaew",
+     "noc": "THA",
      "stato": "Riserva",
      "via": "Riserva n.5",
-     "dettagli": "singolare 79"
+     "dettagli": "singolare 80"
     },
     {
      "pos": 106,
-     "ranking": 81,
-     "nome": "Antonia Ruzic",
-     "noc": "CRO",
+     "ranking": 82,
+     "nome": "Jaqueline Cristian",
+     "noc": "ROU",
      "stato": "Riserva",
      "via": "Riserva n.6",
-     "dettagli": "singolare 81"
+     "dettagli": "singolare 82"
     },
     {
      "pos": 107,
-     "ranking": 82,
+     "ranking": 84,
      "nome": "Alina Charaeva",
      "noc": "ARM",
      "stato": "Riserva",
      "via": "Riserva n.7",
-     "dettagli": "singolare 82"
+     "dettagli": "singolare 84"
     },
     {
      "pos": 108,
-     "ranking": 83,
-     "nome": "Taylah Preston",
-     "noc": "AUS",
+     "ranking": 85,
+     "nome": "Harriet Dart",
+     "noc": "GBR",
      "stato": "Riserva",
      "via": "Riserva n.8",
-     "dettagli": "singolare 83"
+     "dettagli": "singolare 85"
     }
    ]
   },
@@ -1323,187 +1323,187 @@
    "per_voce": 2,
    "genere": "M",
    "tipo": "doppio",
-   "classifica": "2026-11-05",
+   "classifica": "2026-11-29",
    "voci": [
     {
      "pos": 1,
-     "ranking": 4,
+     "ranking": 6,
      "nome": "Henry Patten / Neal Skupski",
      "noc": "GBR",
      "stato": "Qualificato",
      "via": "Top 10 ranking doppio",
-     "dettagli": "Henry Patten (S-/D1) + Neal Skupski (S-/D3)"
+     "dettagli": "Henry Patten (S-/D2) + Neal Skupski (S-/D4)"
     },
     {
      "pos": 2,
-     "ranking": 8,
-     "nome": "Ben Shelton / Christian Harrison",
+     "ranking": 7,
+     "nome": "Christian Harrison / Ben Shelton",
      "noc": "USA",
      "stato": "Qualificato",
      "via": "Top 10 ranking doppio",
-     "dettagli": "Ben Shelton (S4/D156) + Christian Harrison (S-/D4)"
+     "dettagli": "Christian Harrison (S-/D3) + Ben Shelton (S4/D152)"
     },
     {
      "pos": 3,
-     "ranking": 9,
+     "ranking": 10,
+     "nome": "Alexander Zverev / Kevin Krawietz",
+     "noc": "GER",
+     "stato": "Qualificato",
+     "via": "Top 10 ranking doppio",
+     "dettagli": "Alexander Zverev (S1/D106) + Kevin Krawietz (S-/D9)"
+    },
+    {
+     "pos": 4,
+     "ranking": 11,
      "nome": "Carlos Alcaraz / Marcel Granollers",
      "noc": "ESP",
      "stato": "Qualificato",
      "via": "Top 10 ranking doppio",
-     "dettagli": "Carlos Alcaraz (S3/D-) + Marcel Granollers (S-/D6)"
-    },
-    {
-     "pos": 4,
-     "ranking": 9,
-     "nome": "Jannik Sinner / Andrea Vavassori",
-     "noc": "ITA",
-     "stato": "Qualificato",
-     "via": "Top 10 ranking doppio",
-     "dettagli": "Jannik Sinner (S2/D-) + Andrea Vavassori (S601/D7)"
+     "dettagli": "Carlos Alcaraz (S3/D-) + Marcel Granollers (S-/D8)"
     },
     {
      "pos": 5,
      "ranking": 12,
-     "nome": "Alexander Zverev / Kevin Krawietz",
-     "noc": "GER",
-     "stato": "Qualificato",
-     "via": "Ranking combinato",
-     "dettagli": "Alexander Zverev (S1/D105) + Kevin Krawietz (S-/D11)"
-    },
-    {
-     "pos": 6,
-     "ranking": 16,
-     "nome": "Flavio Cobolli / Simone Bolelli",
+     "nome": "Jannik Sinner / Andrea Vavassori",
      "noc": "ITA",
      "stato": "Qualificato",
      "via": "Top 10 ranking doppio",
-     "dettagli": "Flavio Cobolli (S6/D364) + Simone Bolelli (S-/D10)"
+     "dettagli": "Jannik Sinner (S2/D-) + Andrea Vavassori (S594/D10)"
     },
     {
-     "pos": 7,
-     "ranking": 20,
-     "nome": "Arthur Fils / Albano Olivetti",
-     "noc": "FRA",
-     "stato": "Qualificato",
-     "via": "Ranking combinato",
-     "dettagli": "Arthur Fils (S7/D-) + Albano Olivetti (S-/D13)"
-    },
-    {
-     "pos": 8,
-     "ranking": 20,
+     "pos": 6,
+     "ranking": 17,
      "nome": "Frances Tiafoe / Taylor Fritz",
      "noc": "USA",
      "stato": "Qualificato",
      "via": "Ranking combinato",
-     "dettagli": "Frances Tiafoe (S8/D-) + Taylor Fritz (S12/D-)"
+     "dettagli": "Frances Tiafoe (S8/D-) + Taylor Fritz (S9/D-)"
+    },
+    {
+     "pos": 7,
+     "ranking": 18,
+     "nome": "Arthur Fils / Albano Olivetti",
+     "noc": "FRA",
+     "stato": "Qualificato",
+     "via": "Ranking combinato",
+     "dettagli": "Arthur Fils (S6/D-) + Albano Olivetti (S-/D12)"
+    },
+    {
+     "pos": 8,
+     "ranking": 21,
+     "nome": "Flavio Cobolli / Simone Bolelli",
+     "noc": "ITA",
+     "stato": "Qualificato",
+     "via": "Ranking combinato",
+     "dettagli": "Flavio Cobolli (S7/D359) + Simone Bolelli (S-/D14)"
     },
     {
      "pos": 9,
-     "ranking": 23,
+     "ranking": 26,
      "nome": "Horacio Zeballos / Guido Andreozzi",
      "noc": "ARG",
      "stato": "Qualificato",
      "via": "Top 10 ranking doppio",
-     "dettagli": "Horacio Zeballos (S-/D5) + Guido Andreozzi (S-/D18)"
+     "dettagli": "Horacio Zeballos (S-/D7) + Guido Andreozzi (S-/D19)"
     },
     {
      "pos": 10,
-     "ranking": 27,
-     "nome": "Daniil Medvedev / Andrey Rublev",
-     "noc": "RUS",
-     "stato": "Qualificato",
-     "via": "Ranking combinato",
-     "dettagli": "Daniil Medvedev (S5/D256) + Andrey Rublev (S22/D218)"
-    },
-    {
-     "pos": 11,
-     "ranking": 27,
+     "ranking": 26,
      "nome": "Rafael Jódar / Alejandro Davidovich Fokina",
      "noc": "ESP",
      "stato": "Qualificato",
      "via": "Ranking combinato",
-     "dettagli": "Rafael Jódar (S10/D358) + Alejandro Davidovich Fokina (S17/D-)"
+     "dettagli": "Rafael Jódar (S10/D353) + Alejandro Davidovich Fokina (S16/D-)"
+    },
+    {
+     "pos": 11,
+     "ranking": 28,
+     "nome": "Daniil Medvedev / Andrey Rublev",
+     "noc": "RUS",
+     "stato": "Qualificato",
+     "via": "Ranking combinato",
+     "dettagli": "Daniil Medvedev (S5/D254) + Andrey Rublev (S23/D222)"
     },
     {
      "pos": 12,
-     "ranking": 31,
+     "ranking": 29,
      "nome": "Jiří Lehečka / Jakub Menšík",
      "noc": "CZE",
      "stato": "Qualificato",
      "via": "Ranking combinato",
-     "dettagli": "Jiří Lehečka (S15/D362) + Jakub Menšík (S16/D579)"
+     "dettagli": "Jiří Lehečka (S14/D357) + Jakub Menšík (S15/D577)"
     },
     {
      "pos": 13,
-     "ranking": 31,
-     "nome": "Rafael Matos / Orlando Luz",
-     "noc": "BRA",
+     "ranking": 29,
+     "nome": "Mate Pavić / Nikola Mektić",
+     "noc": "CRO",
      "stato": "Qualificato",
-     "via": "Ranking combinato",
-     "dettagli": "Rafael Matos (S-/D15) + Orlando Luz (S899/D16)"
+     "via": "Top 10 ranking doppio",
+     "dettagli": "Mate Pavić (S-/D5) + Nikola Mektić (S-/D24)"
     },
     {
      "pos": 14,
+     "ranking": 31,
+     "nome": "Neil Oberleitner / Lucas Miedler",
+     "noc": "AUT",
+     "stato": "Qualificato",
+     "via": "Ranking combinato",
+     "dettagli": "Neil Oberleitner (S-/D15) + Lucas Miedler (S-/D16)"
+    },
+    {
+     "pos": 15,
      "ranking": 32,
      "nome": "Alex de Minaur / Marc Polmans",
      "noc": "AUS",
      "stato": "Qualificato",
      "via": "Ranking combinato",
-     "dettagli": "Alex de Minaur (S9/D-) + Marc Polmans (S586/D23)"
-    },
-    {
-     "pos": 15,
-     "ranking": 35,
-     "nome": "Mate Pavić / Nikola Mektić",
-     "noc": "CRO",
-     "stato": "Qualificato",
-     "via": "Top 10 ranking doppio",
-     "dettagli": "Mate Pavić (S-/D9) + Nikola Mektić (S-/D26)"
+     "dettagli": "Alex de Minaur (S11/D-) + Marc Polmans (S653/D21)"
     },
     {
      "pos": 16,
-     "ranking": 39,
-     "nome": "Neil Oberleitner / Lucas Miedler",
-     "noc": "AUT",
+     "ranking": 34,
+     "nome": "Orlando Luz / Rafael Matos",
+     "noc": "BRA",
      "stato": "Qualificato",
      "via": "Ranking combinato",
-     "dettagli": "Neil Oberleitner (S853/D19) + Lucas Miedler (S-/D20)"
+     "dettagli": "Orlando Luz (S-/D17) + Rafael Matos (S-/D17)"
     },
     {
      "pos": 17,
-     "ranking": 42,
+     "ranking": 44,
      "nome": "Julian Cash / Lloyd Glasspool",
      "noc": "GBR",
      "stato": "Qualificato",
      "via": "Ranking combinato",
-     "dettagli": "Julian Cash (S-/D21) + Lloyd Glasspool (S-/D21)"
+     "dettagli": "Julian Cash (S-/D22) + Lloyd Glasspool (S-/D22)"
     },
     {
      "pos": 18,
-     "ranking": 51,
+     "ranking": 47,
+     "nome": "Théo Arribagé / Luca Van Assche",
+     "noc": "FRA",
+     "stato": "Qualificato",
+     "via": "Ranking combinato",
+     "dettagli": "Théo Arribagé (S-/D13) + Luca Van Assche (S34/D581)"
+    },
+    {
+     "pos": 19,
+     "ranking": 49,
      "nome": "Francisco Cerúndolo / Tomás Martín Etcheverry",
      "noc": "ARG",
      "stato": "Qualificato",
      "via": "Ranking combinato",
-     "dettagli": "Francisco Cerúndolo (S20/D-) + Tomás Martín Etcheverry (S31/D-)"
+     "dettagli": "Francisco Cerúndolo (S20/D122) + Tomás Martín Etcheverry (S29/D82)"
     },
     {
-     "pos": 19,
-     "ranking": 51,
+     "pos": 20,
+     "ranking": 50,
      "nome": "Tim Pütz / Jan Lennard Struff",
      "noc": "GER",
      "stato": "Qualificato",
      "via": "Ranking combinato",
-     "dettagli": "Tim Pütz (S-/D12) + Jan Lennard Struff (S39/D212)"
-    },
-    {
-     "pos": 20,
-     "ranking": 52,
-     "nome": "Théo Arribagé / Ugo Humbert",
-     "noc": "FRA",
-     "stato": "Qualificato",
-     "via": "Ranking combinato",
-     "dettagli": "Théo Arribagé (S-/D14) + Ugo Humbert (S38/D-)"
+     "dettagli": "Tim Pütz (S-/D11) + Jan Lennard Struff (S39/D215)"
     },
     {
      "pos": 21,
@@ -1512,160 +1512,160 @@
      "noc": "MON",
      "stato": "Qualificato",
      "via": "Ranking combinato",
-     "dettagli": "Valentin Vacherot (S27/D112) + Hugo Nys (S-/D29)"
+     "dettagli": "Valentin Vacherot (S26/D118) + Hugo Nys (S-/D30)"
     },
     {
      "pos": 22,
-     "ranking": 64,
+     "ranking": 68,
      "nome": "Félix Auger-Aliassime / Denis Shapovalov",
      "noc": "CAN",
      "stato": "Qualificato",
      "via": "Ranking combinato",
-     "dettagli": "Félix Auger-Aliassime (S13/D573) + Denis Shapovalov (S51/D-)"
+     "dettagli": "Félix Auger-Aliassime (S17/D571) + Denis Shapovalov (S51/D-)"
     },
     {
      "pos": 23,
-     "ranking": 66,
+     "ranking": 69,
      "nome": "Hubert Hurkacz / Jan Zieliński",
      "noc": "POL",
      "stato": "Qualificato",
      "via": "Ranking combinato",
-     "dettagli": "Hubert Hurkacz (S29/D886) + Jan Zieliński (S-/D37)"
+     "dettagli": "Hubert Hurkacz (S30/D884) + Jan Zieliński (S-/D39)"
     },
     {
      "pos": 24,
-     "ranking": 68,
+     "ranking": 72,
      "nome": "Alexander Blockx / Zizou Bergs",
      "noc": "BEL",
      "stato": "Qualificato",
      "via": "Priorita' al singolare (entrambi in singolare)",
-     "dettagli": "Alexander Blockx (S28/D-) + Zizou Bergs (S40/D396)"
+     "dettagli": "Alexander Blockx (S28/D-) + Zizou Bergs (S44/D392)"
     },
     {
      "pos": 25,
-     "ranking": 71,
-     "nome": "Novak Djoković / Miomir Kecmanović",
-     "noc": "SRB",
-     "stato": "Qualificato",
-     "via": "Priorita' al singolare (entrambi in singolare)",
-     "dettagli": "Novak Djoković (S11/D571) + Miomir Kecmanović (S60/D-)"
-    },
-    {
-     "pos": 26,
      "ranking": 73,
-     "nome": "Robin Haase / Botic van de Zandschulp",
-     "noc": "NED",
-     "stato": "Qualificato",
-     "via": "Priorita' al singolare (uno in singolare)",
-     "dettagli": "Robin Haase (S-/D36) + Botic van de Zandschulp (S37/D171)"
-    },
-    {
-     "pos": 27,
-     "ranking": 80,
      "nome": "Francisco Cabral / Nuno Borges",
      "noc": "POR",
      "stato": "Qualificato",
      "via": "Priorita' al singolare (uno in singolare)",
-     "dettagli": "Francisco Cabral (S-/D31) + Nuno Borges (S49/D307)"
+     "dettagli": "Francisco Cabral (S-/D32) + Nuno Borges (S41/D306)"
+    },
+    {
+     "pos": 26,
+     "ranking": 76,
+     "nome": "Novak Djoković / Miomir Kecmanović",
+     "noc": "SRB",
+     "stato": "Qualificato",
+     "via": "Priorita' al singolare (entrambi in singolare)",
+     "dettagli": "Novak Djoković (S12/D569) + Miomir Kecmanović (S64/D-)"
+    },
+    {
+     "pos": 27,
+     "ranking": 78,
+     "nome": "Robin Haase / Botic van de Zandschulp",
+     "noc": "NED",
+     "stato": "Qualificato",
+     "via": "Priorita' al singolare (uno in singolare)",
+     "dettagli": "Robin Haase (S-/D38) + Botic van de Zandschulp (S40/D171)"
     },
     {
      "pos": 28,
-     "ranking": 92,
-     "nome": "João Fonseca / Marcelo Melo",
-     "noc": "BRA",
-     "stato": "Qualificato",
-     "via": "Priorita' al singolare (uno in singolare)",
-     "dettagli": "João Fonseca (S41/D110) + Marcelo Melo (S-/D51)"
-    },
-    {
-     "pos": 29,
-     "ranking": 96,
-     "nome": "Karen Khachanov / Roman Safiullin",
-     "noc": "RUS",
-     "stato": "Qualificato",
-     "via": "Priorita' al singolare (entrambi in singolare)",
-     "dettagli": "Karen Khachanov (S25/D219) + Roman Safiullin (S71/D-)"
-    },
-    {
-     "pos": 30,
-     "ranking": 117,
+     "ranking": 98,
      "nome": "Harri Heliövaara / Otto Virtanen",
      "noc": "FIN",
      "stato": "Qualificato",
      "via": "Top 10 ranking doppio",
-     "dettagli": "Harri Heliövaara (S-/D1) + Otto Virtanen (S116/D-)"
+     "dettagli": "Harri Heliövaara (S-/D1) + Otto Virtanen (S97/D-)"
+    },
+    {
+     "pos": 29,
+     "ranking": 98,
+     "nome": "Karen Khachanov / Roman Safiullin",
+     "noc": "RUS",
+     "stato": "Qualificato",
+     "via": "Priorita' al singolare (entrambi in singolare)",
+     "dettagli": "Karen Khachanov (S24/D223) + Roman Safiullin (S74/D-)"
+    },
+    {
+     "pos": 30,
+     "ranking": 99,
+     "nome": "João Fonseca / Marcelo Melo",
+     "noc": "BRA",
+     "stato": "Qualificato",
+     "via": "Priorita' al singolare (uno in singolare)",
+     "dettagli": "João Fonseca (S46/D115) + Marcelo Melo (S-/D53)"
     },
     {
      "pos": 31,
-     "ranking": 129,
-     "nome": "Jason Kubler / James Duckworth",
+     "ranking": 118,
+     "nome": "Rinky Hijikata / Jason Kubler",
      "noc": "AUS",
      "stato": "Qualificato",
      "via": "Priorita' al singolare (uno in singolare)",
-     "dettagli": "Jason Kubler (S562/D59) + James Duckworth (S70/D-)"
+     "dettagli": "Rinky Hijikata (S58/D181) + Jason Kubler (S617/D60)"
     },
     {
      "pos": 32,
-     "ranking": 130,
-     "nome": "Raphaël Collignon / Sander Gillé",
-     "noc": "BEL",
+     "ranking": 127,
+     "nome": "Alexander Bublik / Aleksandr Shevchenko",
+     "noc": "KAZ",
      "stato": "Qualificato",
      "via": "Priorita' al singolare (uno in singolare)",
-     "dettagli": "Raphaël Collignon (S55/D-) + Sander Gillé (S-/D75)"
+     "dettagli": "Alexander Bublik (S25/D206) + Aleksandr Shevchenko (S102/D-)"
     },
     {
      "pos": 101,
-     "ranking": 133,
-     "nome": "Alexander Bublik / Aleksandr Shevchenko",
-     "noc": "KAZ",
+     "ranking": 127,
+     "nome": "Raphaël Collignon / Sander Gillé",
+     "noc": "BEL",
      "stato": "Riserva",
      "via": "Riserva n.1",
-     "dettagli": "Alexander Bublik (S26/D202) + Aleksandr Shevchenko (S107/D-)"
+     "dettagli": "Raphaël Collignon (S55/D-) + Sander Gillé (S-/D72)"
     },
     {
      "pos": 102,
-     "ranking": 156,
-     "nome": "Jaime Faria / Henrique Rocha",
-     "noc": "POR",
-     "stato": "Riserva",
-     "via": "Riserva n.2",
-     "dettagli": "Jaime Faria (S57/D446) + Henrique Rocha (S99/D449)"
-    },
-    {
-     "pos": 103,
-     "ranking": 162,
+     "ranking": 161,
      "nome": "Fábián Marozsán / Zsombor Piros",
      "noc": "HUN",
      "stato": "Riserva",
+     "via": "Riserva n.2",
+     "dettagli": "Fábián Marozsán (S63/D257) + Zsombor Piros (S98/D-)"
+    },
+    {
+     "pos": 103,
+     "ranking": 168,
+     "nome": "Jaime Faria / Tiago Pereira",
+     "noc": "POR",
+     "stato": "Riserva",
      "via": "Riserva n.3",
-     "dettagli": "Fábián Marozsán (S61/D-) + Zsombor Piros (S101/D-)"
+     "dettagli": "Jaime Faria (S56/D453) + Tiago Pereira (S336/D112)"
     },
     {
      "pos": 104,
-     "ranking": 163,
+     "ranking": 169,
      "nome": "Stefanos Tsitsipas / Stefanos Sakellaridis",
      "noc": "GRE",
      "stato": "Riserva",
      "via": "Riserva n.4",
-     "dettagli": "Stefanos Tsitsipas (S34/D258) + Stefanos Sakellaridis (S129/D395)"
+     "dettagli": "Stefanos Tsitsipas (S36/D256) + Stefanos Sakellaridis (S133/D391)"
     },
     {
      "pos": 105,
-     "ranking": 168,
-     "nome": "Hamad Medjedović / Stefan Latinović",
-     "noc": "SRB",
+     "ranking": 186,
+     "nome": "Alex Molčan / Miloš Karol",
+     "noc": "SVK",
      "stato": "Riserva",
      "via": "Riserva n.5",
-     "dettagli": "Hamad Medjedović (S77/D-) + Stefan Latinović (S-/D91)"
+     "dettagli": "Alex Molčan (S73/D-) + Miloš Karol (S659/D113)"
     },
     {
      "pos": 106,
-     "ranking": 184,
-     "nome": "Alejandro Tabilo / Tomás Barrios Vera",
-     "noc": "CHI",
+     "ranking": 190,
+     "nome": "Casper Ruud / Nicolai Budkov Kjaer",
+     "noc": "NOR",
      "stato": "Riserva",
      "via": "Riserva n.6",
-     "dettagli": "Alejandro Tabilo (S30/D175) + Tomás Barrios Vera (S154/D-)"
+     "dettagli": "Casper Ruud (S18/D576) + Nicolai Budkov Kjaer (S172/D-)"
     }
    ]
   },
@@ -1675,7 +1675,7 @@
    "per_voce": 2,
    "genere": "W",
    "tipo": "doppio",
-   "classifica": "2026-11-02",
+   "classifica": "2026-11-23",
    "voci": [
     {
      "pos": 1,
@@ -1684,7 +1684,7 @@
      "noc": "USA",
      "stato": "Qualificato",
      "via": "Top 10 ranking doppio",
-     "dettagli": "Taylor Townsend (S88/D2) + Coco Gauff (S4/D148)"
+     "dettagli": "Taylor Townsend (S92/D2) + Coco Gauff (S4/D149)"
     },
     {
      "pos": 2,
@@ -1698,29 +1698,29 @@
     {
      "pos": 3,
      "ranking": 8,
-     "nome": "Katerina Siniakova / Karolina Muchova",
+     "nome": "Katerina Siniakova / Linda Noskova",
      "noc": "CZE",
      "stato": "Qualificato",
      "via": "Top 10 ranking doppio",
-     "dettagli": "Katerina Siniakova (S47/D1) + Karolina Muchova (S7/D569)"
+     "dettagli": "Katerina Siniakova (S47/D1) + Linda Noskova (S7/D40)"
     },
     {
      "pos": 4,
      "ranking": 13,
-     "nome": "Jessica Pegula / Nicole Melichar-Martinez",
-     "noc": "USA",
-     "stato": "Qualificato",
-     "via": "Top 10 ranking doppio",
-     "dettagli": "Jessica Pegula (S5/D84) + Nicole Melichar-Martinez (S-/D8)"
-    },
-    {
-     "pos": 5,
-     "ranking": 14,
      "nome": "Mirra Andreeva / Diana Shnaider",
      "noc": "RUS",
      "stato": "Qualificato",
      "via": "Ranking combinato",
-     "dettagli": "Mirra Andreeva (S3/D41) + Diana Shnaider (S11/D17)"
+     "dettagli": "Mirra Andreeva (S2/D41) + Diana Shnaider (S11/D18)"
+    },
+    {
+     "pos": 5,
+     "ranking": 15,
+     "nome": "Jessica Pegula / Nicole Melichar-Martinez",
+     "noc": "USA",
+     "stato": "Qualificato",
+     "via": "Top 10 ranking doppio",
+     "dettagli": "Jessica Pegula (S5/D88) + Nicole Melichar-Martinez (S-/D10)"
     },
     {
      "pos": 6,
@@ -1729,16 +1729,16 @@
      "noc": "UKR",
      "stato": "Qualificato",
      "via": "Ranking combinato",
-     "dettagli": "Elina Svitolina (S6/D-) + Marta Kostyuk (S10/D137)"
+     "dettagli": "Elina Svitolina (S6/D-) + Marta Kostyuk (S10/D135)"
     },
     {
      "pos": 7,
-     "ranking": 19,
+     "ranking": 18,
      "nome": "Shuai Zhang / Hanyu Guo",
      "noc": "CHN",
      "stato": "Qualificato",
      "via": "Top 10 ranking doppio",
-     "dettagli": "Shuai Zhang (S95/D5) + Hanyu Guo (S213/D14)"
+     "dettagli": "Shuai Zhang (S98/D5) + Hanyu Guo (S216/D13)"
     },
     {
      "pos": 8,
@@ -1747,7 +1747,7 @@
      "noc": "CAN",
      "stato": "Qualificato",
      "via": "Top 10 ranking doppio",
-     "dettagli": "Gabriela Dabrowski (S-/D3) + Leylah Fernandez (S18/D74)"
+     "dettagli": "Gabriela Dabrowski (S-/D3) + Leylah Fernandez (S18/D75)"
     },
     {
      "pos": 9,
@@ -1756,106 +1756,106 @@
      "noc": "POL",
      "stato": "Qualificato",
      "via": "Ranking combinato",
-     "dettagli": "Iga Swiatek (S9/D-) + Maja Chwalinska (S12/D164)"
+     "dettagli": "Iga Swiatek (S9/D-) + Maja Chwalinska (S12/D166)"
     },
     {
      "pos": 10,
-     "ranking": 31,
-     "nome": "Linda Noskova / Marie Bouzkova",
-     "noc": "CZE",
+     "ranking": 25,
+     "nome": "Sara Errani / Jasmine Paolini",
+     "noc": "ITA",
      "stato": "Qualificato",
-     "via": "Ranking combinato",
-     "dettagli": "Linda Noskova (S8/D40) + Marie Bouzkova (S23/D35)"
+     "via": "Top 10 ranking doppio",
+     "dettagli": "Sara Errani (S-/D9) + Jasmine Paolini (S35/D16)"
     },
     {
      "pos": 11,
-     "ranking": 35,
-     "nome": "Su-Wei Hsieh / En-Shuo Liang",
-     "noc": "TPE",
+     "ranking": 32,
+     "nome": "Karolina Muchova / Marie Bouzkova",
+     "noc": "CZE",
      "stato": "Qualificato",
      "via": "Ranking combinato",
-     "dettagli": "Su-Wei Hsieh (S-/D13) + En-Shuo Liang (S330/D22)"
+     "dettagli": "Karolina Muchova (S8/D566) + Marie Bouzkova (S24/D34)"
     },
     {
      "pos": 12,
      "ranking": 37,
-     "nome": "Sara Errani / Jasmine Paolini",
-     "noc": "ITA",
+     "nome": "Su-Wei Hsieh / En-Shuo Liang",
+     "noc": "TPE",
      "stato": "Qualificato",
      "via": "Ranking combinato",
-     "dettagli": "Sara Errani (S-/D12) + Jasmine Paolini (S35/D25)"
+     "dettagli": "Su-Wei Hsieh (S-/D14) + En-Shuo Liang (S342/D23)"
     },
     {
      "pos": 13,
-     "ranking": 39,
+     "ranking": 41,
      "nome": "Storm Hunter / Ellen Perez",
      "noc": "AUS",
      "stato": "Qualificato",
      "via": "Ranking combinato",
-     "dettagli": "Storm Hunter (S161/D19) + Ellen Perez (S-/D20)"
+     "dettagli": "Storm Hunter (S177/D20) + Ellen Perez (S-/D21)"
     },
     {
      "pos": 14,
      "ranking": 42,
-     "nome": "Vera Zvonareva / Anna Kalinskaya",
-     "noc": "RUS",
-     "stato": "Qualificato",
-     "via": "Ranking combinato",
-     "dettagli": "Vera Zvonareva (S283/D16) + Anna Kalinskaya (S26/D508)"
-    },
-    {
-     "pos": 15,
-     "ranking": 43,
-     "nome": "Elise Mertens / Magali Kempen",
-     "noc": "BEL",
-     "stato": "Qualificato",
-     "via": "Top 10 ranking doppio",
-     "dettagli": "Elise Mertens (S14/D10) + Magali Kempen (S-/D33)"
-    },
-    {
-     "pos": 16,
-     "ranking": 43,
      "nome": "Kristina Mladenovic / Diane Parry",
      "noc": "FRA",
      "stato": "Qualificato",
      "via": "Top 10 ranking doppio",
-     "dettagli": "Kristina Mladenovic (S-/D9) + Diane Parry (S34/D485)"
+     "dettagli": "Kristina Mladenovic (S-/D8) + Diane Parry (S34/D485)"
     },
     {
-     "pos": 17,
-     "ranking": 44,
+     "pos": 15,
+     "ranking": 43,
+     "nome": "Vera Zvonareva / Anna Kalinskaya",
+     "noc": "RUS",
+     "stato": "Qualificato",
+     "via": "Ranking combinato",
+     "dettagli": "Vera Zvonareva (S282/D17) + Anna Kalinskaya (S26/D512)"
+    },
+    {
+     "pos": 16,
+     "ranking": 45,
      "nome": "Naomi Osaka / Shuko Aoyama",
      "noc": "JPN",
      "stato": "Qualificato",
      "via": "Ranking combinato",
-     "dettagli": "Naomi Osaka (S16/D-) + Shuko Aoyama (S-/D28)"
+     "dettagli": "Naomi Osaka (S17/D-) + Shuko Aoyama (S-/D28)"
+    },
+    {
+     "pos": 17,
+     "ranking": 47,
+     "nome": "Elise Mertens / Magali Kempen",
+     "noc": "BEL",
+     "stato": "Qualificato",
+     "via": "Ranking combinato",
+     "dettagli": "Elise Mertens (S14/D12) + Magali Kempen (S-/D35)"
     },
     {
      "pos": 18,
-     "ranking": 45,
+     "ranking": 47,
      "nome": "Qinwen Zheng / Yifan Xu",
      "noc": "CHN",
      "stato": "Qualificato",
      "via": "Ranking combinato",
-     "dettagli": "Qinwen Zheng (S21/D-) + Yifan Xu (S-/D24)"
+     "dettagli": "Qinwen Zheng (S22/D-) + Yifan Xu (S-/D25)"
     },
     {
      "pos": 19,
-     "ranking": 60,
+     "ranking": 62,
      "nome": "Aldila Sutjiadi / Janice Tjen",
      "noc": "INA",
      "stato": "Qualificato",
      "via": "Ranking combinato",
-     "dettagli": "Aldila Sutjiadi (S-/D18) + Janice Tjen (S75/D42)"
+     "dettagli": "Aldila Sutjiadi (S-/D19) + Janice Tjen (S60/D43)"
     },
     {
      "pos": 20,
-     "ranking": 62,
+     "ranking": 63,
      "nome": "Maya Joint / Talia Gibson",
      "noc": "AUS",
      "stato": "Qualificato",
      "via": "Ranking combinato",
-     "dettagli": "Maya Joint (S90/D26) + Talia Gibson (S36/D79)"
+     "dettagli": "Maya Joint (S91/D26) + Talia Gibson (S37/D71)"
     },
     {
      "pos": 21,
@@ -1864,7 +1864,7 @@
      "noc": "GBR",
      "stato": "Qualificato",
      "via": "Ranking combinato",
-     "dettagli": "Olivia Nicholls (S-/D30) + Maia Lumsden (S-/D34)"
+     "dettagli": "Olivia Nicholls (S-/D31) + Maia Lumsden (S-/D33)"
     },
     {
      "pos": 22,
@@ -1873,151 +1873,151 @@
      "noc": "ESP",
      "stato": "Qualificato",
      "via": "Ranking combinato",
-     "dettagli": "Cristina Bucsa (S43/D11) + Paula Badosa (S57/D574)"
+     "dettagli": "Cristina Bucsa (S44/D11) + Paula Badosa (S57/D574)"
     },
     {
      "pos": 23,
-     "ranking": 75,
+     "ranking": 77,
      "nome": "Sorana Cirstea / Elena-Gabriela Ruse",
      "noc": "ROU",
      "stato": "Qualificato",
      "via": "Priorita' al singolare (entrambi in singolare)",
-     "dettagli": "Sorana Cirstea (S15/D125) + Elena-Gabriela Ruse (S60/D93)"
+     "dettagli": "Sorana Cirstea (S16/D127) + Elena-Gabriela Ruse (S61/D93)"
     },
     {
      "pos": 24,
-     "ranking": 80,
+     "ranking": 82,
      "nome": "Anastasia Potapova / Lilli Tagger",
      "noc": "AUT",
      "stato": "Qualificato",
      "via": "Priorita' al singolare (entrambi in singolare)",
-     "dettagli": "Anastasia Potapova (S27/D426) + Lilli Tagger (S53/D198)"
+     "dettagli": "Anastasia Potapova (S28/D421) + Lilli Tagger (S54/D202)"
     },
     {
      "pos": 25,
-     "ranking": 84,
-     "nome": "Aryna Sabalenka / Iryna Shymanovich",
-     "noc": "BLR",
-     "stato": "Qualificato",
-     "via": "Priorita' al singolare (uno in singolare)",
-     "dettagli": "Aryna Sabalenka (S2/D574) + Iryna Shymanovich (S226/D82)"
-    },
-    {
-     "pos": 26,
-     "ranking": 90,
-     "nome": "Laura Siegemund / Tamara Korpatsch",
-     "noc": "GER",
-     "stato": "Qualificato",
-     "via": "Priorita' al singolare (uno in singolare)",
-     "dettagli": "Laura Siegemund (S190/D29) + Tamara Korpatsch (S61/D123)"
-    },
-    {
-     "pos": 27,
-     "ranking": 96,
-     "nome": "Daria Snigur / Yuliia Starodubtseva",
-     "noc": "UKR",
-     "stato": "Qualificato",
-     "via": "Priorita' al singolare (entrambi in singolare)",
-     "dettagli": "Daria Snigur (S42/D-) + Yuliia Starodubtseva (S54/D152)"
-    },
-    {
-     "pos": 28,
-     "ranking": 97,
+     "ranking": 92,
      "nome": "Luisa Stefani / Laura Pigossi",
      "noc": "BRA",
      "stato": "Qualificato",
      "via": "Top 10 ranking doppio",
-     "dettagli": "Luisa Stefani (S-/D3) + Laura Pigossi (S260/D94)"
+     "dettagli": "Luisa Stefani (S-/D3) + Laura Pigossi (S265/D89)"
+    },
+    {
+     "pos": 26,
+     "ranking": 93,
+     "nome": "Aryna Sabalenka / Aliaksandra Sasnovich",
+     "noc": "BLR",
+     "stato": "Qualificato",
+     "via": "Priorita' al singolare (uno in singolare)",
+     "dettagli": "Aryna Sabalenka (S3/D574) + Aliaksandra Sasnovich (S90/D-)"
+    },
+    {
+     "pos": 27,
+     "ranking": 94,
+     "nome": "Magda Linette / Magdalena Frech",
+     "noc": "POL",
+     "stato": "Qualificato",
+     "via": "Priorita' al singolare (entrambi in singolare)",
+     "dettagli": "Magda Linette (S43/D176) + Magdalena Frech (S51/D231)"
+    },
+    {
+     "pos": 28,
+     "ranking": 97,
+     "nome": "Daria Snigur / Yuliia Starodubtseva",
+     "noc": "UKR",
+     "stato": "Qualificato",
+     "via": "Priorita' al singolare (entrambi in singolare)",
+     "dettagli": "Daria Snigur (S42/D-) + Yuliia Starodubtseva (S55/D160)"
     },
     {
      "pos": 29,
-     "ranking": 101,
-     "nome": "Katie Boulter / Sonay Kartal",
-     "noc": "GBR",
-     "stato": "Qualificato",
-     "via": "Priorita' al singolare (entrambi in singolare)",
-     "dettagli": "Katie Boulter (S49/D284) + Sonay Kartal (S52/D-)"
-    },
-    {
-     "pos": 30,
-     "ranking": 114,
-     "nome": "Kamilla Rakhimova / Maria Timofeeva",
-     "noc": "UZB",
-     "stato": "Qualificato",
-     "via": "Priorita' al singolare (entrambi in singolare)",
-     "dettagli": "Kamilla Rakhimova (S44/D171) + Maria Timofeeva (S70/D261)"
-    },
-    {
-     "pos": 31,
-     "ranking": 129,
+     "ranking": 97,
      "nome": "Victoria Mboko / Bianca Andreescu",
      "noc": "CAN",
      "stato": "Qualificato",
      "via": "Priorita' al singolare (entrambi in singolare)",
-     "dettagli": "Victoria Mboko (S20/D139) + Bianca Andreescu (S109/D-)"
+     "dettagli": "Victoria Mboko (S21/D140) + Bianca Andreescu (S76/D-)"
+    },
+    {
+     "pos": 30,
+     "ranking": 103,
+     "nome": "Katie Boulter / Sonay Kartal",
+     "noc": "GBR",
+     "stato": "Qualificato",
+     "via": "Priorita' al singolare (entrambi in singolare)",
+     "dettagli": "Katie Boulter (S50/D294) + Sonay Kartal (S53/D-)"
+    },
+    {
+     "pos": 31,
+     "ranking": 117,
+     "nome": "Kamilla Rakhimova / Maria Timofeeva",
+     "noc": "UZB",
+     "stato": "Qualificato",
+     "via": "Priorita' al singolare (entrambi in singolare)",
+     "dettagli": "Kamilla Rakhimova (S45/D175) + Maria Timofeeva (S72/D263)"
     },
     {
      "pos": 32,
-     "ranking": 147,
+     "ranking": 155,
      "nome": "Aleksandra Krunic / Teodora Kostovic",
      "noc": "SRB",
      "stato": "Qualificato",
      "via": "Top 10 ranking doppio",
-     "dettagli": "Aleksandra Krunic (S-/D6) + Teodora Kostovic (S141/D-)"
+     "dettagli": "Aleksandra Krunic (S-/D6) + Teodora Kostovic (S149/D-)"
     },
     {
      "pos": 101,
-     "ranking": 107,
-     "nome": "Magdalena Frech / Katarzyna Piter",
-     "noc": "POL",
+     "ranking": 95,
+     "nome": "Laura Siegemund / Tamara Korpatsch",
+     "noc": "GER",
      "stato": "Riserva",
      "via": "Riserva n.1",
-     "dettagli": "Magdalena Frech (S50/D228) + Katarzyna Piter (S-/D57)"
+     "dettagli": "Laura Siegemund (S192/D29) + Tamara Korpatsch (S66/D126)"
     },
     {
      "pos": 102,
-     "ranking": 108,
-     "nome": "Belinda Bencic / Viktorija Golubic",
+     "ranking": 102,
+     "nome": "Belinda Bencic / Naima Karamoko",
      "noc": "SUI",
      "stato": "Riserva",
      "via": "Riserva n.2",
-     "dettagli": "Belinda Bencic (S19/D-) + Viktorija Golubic (S89/D-)"
+     "dettagli": "Belinda Bencic (S20/D-) + Naima Karamoko (S-/D82)"
     },
     {
      "pos": 103,
-     "ranking": 120,
+     "ranking": 116,
      "nome": "Donna Vekic / Antonia Ruzic",
      "noc": "CRO",
      "stato": "Riserva",
      "via": "Riserva n.3",
-     "dettagli": "Donna Vekic (S39/D-) + Antonia Ruzic (S81/D-)"
+     "dettagli": "Donna Vekic (S39/D-) + Antonia Ruzic (S77/D-)"
     },
     {
      "pos": 104,
-     "ranking": 140,
-     "nome": "Lanlana Tararudee / Mananchaya Sawangkaew",
-     "noc": "THA",
-     "stato": "Riserva",
-     "via": "Riserva n.4",
-     "dettagli": "Lanlana Tararudee (S63/D481) + Mananchaya Sawangkaew (S77/D267)"
-    },
-    {
-     "pos": 105,
-     "ranking": 159,
+     "ranking": 141,
      "nome": "Yulia Putintseva / Zhibek Kulambayeva",
      "noc": "KAZ",
      "stato": "Riserva",
+     "via": "Riserva n.4",
+     "dettagli": "Yulia Putintseva (S63/D343) + Zhibek Kulambayeva (S382/D78)"
+    },
+    {
+     "pos": 105,
+     "ranking": 144,
+     "nome": "Lanlana Tararudee / Mananchaya Sawangkaew",
+     "noc": "THA",
+     "stato": "Riserva",
      "via": "Riserva n.5",
-     "dettagli": "Yulia Putintseva (S64/D334) + Zhibek Kulambayeva (S473/D95)"
+     "dettagli": "Lanlana Tararudee (S64/D481) + Mananchaya Sawangkaew (S80/D272)"
     },
     {
      "pos": 106,
-     "ranking": 160,
-     "nome": "Kaitlin Quevedo / Sara Sorribes Tormo",
+     "ranking": 162,
+     "nome": "Kaitlin Quevedo / Yvonne Cavalle-Reimers",
      "noc": "ESP",
      "stato": "Riserva",
      "via": "Riserva n.6",
-     "dettagli": "Kaitlin Quevedo (S71/D443) + Sara Sorribes Tormo (S164/D89)"
+     "dettagli": "Kaitlin Quevedo (S71/D442) + Yvonne Cavalle-Reimers (S-/D91)"
     }
    ]
   }

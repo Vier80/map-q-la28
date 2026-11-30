@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """ELO Taekwondo (scheda 62) – repo map-q-la28
 
+Versione 0.3 (30/11/2026): oltre all'ELO prepara taekwondo-performance.json, il file della pagina
+taekwondo-performance.html (ELO, WON del db Athletes, incontri, piazzamenti, testa a testa).
 Versione 0.2 (30/11/2026): regole confermate da Gualtiero (K 40, squalifiche 0-0 escluse,
 nessun margine di vittoria; proprietà "ELO TKD" e "ID WT" create in Athletes)
 
@@ -26,11 +28,12 @@ Che cosa fa
      ABBINATI (per ID WT, oppure nome + NOC + genere) · DA CREARE (lo script NON crea righe) ·
      INCERTI (decide Gualtiero).
 6. In "Solo prova" (DRY_RUN=true) NON scrive nulla su Notion: stampa elenchi, classifiche e
-   statistiche, salva i CSV e taekwondo-elo.json negli Artifacts.
+   statistiche, salva i CSV e taekwondo-performance.json negli Artifacts.
 7. Nel lancio vero scrive in Athletes, SOLO per gli abbinati:
      - "ELO TKD" (l'unico campo che viene riscritto);
      - "ID WT" solo dove è vuoto;
-   e salva taekwondo-elo.json per la pagina (sessione successiva).
+   e salva taekwondo-performance.json per la pagina (il workflow lo mette nel repository).
+8. Per la pagina legge da Athletes anche "WON 🔺" (formula), "🎟️Pass LA28" e "DOB" (solo lettura).
 
 REGOLA FONDAMENTALE (README regola 10): nessuna operazione su Athletes elimina dati.
 La funzione `aggiorna_riga` blocca qualsiasi colonna diversa da "ELO TKD" e "ID WT".
@@ -76,7 +79,9 @@ COL_T = {"uid": "ID univoco", "id1": "ID WT 1", "id2": "ID WT 2",
          "turno": "Turno", "data": "Data", "livello": "Livello", "torneo": "Torneo"}
 # Proprietà di Athletes (nomi ESATTI). "ID WT" ed "ELO TKD" create il 30/11/2026 (scheda 62).
 COL_A = {"nome": "Cognome e Nome", "sport": "Sport", "noc": "NOC", "disc": "Disciplina",
-         "id_wt": "ID WT", "elo": "ELO TKD"}
+         "id_wt": "ID WT", "elo": "ELO TKD",
+         # solo lettura, per la pagina (0.3): indice WON, qualificazione certa, data di nascita
+         "won": "WON 🔺", "pass": "🎟️Pass LA28", "dob": "DOB"}
 COLONNE_NUOVE_A = {"ID WT", "ELO TKD"}       # se mancano: in prova solo un avviso, nel lancio vero stop
 SPORT_ATHLETES = "Taekwondo"                 # valore di Sport in Athletes [DA VERIFICARE]
 SCRIVIBILI_SEMPRE = {"ELO TKD"}              # valore calcolato, appartiene allo script
@@ -142,7 +147,7 @@ PAUSA_NOTION = 0.35
 TEMPO_MAX_MINUTI = float(os.getenv("TEMPO_MAX_MINUTI", "").strip() or 165)
 LIMITE_NOTION = 10000   # una ricerca dell'API Notion restituisce al massimo 10.000 righe (README regola 11)
 
-FILE_JSON = CARTELLA / "taekwondo-elo.json"
+FILE_JSON = CARTELLA / "taekwondo-performance.json"   # il file letto da taekwondo-performance.html
 FILE_RAPPORTO = CARTELLA / "rapporto_elo_taekwondo.txt"
 CSV_ABBINATI = CARTELLA / "taekwondo_elo_abbinati.csv"
 CSV_DA_CREARE = CARTELLA / "taekwondo_elo_da_creare.csv"
@@ -211,6 +216,9 @@ def valore(p):
         return [x["name"] for x in p["multi_select"]]
     if t == "date":
         return ((p["date"] or {}).get("start") or "")[:10]
+    if t == "formula":                       # es. "WON 🔺": il risultato può essere numero, testo o data
+        f = p["formula"] or {}
+        return f.get(f.get("type"))
     return None
 
 
@@ -257,21 +265,29 @@ def leggi_incontri():
 
 
 def leggi_athletes():
-    """Atleti del taekwondo in Athletes. Restituisce (righe, colonne nuove mancanti)."""
+    """Atleti del taekwondo in Athletes. Restituisce (righe, colonne nuove mancanti, bandiere).
+    bandiere = {"ITA": "🇮🇹", ...}, prese dalle opzioni del select NOC (es. "🇮🇹ITA")."""
     props = colonne_db(DS_ATHLETES)
     base = [COL_A[k] for k in ("nome", "sport", "noc", "disc")]
     mancanti_base = [c for c in base if c not in props]
     if mancanti_base:
         sys.exit(f'ERRORE: in Athletes non trovo le colonne: {", ".join(mancanti_base)}')
     nuove_mancanti = sorted(c for c in COLONNE_NUOVE_A if c not in props)
+    bandiere = {}
+    for o in ((props.get(COL_A["noc"]) or {}).get("select") or {}).get("options", []):
+        m = re.match(r"^(.*?)([A-Z]{3})\s*$", o.get("name", ""))
+        if m and m.group(1).strip():
+            bandiere[m.group(2)] = m.group(1).strip()
     atleti = []
     for pg in interroga(DS_ATHLETES, {"property": COL_A["sport"], "select": {"equals": SPORT_ATHLETES}}):
         p = pg["properties"]
         atleti.append({"page": pg["id"].replace("-", ""), "nome": valore(p.get(COL_A["nome"])) or "",
                        "noc": valore(p.get(COL_A["noc"])) or "", "disc": valore(p.get(COL_A["disc"])) or [],
                        "id_wt": (valore(p.get(COL_A["id_wt"])) or "").strip() if COL_A["id_wt"] in props else "",
-                       "elo": valore(p.get(COL_A["elo"])) if COL_A["elo"] in props else None})
-    return atleti, nuove_mancanti
+                       "elo": valore(p.get(COL_A["elo"])) if COL_A["elo"] in props else None,
+                       "won": valore(p.get(COL_A["won"])), "q": valore(p.get(COL_A["pass"])) == "Q",
+                       "dob": valore(p.get(COL_A["dob"])) or ""})
+    return atleti, nuove_mancanti, bandiere
 
 
 def aggiorna_riga(atleta, nuovi):
@@ -732,27 +748,101 @@ def salva_elenchi(A, info, esiti, per_page):
     return ab, dc, inc
 
 
-def salva_json(A, info, esiti, tornei, oggi):
-    """taekwondo-elo.json: tutto ciò che serve alla pagina (sessione successiva)."""
+def eta(dob, oggi):
+    """Età in anni compiuti dalla data di nascita 'AAAA-MM-GG' (None se manca)."""
+    try:
+        d = dt.date.fromisoformat(dob[:10])
+    except (TypeError, ValueError):
+        return None
+    return oggi.year - d.year - ((oggi.month, oggi.day) < (d.month, d.day))
+
+
+def salva_performance(A, info, esiti, incontri, chiave_persona, per_page, bandiere, oggi):
+    """taekwondo-performance.json: tutto ciò che serve a taekwondo-performance.html.
+
+    Per stare leggero il file usa elenchi di numeri invece di nomi ripetuti:
+      gare[i]     = [slug, nome del torneo, livello, data (ultimo giorno)]
+      turni, categorie, decisioni = elenchi di testi; negli incontri c'è la posizione nell'elenco
+      atleti[k]   = oggetto con chiavi corte (spiegate qui sotto)
+      incontri[j] = [gara, turno, categoria, vincitore, sconfitto, Score, decisione]
+    Gli incontri sono TUTTI quelli delle 18 categorie senior, anche i WDR e le squalifiche con 0-0
+    (servono per i piazzamenti: una finale vinta per ritiro vale comunque l'oro); la pagina sa
+    che quelli non contano nell'ELO.
+    """
+    tenuti = [m for m in incontri if m["cat"] in CATEGORIE and m["livello"] in COEFF_LIVELLO
+              and re.fullmatch(r"\d{4}-\d{2}-\d{2}", m["data"] or "")]
+    turni = list(ORDINE_TURNI)
+    for m in tenuti:                                   # un turno nuovo va in fondo all'elenco
+        if m["turno"] not in turni:
+            turni.append(m["turno"])
+    tenuti.sort(key=lambda m: (m["data"], gara_di(m["uid"]), turni.index(m["turno"]), m["uid"]))
+    # gare in ordine di data
+    gare = {}
+    for m in tenuti:
+        g = gare.setdefault(gara_di(m["uid"]), [gara_di(m["uid"]), m["torneo"], m["livello"], m["data"]])
+        g[3] = max(g[3], m["data"])
+    elenco_gare = sorted(gare.values(), key=lambda g: (g[3], g[0]))
+    ig = {g[0]: i for i, g in enumerate(elenco_gare)}
+    decisioni = sorted({m["dec"] for m in tenuti})
+    # persone presenti negli incontri, numerate
+    ordine_pid, ip = [], {}
+    def indice(pid):
+        if pid not in ip:
+            ip[pid] = len(ordine_pid)
+            ordine_pid.append(pid)
+        return ip[pid]
+    righe = []
+    for m in tenuti:
+        a = chiave_persona[(m["gender"], chiave_nome(m["p1"]), m["noc1"])]
+        b = chiave_persona[(m["gender"], chiave_nome(m["p2"]), m["noc2"])]
+        righe.append([ig[gara_di(m["uid"])], turni.index(m["turno"]), CATEGORIE.index(m["cat"]),
+                      indice(a), indice(b), (m["score"] or "").strip(), decisioni.index(m["dec"])])
+    # categorie di chi non ha l'ELO (solo incontri non disputati): contate dagli incontri
+    cat_di = defaultdict(Counter)
+    for r in righe:
+        cat_di[r[3]][r[2]] += 1
+        cat_di[r[4]][r[2]] += 1
+    lettera = {"stabile": "s", "provvisorio": "p", "nascosto": "h"}
     atleti = []
-    for a in sorted(A.values(), key=lambda a: -a["elo"]):
-        e = esiti.get(a["id"], {})
-        atleti.append({
-            "id": a["id"], "id_wt": info[a["id"]]["id_wt"], "nome": a["nome"], "noc": a["noc"],
-            "notion": (e.get("page") or "").replace("-", "") or None,
-            "genere": "U" if a["gender"] == "Men" else "D", "categoria": a["categoria"],
-            "olimpica": a["olimpica"],
-            "elo": round(a["elo"]), "elo_max": round(a["max"]), "livello": a["livello"],
-            "incontri": a["n"], "vittorie": a["v"], "gare": a["n_gare"], "ultimo": a["ultima"],
-            "storico": a["storico"]})
+    for k, pid in enumerate(ordine_pid):
+        I = info[pid]
+        x = {"n": I["nomi"][0], "c": I["nocs"][-1], "g": "U" if I["gender"] == "Men" else "D", "id": I["id_wt"]}
+        a = A.get(pid)
+        if a:
+            x.update(n=a["nome"], c=a["noc"], k=CATEGORIE.index(a["categoria"]), o=CATEGORIE.index(a["olimpica"]),
+                     v=round(a["elo"]), l=lettera[a["livello"]], x=round(a["max"]), i=a["n"], w=a["v"],
+                     ng=a["n_gare"], u=a["ultima"])
+            if a["livello"] != "nascosto":            # storico solo per chi ha l'ELO mostrato: [gara, ELO dopo la gara]
+                x["st"] = [[ig[s[2]], s[1]] for s in a["storico"] if s[2] in ig]
+        else:                                         # nessun incontro valido per l'ELO
+            c = cat_di[k].most_common(1)[0][0]
+            olimp = Counter()
+            for ci, n in cat_di[k].items():
+                olimp[CATEGORIE.index(CATEGORIA_OLIMPICA[CATEGORIE[ci]])] += n
+            x.update(k=c, o=olimp.most_common(1)[0][0], v=None, l="-", i=0, w=0)
+        e = esiti.get(pid)
+        if e and e["esito"] == "abbinato":            # dati del db Athletes (solo per gli abbinati)
+            riga = per_page[e["page"]]
+            if isinstance(riga.get("won"), (int, float)):
+                x["won"] = round(riga["won"], 2)
+            if riga.get("q"):
+                x["q"] = 1
+            anni = eta(riga.get("dob"), oggi)
+            if anni:
+                x["e"] = anni
+        atleti.append(x)
+    usati = {x["c"] for x in atleti}
     dati = {"aggiornato": oggi.isoformat(),
             "regole": {"partenza": ELO_PARTENZA, "k": K_BASE, "nuovo_atleta": [SOGLIA_NUOVO, MOLT_NUOVO],
                        "coefficienti": COEFF_LIVELLO, "esclusi": sorted(DECISIONI_ESCLUSE),
-                       "esclusi_squalifiche_0_0": ESCLUDI_SQUALIFICHE_0_0,
-                       "margine": USA_MARGINE, "inattivita": USA_INATTIVITA,
+                       "esclusi_squalifiche_0_0": ESCLUDI_SQUALIFICHE_0_0, "inattivita": USA_INATTIVITA,
                        "soglia_provvisorio": SOGLIA_MOSTRA, "soglia_stabile": SOGLIA_STABILE, "min_gare": MIN_GARE},
-            "tornei": tornei, "atleti": atleti}
+            "categorie": CATEGORIE, "olimpiche": [c for c in CATEGORIE if c in OLIMPICHE],
+            "turni": turni, "decisioni": decisioni, "gare": elenco_gare,
+            "bandiere": {c: f for c, f in bandiere.items() if c in usati},
+            "atleti": atleti, "incontri": righe}
     FILE_JSON.write_text(json.dumps(dati, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    return len(atleti), len(righe), len(elenco_gare)
 
 
 # ====================================================================== MAIN
@@ -763,17 +853,17 @@ def main():
     args = ap.parse_args()
     solo_prova = os.getenv("DRY_RUN", "true").strip().lower() != "false" or bool(args.da_raw)
     oggi = dt.date.fromisoformat(args.oggi) if args.oggi else dt.date.today()
-    log(f"ELO Taekwondo 0.2 · {'SOLO PROVA: non scrivo nulla su Notion' if solo_prova else 'SCRITTURA su Notion'} "
+    log(f"ELO Taekwondo 0.3 · {'SOLO PROVA: non scrivo nulla su Notion' if solo_prova else 'SCRITTURA su Notion'} "
         f"· data del calcolo {oggi.isoformat()}")
 
     # 1. lettura
     nuove_mancanti = []
     if args.da_raw:
         raw = json.load(open(args.da_raw, encoding="utf-8"))
-        incontri, athletes = raw["incontri"], raw.get("athletes", [])
+        incontri, athletes, bandiere = raw["incontri"], raw.get("athletes", []), raw.get("bandiere", {})
     else:
         incontri = leggi_incontri()
-        athletes, nuove_mancanti = leggi_athletes()
+        athletes, nuove_mancanti, bandiere = leggi_athletes()
     log(f"Incontri letti dal db Agente Taekwondo: {len(incontri)}")
     log(f"Righe di Athletes con Sport = {SPORT_ATHLETES}: {len(athletes)}, con ID WT già compilato: "
         f"{sum(1 for r in athletes if r['id_wt'])}")
@@ -848,11 +938,6 @@ def main():
     log("  (favorito vincente: più alto è meglio; Brier e log-loss: più bassi è meglio;"
         " un modello a caso darebbe 50%, Brier 0,25, log-loss 0,693)")
 
-    tornei = {}
-    for m in validi:
-        t = tornei.setdefault(m["gara"], {"nome": m["torneo"], "livello": m["livello"], "data": m["data"]})
-        t["data"] = max(t["data"], m["data"])
-
     # 5. abbinamento con Athletes
     esiti = abbina(A, info, athletes)
     per_page = {r["page"]: r for r in athletes}
@@ -881,8 +966,10 @@ def main():
 
     stampa_soglie(A)
     stampa_classifiche(A)
-    salva_json(A, info, esiti, tornei, oggi)
-    log(f"\n{FILE_JSON.name}: {len(A)} atleti, {len(tornei)} gare")
+    n_at, n_inc, n_gare = salva_performance(A, info, esiti, incontri, chiave_persona,
+                                            {r["page"]: r for r in athletes}, bandiere, oggi)
+    log(f"\n{FILE_JSON.name}: {n_at} atleti, {n_inc} incontri, {n_gare} gare, "
+        f"{FILE_JSON.stat().st_size / 1e6:.1f} MB")
 
     if solo_prova:
         log("\nProva terminata: non è stato scritto nulla su Notion.")

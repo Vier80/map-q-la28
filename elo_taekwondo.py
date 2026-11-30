@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """ELO Taekwondo (scheda 62) – repo map-q-la28
 
-Versione 0.1 (30/11/2026, sessione ELO)
+Versione 0.2 (30/11/2026): regole confermate da Gualtiero (K 40, squalifiche 0-0 escluse,
+nessun margine di vittoria; proprietà "ELO TKD" e "ID WT" create in Athletes)
 
 Che cosa fa
 -----------
@@ -12,11 +13,13 @@ Che cosa fa
 3. Calcola un rating ELO per ogni atleta (uno solo per atleta, su tutte le categorie di peso),
    incontro dopo incontro, con le regole decise da Gualtiero il 30/11/2026:
      - probabilità attesa E = 1 / (1 + 10^((Rb - Ra)/400)), partenza 1500;
-     - K = K_BASE × coefficiente del livello × 1,5 nei primi 8 incontri dell'atleta;
+     - K = 40 × coefficiente del livello × 1,5 nei primi 8 incontri dell'atleta;
      - coefficienti: Giochi Olimpici 1,4 · Mondiali 1,3 · GP Final 1,25 · Grand Prix 1,15 ·
        Grand Slam 1,15 · GP Challenge 1,05 · continentali 1,05 · Giochi multisport 1,0 ·
        President's Cup 0,95 · Open 0,85 · Altra riconosciuta 0,85;
-     - esclusi i ritiri prima dell'incontro (Decisione = WDR).
+     - esclusi i ritiri prima dell'incontro (Decisione = WDR) e le squalifiche DSQ/DQB con 0-0
+       (squalifiche al peso: incontro non disputato);
+     - nessun margine di vittoria.
 4. Misura quanto bene l'ELO prevede i risultati e confronta alcune varianti (K, margine di
    vittoria, esclusione delle squalifiche, inattività): servono a confermare le scelte.
 5. Abbina ogni atleta a una riga del db Athletes (Sport = Taekwondo):
@@ -31,7 +34,7 @@ Che cosa fa
 
 REGOLA FONDAMENTALE (README regola 10): nessuna operazione su Athletes elimina dati.
 La funzione `aggiorna_riga` blocca qualsiasi colonna diversa da "ELO TKD" e "ID WT".
-[DA DECIDERE] i nomi "ELO TKD" e "ID WT": le proprietà vanno create da Gualtiero in Athletes.
+Le proprietà "ELO TKD" (Numero) e "ID WT" (Testo) esistono in Athletes dal 30/11/2026.
 
 Uso
 ---
@@ -71,7 +74,7 @@ COL_T = {"uid": "ID univoco", "id1": "ID WT 1", "id2": "ID WT 2",
          "p1": "Player 1", "p2": "Player 2", "noc1": "NOC 1", "noc2": "NOC 2",
          "gender": "Gender", "cat": "Categoria", "score": "Score", "dec": "Decisione",
          "turno": "Turno", "data": "Data", "livello": "Livello", "torneo": "Torneo"}
-# Proprietà di Athletes. "ID WT" ed "ELO TKD" sono NUOVE: [DA DECIDERE] nomi, poi le crea Gualtiero.
+# Proprietà di Athletes (nomi ESATTI). "ID WT" ed "ELO TKD" create il 30/11/2026 (scheda 62).
 COL_A = {"nome": "Cognome e Nome", "sport": "Sport", "noc": "NOC", "disc": "Disciplina",
          "id_wt": "ID WT", "elo": "ELO TKD"}
 COLONNE_NUOVE_A = {"ID WT", "ELO TKD"}       # se mancano: in prova solo un avviso, nel lancio vero stop
@@ -81,7 +84,7 @@ SCRIVIBILI_SE_VUOTI = {"ID WT"}              # solo se la cella è vuota
 
 # --- regole di calcolo (decise da Gualtiero il 30/11/2026) ---
 ELO_PARTENZA = 1500
-K_BASE = 32                                  # [DA DECIDERE] proposta di Claude, come scherma e judo
+K_BASE = 40                                  # deciso da Gualtiero il 30/11/2026 (migliore di 32 nel collaudo)
 COEFF_LIVELLO = {                            # chiave = valore della colonna "Livello"
     "Giochi Olimpici": 1.4, "Campionati del Mondo": 1.3, "Grand Prix Final": 1.25,
     "Grand Prix": 1.15, "Grand Slam": 1.15, "Grand Prix Challenge": 1.05,
@@ -91,17 +94,17 @@ COEFF_LIVELLO = {                            # chiave = valore della colonna "Li
 SOGLIA_NUOVO = 8                             # nei primi 8 incontri dell'atleta il K si moltiplica per...
 MOLT_NUOVO = 1.5                             # ... 1,5, così il rating si assesta prima
 DECISIONI_ESCLUSE = {"WDR"}                  # ritiri prima dell'incontro (decisione di Gualtiero)
-# Proposta di Claude [DA DECIDERE]: una squalifica (DSQ/DQB) con punteggio 0-0 è quasi sempre una
+# Decisione di Gualtiero (30/11/2026): una squalifica (DSQ/DQB) con punteggio 0-0 è quasi sempre una
 # squalifica al peso ("Win by DSQ on Weigh In"): l'incontro non si è disputato, come un WDR.
 ESCLUDI_SQUALIFICHE_0_0 = True
-# Proposte di Claude, ATTIVE solo se Gualtiero le conferma [DA DECIDERE]:
-USA_MARGINE = False                          # margine di vittoria (2-0, RSC/PTG/SUP pesano un po' di più)
+# Margine di vittoria: SPENTO per decisione di Gualtiero (30/11/2026); resta solo per il confronto nel rapporto
+USA_MARGINE = False                          # se True, 2-0 e RSC/PTG/SUP peserebbero un po' di più
 MARGINE = {"netto": 1.10, "2-0": 1.05, "2-1": 0.95}   # poi diviso per la media, come nella scherma
 DECISIONI_NETTE = {"RSC", "PTG", "SUP"}      # l'arbitro ferma l'incontro, distacco, superiorità
 USA_INATTIVITA = True                        # come judo e scherma: 6 mesi senza effetto, poi -2%/mese
 MESI_SENZA_EFFETTO = 6
 CALO_MENSILE = 0.02
-# Soglie per mostrare l'ELO (come la scherma; da confermare dopo la "Solo prova") [DA DECIDERE]
+# Soglie per mostrare l'ELO (come la scherma; confermate da Gualtiero il 30/11/2026)
 SOGLIA_MOSTRA = 10
 SOGLIA_STABILE = 20
 MIN_GARE = 3
@@ -745,6 +748,7 @@ def salva_json(A, info, esiti, tornei, oggi):
     dati = {"aggiornato": oggi.isoformat(),
             "regole": {"partenza": ELO_PARTENZA, "k": K_BASE, "nuovo_atleta": [SOGLIA_NUOVO, MOLT_NUOVO],
                        "coefficienti": COEFF_LIVELLO, "esclusi": sorted(DECISIONI_ESCLUSE),
+                       "esclusi_squalifiche_0_0": ESCLUDI_SQUALIFICHE_0_0,
                        "margine": USA_MARGINE, "inattivita": USA_INATTIVITA,
                        "soglia_provvisorio": SOGLIA_MOSTRA, "soglia_stabile": SOGLIA_STABILE, "min_gare": MIN_GARE},
             "tornei": tornei, "atleti": atleti}
@@ -759,7 +763,7 @@ def main():
     args = ap.parse_args()
     solo_prova = os.getenv("DRY_RUN", "true").strip().lower() != "false" or bool(args.da_raw)
     oggi = dt.date.fromisoformat(args.oggi) if args.oggi else dt.date.today()
-    log(f"ELO Taekwondo 0.1 · {'SOLO PROVA: non scrivo nulla su Notion' if solo_prova else 'SCRITTURA su Notion'} "
+    log(f"ELO Taekwondo 0.2 · {'SOLO PROVA: non scrivo nulla su Notion' if solo_prova else 'SCRITTURA su Notion'} "
         f"· data del calcolo {oggi.isoformat()}")
 
     # 1. lettura
@@ -827,7 +831,7 @@ def main():
     log(f"BONTÀ DELLE PREVISIONI (incontri dal {DATA_VERIFICA}, entrambi con almeno {SOGLIA_MOSTRA} incontri prima)")
     log("=" * 78)
     log(f"  Regole di Gualtiero (K {K_BASE}):          {testo_previsioni(prev)}")
-    varianti = [("K 24", dict(k_base=24)), ("K 40", dict(k_base=40)),
+    varianti = [("K 32", dict(k_base=32)), ("K 48", dict(k_base=48)),
                 ("con margine di vittoria", dict(usa_margine=True)),
                 ("livelli tutti 1 (senza coefficienti)", dict(coeff={k: 1.0 for k in COEFF_LIVELLO}))]
     for nome, opz in varianti:

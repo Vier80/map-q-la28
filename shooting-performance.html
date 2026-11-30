@@ -7,7 +7,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&display=swap">
 <style>
-/* shooting-performance.html · versione 1.1 del 30/11/2026 (scheda 60 §11). Repo map-q-la28, cartella principale.
+/* shooting-performance.html · versione 1.2 del 30/11/2026 (scheda 60 §11). Repo map-q-la28, cartella principale.
+   1.2: nuovi pannelli «Quadrante costanza/livello», «Mappa dei piazzamenti», «Testa a testa» e
+        «Italia contro i migliori»; la tabella delle gare scende in fondo, chiusa (si apre con un clic).
+        Scelte di Gualtiero del 30/11/2026. Nessun dato nuovo: tutto viene da shooting-performance.json.
    1.1: nella tabella delle gare vincitore e podio vengono dal campo «podio» del json (elo_shooting.py 1.4),
         quindi compaiono anche quando il vincitore ha meno di 3 gare (prima: «—»).
    Legge shooting-performance.json, scritto da elo_shooting.py 1.4 (workflow «ELO Shooting»).
@@ -118,6 +121,60 @@ svg .punto-st { stroke: var(--card); stroke-width: 1.5; cursor: pointer }
 .gare .cliccabile { cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px }
 .gare .podio { display: block; color: var(--muted); font-size: .78rem; margin-top: 2px }
 
+/* 1.2 · quadrante */
+svg .mediana { stroke: var(--muted); stroke-dasharray: 4 4; opacity: .6 }
+svg text.angolo { fill: var(--muted); font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; opacity: .8 }
+svg .q-punto { fill: var(--ink); stroke: var(--card); stroke-width: 2; cursor: pointer }
+svg .q-punto.ita { fill: var(--ita) }
+svg .q-punto.prov { fill: var(--card); stroke: var(--ink); stroke-width: 2.2 } svg .q-punto.prov.ita { stroke: var(--ita) }
+svg .q-punto.sel { stroke: var(--fg); stroke-width: 2.6 }
+.legenda i.l-vuoto { background: var(--card); border: 2px solid var(--ink) }
+/* 1.2 · mappa dei piazzamenti: una casella per tiratore e gara, colorata per il piazzamento */
+.mappa { border-collapse: separate; border-spacing: 3px; font-variant-numeric: tabular-nums; font-size: .82rem }
+.mappa th { font-weight: 600; color: var(--muted); font-size: .68rem; text-align: center; vertical-align: bottom; padding: 0 2px 4px; min-width: 40px; line-height: 1.2 }
+.mappa th b { display: block; color: var(--fg); font-size: .72rem }
+.mappa th.nome-col { text-align: left; min-width: 150px }
+.mappa td { text-align: center; height: 30px; min-width: 40px; border-radius: 7px; cursor: pointer }
+.mappa td.nome { text-align: left; white-space: nowrap; padding-right: 8px; font-weight: 600 }
+.mappa td.nome small { color: var(--muted); font-weight: 500; margin-left: 4px }
+.mappa tr.ita td.nome { color: var(--ita) }
+.mappa tr.sel td.nome { text-decoration: underline }
+.mappa td.tot { color: var(--muted); font-size: .76rem; padding-left: 6px; white-space: nowrap; cursor: default; text-align: left }
+.c1 { background: #e7c35a; color: #3b2a00; font-weight: 700 }
+.c2 { background: #c9ced8; color: #262b36; font-weight: 700 }
+.c3 { background: #d99a6c; color: #3a1d06; font-weight: 700 }
+.c8 { background: var(--ink); color: var(--bg); font-weight: 600 }
+.c16 { background: var(--ink-2); color: var(--fg) }
+.cx { background: var(--track); color: var(--muted) }
+.c0 { background: transparent; color: var(--line); cursor: default }
+.leg-mappa { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: .8rem; color: var(--muted); margin: 2px 0 8px }
+.leg-mappa span { display: inline-flex; align-items: center; gap: 5px }
+.leg-mappa i { display: inline-block; width: 16px; height: 12px; border-radius: 4px }
+/* 1.2 · testa a testa */
+.h2h-scelta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 6px 0 12px }
+.h2h-scelta select { flex: 1 1 180px; min-width: 0; height: 38px; padding: 0 10px; font: inherit; font-size: .9rem; color: inherit; background: var(--bg); border: 1.5px solid var(--line); border-radius: 12px }
+.h2h-scelta span { font-weight: 700; color: var(--muted) }
+.h2h-carte { display: grid; grid-template-columns: 1fr 1fr; gap: 10px }
+.h2h-carta { padding: 10px 12px; background: var(--bg); border: 1px solid var(--line); border-radius: 14px; cursor: pointer; min-width: 0 }
+.h2h-carta.ita { box-shadow: inset 4px 0 0 var(--ita) }
+.h2h-carta b { display: block; font-weight: 600; overflow-wrap: anywhere }
+.h2h-carta .grande { font: 700 1.6rem/1.1 var(--font); color: var(--ink-t); font-variant-numeric: tabular-nums }
+.h2h-carta small { display: block; color: var(--muted); font-size: .8rem }
+.prob { display: flex; height: 26px; border-radius: 999px; overflow: hidden; margin: 12px 0 4px; font-size: .8rem; font-weight: 700 }
+.prob div { display: flex; align-items: center; padding: 0 10px; white-space: nowrap; min-width: 0 }
+.prob .pa { background: var(--ink); color: var(--bg) } .prob .pb { background: var(--ink-2); color: var(--fg); justify-content: flex-end }
+.prob-nota { color: var(--muted); font-size: .82rem }
+.h2h-tab { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: .86rem; font-variant-numeric: tabular-nums }
+.h2h-tab th { text-align: left; font-size: .7rem; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); font-weight: 600; padding: 4px 6px; border-bottom: 1.5px solid var(--line) }
+.h2h-tab td { padding: 5px 6px; border-bottom: 1px solid var(--line) }
+.h2h-tab .num { text-align: right } .h2h-tab .meglio { font-weight: 700; color: var(--ink-t) }
+/* 1.2 · tabella delle gare chiusa in fondo */
+details.pannello > summary { cursor: pointer; list-style: none; display: flex; align-items: baseline; gap: 10px }
+details.pannello > summary::-webkit-details-marker { display: none }
+details.pannello > summary::before { content: "▸"; color: var(--ink-t); font-weight: 700 }
+details.pannello[open] > summary::before { content: "▾" }
+details.pannello > summary span { color: var(--muted); font-size: .9rem }
+
 .italia { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; margin-top: 8px }
 .card-ita { padding: 12px 14px; background: var(--bg); border: 1px solid var(--line); border-radius: 16px; box-shadow: inset 4px 0 0 var(--ita); cursor: pointer }
 .card-ita:hover { border-color: var(--ita) }
@@ -148,6 +205,7 @@ dialog .chiudi { float: right; background: none; border: 1px solid var(--line); 
   h1 { font-size: 1.6rem }
   .riga-spec > span { flex-basis: 100% }
   .classifica .nasc-m, .gare .nasc-m { display: none }
+  .h2h-carte { grid-template-columns: 1fr }
 }
 @media print {
   .filtri, .specialita, .vai, .altri, #tip { display: none !important }
@@ -192,10 +250,18 @@ dialog .chiudi { float: right; background: none; border: 1px solid var(--line); 
       <div id="g-andamento"></div>
     </div>
     <div class="pannello">
-      <h3>Gare ISSF della specialità</h3>
-      <p class="sotto">Le gare usate per il calcolo, dalla più recente, con il podio. Clicca un nome sottolineato per aprire la sua scheda (chi ha meno di 3 gare non ha ancora la scheda).</p>
-      <div style="overflow-x:auto"><table class="gare" id="gare"></table></div>
+      <h3>Quadrante costanza / livello</h3>
+      <p class="sotto">Un punto per tiratore (o coppia) con ELO mostrato: in alto chi ha l'ELO più alto, a destra chi chiude più spesso tra i primi 8 (la zona della finale). Le linee tratteggiate sono le mediane della specialità.</p>
+      <div class="legenda"><span><i class="l-dati"></i>ELO stabile</span><span><i class="l-vuoto"></i>ELO provvisorio</span><span><i class="l-ita"></i>Italia</span></div>
+      <div id="g-quadrante"></div>
     </div>
+  </section>
+
+  <section class="pannello">
+    <h3>Mappa dei piazzamenti</h3>
+    <p class="sotto" id="sotto-mappa">I primi 10 della specialità (più il miglior italiano) gara per gara, dalla più vecchia alla più recente. Il numero è il piazzamento; passa sopra una casella per i dettagli, clicca per la scheda.</p>
+    <div class="leg-mappa"><span><i class="c1"></i>1°</span><span><i class="c2"></i>2°</span><span><i class="c3"></i>3°</span><span><i class="c8"></i>4°–8°</span><span><i class="c16"></i>9°–16°</span><span><i class="cx"></i>oltre il 16°</span><span>· non presente</span></div>
+    <div style="overflow-x:auto" id="g-mappa"></div>
   </section>
 
   <section class="pannello">
@@ -203,6 +269,21 @@ dialog .chiudi { float: right; background: none; border: 1px solid var(--line); 
     <p class="sotto" id="sotto-classifica">Clicca un tiratore o una coppia per vedere l'andamento e le gare.</p>
     <div style="overflow-x:auto"><table class="classifica" id="classifica"></table></div>
     <button class="altri" id="altri" type="button"></button>
+  </section>
+
+  <section class="pannelli">
+    <div class="pannello">
+      <h3>Testa a testa</h3>
+      <p class="sotto">Scegli due tiratori (o due coppie) della specialità: probabilità di arrivare davanti secondo l'ELO e gare disputate insieme.</p>
+      <div class="h2h-scelta"><select id="h2h-a" aria-label="Primo tiratore"></select><span>vs</span><select id="h2h-b" aria-label="Secondo tiratore"></select></div>
+      <div id="h2h"></div>
+    </div>
+    <div class="pannello">
+      <h3>🇮🇹 Italia contro i migliori</h3>
+      <p class="sotto">In ogni specialità: dove si trova il miglior azzurro (pallino azzurro) rispetto al 1°, al 3° e all'8° della classifica ELO. A destra la sua posizione e il distacco dalla soglia successiva. Clicca una riga per aprire la specialità.</p>
+      <div class="legenda"><span><i style="background:#e7c35a"></i>1°</span><span><i style="background:#d99a6c"></i>3°</span><span><i style="background:var(--muted)"></i>8°</span><span><i class="l-ita"></i>miglior azzurro</span></div>
+      <div id="g-italia-vs"></div>
+    </div>
   </section>
 
   <section class="pannelli">
@@ -217,6 +298,12 @@ dialog .chiudi { float: right; background: none; border: 1px solid var(--line); 
       <div class="italia" id="italia"></div>
     </div>
   </section>
+
+  <details class="pannello" id="box-gare">
+    <summary><h3>Gare ISSF della specialità</h3><span id="n-gare"></span></summary>
+    <p class="sotto" style="margin-top:6px">Le gare usate per il calcolo, dalla più recente, con il podio. Clicca un nome sottolineato per aprire la sua scheda (chi ha meno di 3 gare non ha ancora la scheda).</p>
+    <div style="overflow-x:auto"><table class="gare" id="gare"></table></div>
+  </details>
 
   <p class="nota" id="nota"></p>
   <p class="firma"><span>VIERSTATICS · powered by CLAUDE</span></p>
@@ -240,7 +327,7 @@ dialog .chiudi { float: right; background: none; border: 1px solid var(--line); 
   const corto = (t, max) => t.length > max ? t.slice(0, max - 1) + "…" : t;
 
   // ---------------------------------------------------------------- dati
-  // Il file lo scrive elo_shooting.py 1.3. Se non si carica (pagina aperta dal disco), si prova la copia incollata sopra.
+  // Il file lo scrive elo_shooting.py (1.4). Se non si carica (pagina aperta dal disco), si prova la copia incollata sopra.
   let dati;
   try { dati = await fetch("shooting-performance.json?v=" + Date.now()).then((r) => { if (!r.ok) throw 0; return r.json(); }); }
   catch (e) { try { dati = JSON.parse($("dati-inline").textContent); } catch (e2) { dati = null; } }
@@ -283,7 +370,7 @@ dialog .chiudi { float: right; background: none; border: 1px solid var(--line); 
 
   // ---------------------------------------------------------------- stato della pagina
   const primo = ORDINE.find((c) => classifica(c).length) || ORDINE[0];
-  const stato = { spec: primo, sel: null, tutti: false, soloIta: false };
+  const stato = { spec: primo, sel: null, tutti: false, soloIta: false, h2h: null, h2hSpec: null };
 
   // ---------------------------------------------------------------- intestazione e totali
   $("data").textContent = "Road to LA28 · ELO ISSF · aggiornato al " + new Date(dati.aggiornato + "T12:00:00").toLocaleDateString("it-IT", { day: "numeric", month: "long", year: "numeric" });
@@ -531,6 +618,217 @@ dialog .chiudi { float: right; background: none; border: 1px solid var(--line); 
     });
     if (!ids.length) { const tr = el("tr"), td = el("td", "vuoto", "Nessuna gara con la finale in questa specialità."); td.colSpan = 5; tr.append(td); tb.append(tr); }
     tab.append(tb);
+    $("n-gare").textContent = `${ids.length} ${ids.length === 1 ? "gara" : "gare"} · ${nomeSpec(c)} · clicca per aprire`;
+  }
+
+  // ================================================================ 1.2 · NUOVI PANNELLI
+  // nome corto di una gara per le intestazioni: «Coppa del Mondo Granada 2026» -> «Granada» + «CdM»
+  const SIGLA = { "Olimpiadi": "Olimpiadi", "Campionati del Mondo": "Mondiali", "Finale di Coppa del Mondo": "Finale CdM",
+                  "Coppa del Mondo": "CdM", "Campionati continentali": "Contin.", "Giochi continentali": "Giochi" };
+  const luogo = (torneo, liv) => torneo.replace(liv, "").replace(/\b(19|20)\d{2}\b/, "").trim() || torneo;
+  // gare della specialità in ordine di data (dalla più vecchia)
+  const gareSpec = (c) => Object.keys(GARE).filter((k) => k.endsWith("|" + c)).sort((x, y) => GARE[x][2].localeCompare(GARE[y][2]));
+  // primi 10 + miglior italiano + tiratore selezionato (senza doppioni)
+  function primiEItalia(lista, quanti) {
+    const scelti = lista.slice(0, quanti), ita = lista.find((a) => a.ita);
+    if (ita && !scelti.includes(ita)) scelti.push(ita);
+    const s = stato.sel != null ? T[stato.sel] : null;
+    if (s && s.s === stato.spec && s.mostrato && !scelti.includes(s)) scelti.push(s);
+    return scelti;
+  }
+  // percentuale di gare chiuse tra i primi 8
+  const top8 = (a) => { const n = a.st.length, k = a.st.filter((s) => s[3] && s[3] <= 8).length; return { n, k, pct: n ? k / n * 100 : 0 }; };
+
+  // ---------------------------------------------------------------- quadrante costanza / livello
+  function disegnaQuadrante(lista) {
+    const box = $("g-quadrante"); box.innerHTML = "";
+    if (lista.length < 3) { box.append(el("p", "vuoto", "Servono almeno 3 tiratori con ELO mostrato.")); return; }
+    const punti = lista.map((a) => ({ a, ...top8(a), y: a.v }));
+    const W = Math.max(320, box.clientWidth || 560), H = Math.round(W * 0.72), m = { l: 48, r: 16, t: 30, b: 42 };
+    const ys = punti.map((p) => p.y);
+    const y0 = Math.floor((Math.min(...ys) - 10) / 50) * 50, y1 = Math.ceil((Math.max(...ys) + 10) / 50) * 50;
+    const X = (v) => m.l + v / 100 * (W - m.l - m.r);
+    const Y = (v) => H - m.b - (v - y0) / (y1 - y0 || 1) * (H - m.t - m.b);
+    const s = sv("svg", { class: "grafico", viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Quadrante: ELO contro percentuale di gare tra i primi 8" });
+    [0, 25, 50, 75, 100].forEach((v) => { s.append(sv("line", { class: "griglia", x1: X(v), x2: X(v), y1: m.t, y2: H - m.b })); s.append(sv("text", { x: X(v), y: H - m.b + 16, "text-anchor": "middle" }, v + "%")); });
+    tickLin(y0, y1, 5).forEach((v) => { s.append(sv("line", { class: "griglia", x1: m.l, x2: W - m.r, y1: Y(v), y2: Y(v) })); s.append(sv("text", { x: m.l - 8, y: Y(v) + 4, "text-anchor": "end" }, nf(v))); });
+    s.append(sv("text", { x: (m.l + W - m.r) / 2, y: H - 6, "text-anchor": "middle" }, "Gare chiuse tra i primi 8"));
+    s.append(sv("text", { x: 12, y: (m.t + H - m.b) / 2, "text-anchor": "middle", transform: `rotate(-90 12 ${(m.t + H - m.b) / 2})` }, "ELO"));
+    // mediane della specialità
+    const med = (v) => { const o = [...v].sort((a, b) => a - b); return o[Math.floor(o.length / 2)]; };
+    const mx = med(punti.map((p) => p.pct)), my = med(ys);
+    s.append(sv("line", { class: "mediana", x1: X(mx), x2: X(mx), y1: m.t, y2: H - m.b }));
+    s.append(sv("line", { class: "mediana", x1: m.l, x2: W - m.r, y1: Y(my), y2: Y(my) }));
+    // nomi dei quattro angoli (sul telefono non c'è spazio: si tolgono)
+    if (W >= 480) {
+      s.append(sv("text", { x: m.l + 2, y: m.t - 10, class: "angolo" }, "↖ ELO alto, poche finali"));
+      s.append(sv("text", { x: W - m.r, y: m.t - 10, class: "angolo", "text-anchor": "end" }, "Costanti di vertice ↗"));
+      s.append(sv("text", { x: m.l + 6, y: H - m.b - 8, class: "angolo alone" }, "↙ Lontani dalle finali"));
+      s.append(sv("text", { x: W - m.r - 6, y: H - m.b - 8, class: "angolo alone", "text-anchor": "end" }, "Spesso in finale, ELO medio ↘"));
+    }
+    // punti: prima gli altri, poi Italia e selezionato sopra; piccolo spostamento per i punti uguali
+    const conta = {};
+    const ordine = [...punti].sort((p, q) => (p.a.ita + (p.a.id === stato.sel) * 2) - (q.a.ita + (q.a.id === stato.sel) * 2));
+    ordine.forEach((p) => {
+      const k = Math.round(p.pct) + "|" + Math.round(p.y / 5); conta[k] = (conta[k] || 0) + 1;
+      // punti uguali: piccolo spostamento a destra e a sinistra (0, +4, −4, +8, −8 … al massimo ±12 px)
+      const n = conta[k] - 1, passo = Math.min(Math.ceil(n / 2), 3) * 4 * (n % 2 ? 1 : -1);
+      p.cx = Math.max(m.l + 3, X(p.pct) + passo); p.cy = Y(p.y);
+      const sel = p.a.id === stato.sel;
+      const c = sv("circle", { class: "q-punto" + (p.a.l === "p" ? " prov" : "") + (p.a.ita ? " ita" : "") + (sel ? " sel" : ""), cx: p.cx, cy: p.cy, r: sel ? 7 : 5.5 });
+      c.addEventListener("mousemove", (e) => mostraTip(e, `${p.a.f} ${p.a.titolo}`, [...righeTip(p.a), `Tra i primi 8 in ${p.k} gare su ${p.n} (${Math.round(p.pct)}%)`]));
+      c.addEventListener("mouseleave", nascondi); c.addEventListener("click", () => scheda(p.a));
+      s.append(c);
+    });
+    // etichette: primi 5 per ELO, italiani e selezionato, senza sovrapporsi
+    const occupati = [[m.l, m.t - 24, W - m.r, m.t - 2]];
+    const urta = (b) => occupati.some((o) => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]);
+    const daScrivere = ordine.filter((p) => lista.indexOf(p.a) < 5 || p.a.ita || p.a.id === stato.sel).reverse();
+    daScrivere.forEach((p) => {
+      const txt = corto(p.a.cognome, 22), w = txt.length * 7.6 + 6;
+      for (const [x, y, an] of [[p.cx + 9, p.cy + 4, "start"], [p.cx - 9, p.cy + 4, "end"], [p.cx, p.cy - 10, "middle"], [p.cx, p.cy + 18, "middle"]]) {
+        const x0 = an === "start" ? x : an === "end" ? x - w : x - w / 2, b = [x0, y - 11, x0 + w, y + 4];
+        if (b[0] < m.l || b[2] > W - m.r + 4 || b[1] < m.t - 2 || b[3] > H - m.b || urta(b)) continue;
+        occupati.push(b);
+        s.append(sv("text", { x, y, class: "nome alone", "text-anchor": an, "pointer-events": "none", style: p.a.ita ? "fill:var(--ita)" : "" }, txt));
+        break;
+      }
+    });
+    box.append(s);
+  }
+
+  // ---------------------------------------------------------------- mappa dei piazzamenti
+  function disegnaMappa(lista) {
+    const box = $("g-mappa"); box.innerHTML = "";
+    const scelti = primiEItalia(lista, 10), ids = gareSpec(stato.spec);
+    if (!scelti.length || !ids.length) { box.append(el("p", "vuoto", "Nessun ELO mostrato in questa specialità.")); return; }
+    const tab = el("table", "mappa"), thead = el("thead"), trh = el("tr");
+    trh.append(el("th", "nome-col", "Tiratore"));
+    ids.forEach((gid) => {
+      const [torneo, liv, data] = GARE[gid], th = el("th");
+      th.append(el("b", null, corto(luogo(torneo, liv), 11)), SIGLA[liv] || liv, el("br"),
+        new Date(data + "T12:00:00").toLocaleDateString("it-IT", { month: "short", year: "2-digit" }));
+      th.title = torneo; trh.append(th);
+    });
+    trh.append(el("th", null, "Primi 8"));
+    thead.append(trh); tab.append(thead);
+    const classe = (pos) => (pos === 1 ? "c1" : pos === 2 ? "c2" : pos === 3 ? "c3" : pos <= 8 ? "c8" : pos <= 16 ? "c16" : "cx");
+    const tb = el("tbody");
+    scelti.forEach((a) => {
+      const tr = el("tr", (a.ita ? "ita " : "") + (a.id === stato.sel ? "sel" : ""));
+      const pos = posizione(a), tdN = el("td", "nome", `${a.f} ${corto(a.cognome, 26)}`);
+      tdN.append(el("small", null, pos ? pos + "°" : "")); tdN.onclick = () => scheda(a); tr.append(tdN);
+      const qui = {}; a.st.forEach(([d, v, gid, p, n]) => (qui[gid] = [p, n, v]));
+      ids.forEach((gid) => {
+        const r = qui[gid];
+        if (!r) { const td = el("td", "c0", "·"); td.title = `${GARE[gid][0]}: non presente`; tr.append(td); return; }
+        const td = el("td", classe(r[0]), String(r[0]));
+        td.title = `${GARE[gid][0]} · ${r[0]}° su ${r[1]} · ELO dopo la gara ${nf(r[2])}`;
+        td.onclick = () => scheda(a); tr.append(td);
+      });
+      const t8 = top8(a); tr.append(el("td", "tot", `${t8.k}/${t8.n}`));
+      tb.append(tr);
+    });
+    tab.append(tb); box.append(tab);
+  }
+
+  // ---------------------------------------------------------------- testa a testa
+  function disegnaH2H(lista) {
+    const c = stato.spec, box = $("h2h"); box.innerHTML = "";
+    // tiratori sceglibili: la classifica ELO e, in fondo, gli italiani con meno di 3 gare
+    const opz = [...lista, ...T.filter((a) => a.s === c && a.ita && !a.mostrato)];
+    const sa = $("h2h-a"), sb = $("h2h-b");
+    if (opz.length < 2) { sa.innerHTML = sb.innerHTML = ""; box.append(el("p", "vuoto", "Servono almeno due tiratori in questa specialità.")); return; }
+    // coppia di partenza: miglior italiano contro il N° 1 (se l'italiano non è già primo), altrimenti 1° contro 2°
+    if (stato.h2hSpec !== c || !stato.h2h) {
+      const ita = lista.find((a) => a.ita);
+      stato.h2h = ita && ita !== lista[0] ? [lista[0].id, ita.id] : [opz[0].id, opz[1].id];
+      stato.h2hSpec = c;
+    }
+    [sa, sb].forEach((sel, k) => {
+      sel.innerHTML = "";
+      opz.forEach((a) => { const o = el("option", null, `${posizione(a) ? posizione(a) + ". " : "– "}${a.cognome} (${a.c}) · ${a.mostrato ? nf(a.v) : "ELO da " + S_PROV + " gare"}`); o.value = a.id; sel.append(o); });
+      sel.value = String(stato.h2h[k]);
+      sel.onchange = () => { stato.h2h[k] = +sel.value; disegnaH2H(lista); };
+    });
+    const A = T[stato.h2h[0]], B = T[stato.h2h[1]];
+    if (A === B) { box.append(el("p", "vuoto", "Scegli due tiratori diversi.")); return; }
+    // le due carte
+    const carte = el("div", "h2h-carte");
+    [A, B].forEach((a) => {
+      const d = el("div", "h2h-carta" + (a.ita ? " ita" : ""));
+      d.append(el("b", null, `${a.f} ${a.titolo}`), el("div", "grande", a.mostrato ? nf(a.v) : "—"),
+        el("small", null, `${posizione(a) ? posizione(a) + "° in classifica" : "ELO non ancora mostrato"} · ${a.g} gare`),
+        el("small", null, `🥇 ${a.w} · podi ${a.p} · finali ${a.fi} · migliore ${a.b}°`));
+      d.onclick = () => scheda(a); carte.append(d);
+    });
+    box.append(carte);
+    // probabilità di arrivare davanti, dalla formula dell'ELO
+    const pa = 1 / (1 + Math.pow(10, (B.v - A.v) / 400)), pA = Math.round(pa * 100), pB = 100 - pA;
+    const barra = el("div", "prob"), da = el("div", "pa", `${pA}%`), db = el("div", "pb", `${pB}%`);
+    da.style.width = Math.max(pA, 12) + "%"; db.style.width = Math.max(pB, 12) + "%";
+    barra.append(da, db); box.append(barra);
+    box.append(el("p", "prob-nota", `Probabilità di arrivare davanti all'altro in una gara, secondo l'ELO: ${A.cognome} ${pA}%, ${B.cognome} ${pB}%.` + (A.mostrato && B.mostrato ? "" : " Con meno di 3 gare l'ELO è solo indicativo.")));
+    // gare disputate insieme
+    const pb = {}; B.st.forEach(([d, v, gid, p]) => (pb[gid] = p));
+    const insieme = A.st.filter((s) => pb[s[2]] != null).map(([d, v, gid, p]) => [d, gid, p, pb[gid]]).reverse();
+    if (!insieme.length) { box.append(el("p", "prob-nota", "Mai nella stessa gara (dal 2026).")); return; }
+    const vA = insieme.filter((r) => r[2] < r[3]).length, vB = insieme.filter((r) => r[3] < r[2]).length;
+    box.append(el("p", "prob-nota", `Nella stessa gara ${insieme.length} ${insieme.length === 1 ? "volta" : "volte"}: ${A.cognome} davanti ${vA}, ${B.cognome} davanti ${vB}.`));
+    const t = el("table", "h2h-tab");
+    t.innerHTML = `<thead><tr><th>Data</th><th>Gara</th><th class="num"></th><th class="num"></th></tr></thead>`;
+    t.querySelectorAll("th")[2].textContent = corto(A.cognome, 14); t.querySelectorAll("th")[3].textContent = corto(B.cognome, 14);
+    const tb = el("tbody");
+    insieme.forEach(([d, gid, x, y]) => {
+      const tr = el("tr"), g = GARE[gid] || [gid, ""];
+      tr.append(el("td", null, giorno(d, "2-digit")), el("td", null, `${luogo(g[0], g[1])} · ${SIGLA[g[1]] || g[1]}`),
+        el("td", "num" + (x < y ? " meglio" : ""), x + "°"), el("td", "num" + (y < x ? " meglio" : ""), y + "°"));
+      tb.append(tr);
+    });
+    t.append(tb); box.append(t);
+  }
+
+  // ---------------------------------------------------------------- Italia contro i migliori (tutte le specialità)
+  function disegnaItaliaVs() {
+    const box = $("g-italia-vs"); box.innerHTML = "";
+    const righe = ORDINE.map((c) => {
+      const l = classifica(c); if (!l.length) return null;
+      const ita = l.find((a) => a.ita);
+      const soglie = [[1, l[0]], [3, l[Math.min(2, l.length - 1)]], [8, l[Math.min(7, l.length - 1)]]];
+      return { c, l, ita, pos: ita ? posizione(ita) : null, soglie };
+    }).filter(Boolean);
+    if (!righe.length) { box.append(el("p", "vuoto", "Nessun ELO mostrato.")); return; }
+    // ordine: prima le specialità dove l'azzurro è più vicino al podio
+    const verso3 = (r) => (r.ita ? r.ita.v - r.soglie[1][1].v : -9999);
+    righe.sort((x, y) => verso3(y) - verso3(x));
+    const W = Math.max(320, box.clientWidth || 560), passo = 30, top = 22;
+    const sx = Math.min(150, Math.round(W * 0.3)), dx = Math.min(130, Math.round(W * 0.3)), H = top + righe.length * passo + 4;
+    const tutti = righe.flatMap((r) => [...r.soglie.map((s) => s[1].v), ...(r.ita ? [r.ita.v] : [])]);
+    const lo = Math.floor((Math.min(...tutti) - 15) / 50) * 50, hi = Math.ceil((Math.max(...tutti) + 15) / 50) * 50;
+    const X = (v) => sx + (v - lo) / (hi - lo || 1) * (W - sx - dx);
+    const s = sv("svg", { class: "grafico", viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Miglior italiano rispetto a 1°, 3° e 8° di ogni specialità" });
+    tickLin(lo, hi, 4).forEach((v) => { s.append(sv("line", { class: "griglia", x1: X(v), x2: X(v), y1: top - 6, y2: H })); s.append(sv("text", { x: X(v), y: 12, "text-anchor": "middle" }, nf(v))); });
+    righe.forEach((r, i) => {
+      const y = top + i * passo + 14, g = sv("g", { class: "riga-hover" });
+      g.append(sv("text", { x: sx - 10, y: y + 4, "text-anchor": "end", class: "nome" }, corto(nomeSpec(r.c), Math.floor((sx - 14) / 7))));
+      const [p1, p3, p8] = r.soglie.map((x) => x[1].v);
+      g.append(sv("line", { x1: X(p8), x2: X(p1), y1: y, y2: y, stroke: "var(--track)", "stroke-width": 6, "stroke-linecap": "round" }));
+      [[p8, "var(--muted)", 4.5], [p3, "#d99a6c", 5], [p1, "#e7c35a", 5.5]].forEach(([v, col, rr]) => g.append(sv("circle", { cx: X(v), cy: y, r: rr, fill: col, stroke: "var(--card)", "stroke-width": 1.5 })));
+      let testo = "nessun azzurro";
+      if (r.ita) {
+        g.append(sv("circle", { cx: X(r.ita.v), cy: y, r: 6.5, fill: "var(--ita)", stroke: "var(--card)", "stroke-width": 2 }));
+        const pos = r.pos, d = (x) => Math.round(r.ita.v - x);
+        testo = pos === 1 ? `1° · +${Math.round(r.ita.v - (r.l[1] || r.ita).v)} sul 2°` : pos <= 3 ? `${pos}° · ${d(p1)} dal 1°` : pos <= 8 ? `${pos}° · ${d(p3)} dal 3°` : `${pos}° · ${d(p8)} dall'8°`;
+      }
+      g.append(sv("text", { x: W - dx + 10, y: y + 4, class: r.ita ? "val" : "" }, testo));
+      const hit = sv("rect", { class: "bersaglio", x: 0, y: y - passo / 2, width: W, height: passo }); g.append(hit);
+      const righeTipVs = [`1° ${r.soglie[0][1].cognome} ${nf(p1)} · 3° ${r.soglie[1][1].cognome} ${nf(p3)} · 8° ${r.soglie[2][1].cognome} ${nf(p8)}`];
+      if (r.ita) righeTipVs.unshift(`Miglior azzurro: ${r.ita.titolo} · ${nf(r.ita.v)} · ${r.pos}° su ${r.l.length}`);
+      hit.addEventListener("mousemove", (e) => mostraTip(e, nomeSpec(r.c), righeTipVs)); hit.addEventListener("mouseleave", nascondi);
+      hit.addEventListener("click", () => { stato.spec = r.c; stato.sel = r.ita ? r.ita.id : null; stato.tutti = false; disegna(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+      s.append(g);
+    });
+    box.append(s);
   }
 
   // ---------------------------------------------------------------- classifica completa
@@ -608,10 +906,14 @@ dialog .chiudi { float: right; background: none; border: 1px solid var(--line); 
     const lista = classifica(stato.spec);
     disegnaTesta(lista);
     disegnaAndamento(lista);
-    disegnaGare();
+    disegnaQuadrante(lista);        // 1.2
+    disegnaMappa(lista);            // 1.2
     disegnaClassifica();
+    disegnaH2H(lista);              // 1.2
+    disegnaItaliaVs();              // 1.2
     disegnaNazioni();
     disegnaItalia();
+    disegnaGare();                  // 1.2: tabella chiusa in fondo
   }
   nota();
   disegna();

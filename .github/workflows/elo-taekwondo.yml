@@ -1,10 +1,12 @@
 name: ELO Taekwondo
 
 # Repo map-q-la28, file .github/workflows/elo-taekwondo.yml
-# (versione 1 del 30/11/2026, scheda 62, sessione ELO).
-# Per ora parte solo a mano: Actions -> ELO Taekwondo -> Run workflow.
-# Dopo la prima "Solo prova" riuscita si collegherà all'agente (repo agente-taekwondo, come la scherma)
-# e, nella sessione della pagina, ad "Aggiorna mappa LA28".
+# Versione 2 del 30/11/2026 (scheda 62 §8 e §10).
+# Parte a mano: Actions -> ELO Taekwondo -> Run workflow.
+# NOVITÀ della versione 2:
+#   - salva nel repository taekwondo-performance.json (il file della pagina taekwondo-performance.html),
+#     che prende il posto di taekwondo-elo.json;
+#   - alla fine avvia «Aggiorna mappa LA28», così il sito si ripubblica subito con i dati nuovi.
 on:
   workflow_dispatch:
     inputs:
@@ -14,7 +16,8 @@ on:
         default: true
 
 permissions:
-  contents: write          # serve per salvare taekwondo-elo.json nel repository (solo nel lancio vero)
+  contents: write          # serve per salvare taekwondo-performance.json nel repository (solo nel lancio vero)
+  actions: write           # serve per avviare «Aggiorna mappa LA28» alla fine
 
 # due calcoli contemporanei scriverebbero due volte in Athletes: il secondo aspetta il primo
 concurrency:
@@ -39,7 +42,7 @@ jobs:
         # lo script scrive da solo il rapporto in rapporto_elo_taekwondo.txt
         run: python -u elo_taekwondo.py
 
-      - name: Conserva rapporto ed elenchi (Artifacts in fondo alla pagina del lancio)
+      - name: Conserva rapporto, elenchi e dati della pagina (Artifacts in fondo alla pagina del lancio)
         if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -50,27 +53,42 @@ jobs:
             taekwondo_elo_da_creare.csv
             taekwondo_elo_incerti.csv
             taekwondo_elo_identita.csv
-            taekwondo-elo.json
+            taekwondo-performance.json
           if-no-files-found: ignore
 
-      - name: Salva taekwondo-elo.json nel repository (solo nel lancio vero)
-        # "always()" = anche se lo script ha avuto qualche errore di scrittura: il JSON è comunque valido
+      - name: Salva taekwondo-performance.json nel repository (solo nel lancio vero)
+        id: salva
+        # "always()" = anche se lo script ha avuto qualche errore di scrittura in Notion: il json è comunque valido
         if: always() && format('{0}', inputs.solo_prova) == 'false'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add taekwondo-elo.json 2>/dev/null || true
+          git add taekwondo-performance.json 2>/dev/null || true
           if git diff --cached --quiet; then
-            echo "taekwondo-elo.json invariato"
+            echo "taekwondo-performance.json invariato"
+            echo "salvato=0" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          git commit -m "Aggiorna l'ELO taekwondo"
+          git commit -m "Aggiorna l'ELO e la pagina del taekwondo"
           # il workflow della mappa salva file ogni 15 minuti: prima di salvare prendo le sue modifiche
           for tentativo in 1 2 3; do
             if git pull --rebase && git push; then
+              echo "salvato=1" >> "$GITHUB_OUTPUT"
               exit 0
             fi
             sleep 10
           done
-          echo "Non sono riuscito a salvare taekwondo-elo.json"
+          echo "Non sono riuscito a salvare taekwondo-performance.json"
           exit 1
+
+      - name: Ripubblica subito il sito (avvia «Aggiorna mappa LA28»)
+        # solo se il json è stato davvero salvato; un workflow_dispatch si può avviare con il token del workflow stesso
+        if: steps.salva.outputs.salvato == '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh workflow run aggiorna.yml --repo "${{ github.repository }}"; then
+            echo "Ho avviato «Aggiorna mappa LA28»: la pagina si aggiorna in pochi minuti."
+          else
+            echo "ATTENZIONE: non sono riuscito ad avviare «Aggiorna mappa LA28»: lancialo a mano da Actions."
+          fi

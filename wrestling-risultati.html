@@ -1,0 +1,953 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Risultati Lotta UWW · tabelloni con ELO</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&display=swap">
+<style>
+/* wrestling-risultati.html · versione 1.0 (30/11/2026, scheda 63)
+   Pagina dei risultati della lotta: per ogni torneo UWW, stile e categoria il tabellone ad albero
+   (vista «Draw»), il ripescaggio con le finali per il bronzo, i gironi, oppure l'elenco degli incontri.
+   Accanto a ogni lottatore l'ELO a inizio torneo (ELO FS per libera e femminile, ELO GR per la greco).
+   Dati: wrestling-risultati.json, preparato da aggiorna_wrestling_risultati.py nel workflow
+   «Aggiorna mappa LA28» leggendo il db Notion «🤼 Agente Wrestling».
+   Costruita da scherma-risultati.html 1.2 (stessa struttura), con i colori arancione pastello di
+   wrestling-performance.html; Italia in azzurro. */
+:root {
+  --bg: #ffffff; --fg: #3a2717; --muted: #7a6352; --line: #f2dfcd; --card: #fffbf7; --soft: #fdf1e5; --track: #f6e5d4;
+  --ink: #e0893f; --ink-2: #f0c39b; --ink-t: #a3561c; --gold: #a8782a; --ita: #2a78d6; --shadow: rgba(110, 60, 20, .10);
+  /* colori dei 3 stili */
+  --FS: #79b8a0; --GR: #d9b44a; --WW: #e39bbd;
+  /* colori dei tipi di torneo (pallino nelle carte) */
+  --c-oly: #c9962e; --c-mon: #b8862a; --c-gio: #b48ad8; --c-cont: #e0893f; --c-rs: #a3561c; --c-alt: #c9b6a4;
+  --font: "Quicksand", "Nunito Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #1a130e; --fg: #f3e6da; --muted: #b9a08c; --line: #44342a; --card: #211812; --soft: #2a1e16; --track: #3a2b21;
+  --ink: #d27a33; --ink-2: #8a5a33; --ink-t: #f0b47f; --gold: #e3c15c; --ita: #3987e5; --shadow: rgba(0, 0, 0, .4);
+  --FS: #8ccbb3; --GR: #e3c46a; --WW: #eab0cb;
+  --c-oly: #e3c15c; --c-mon: #d9b24f; --c-gio: #c9a6ea; --c-cont: #d27a33; --c-rs: #f0b47f; --c-alt: #8a7563; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #1a130e; --fg: #f3e6da; --muted: #b9a08c; --line: #44342a; --card: #211812; --soft: #2a1e16; --track: #3a2b21;
+  --ink: #d27a33; --ink-2: #8a5a33; --ink-t: #f0b47f; --gold: #e3c15c; --ita: #3987e5; --shadow: rgba(0, 0, 0, .4);
+  --FS: #8ccbb3; --GR: #e3c46a; --WW: #eab0cb;
+  --c-oly: #e3c15c; --c-mon: #d9b24f; --c-gio: #c9a6ea; --c-cont: #d27a33; --c-rs: #f0b47f; --c-alt: #8a7563; color-scheme: dark }
+* { box-sizing: border-box }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 500 16px/1.4 var(--font) }
+h1, h2, h3, p { margin: 0 }
+.guscio { max-width: 1320px; margin: 0 auto; display: grid; gap: 16px; padding-block: 18px 28px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)) }
+.guscio > * { min-width: 0 }
+.testa { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px }
+.titolo { flex: 1 1 320px; min-width: 0 }
+.occhiello { font-size: .8rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-t) }
+h1 { font: 600 2.1rem/1.2 var(--font); text-wrap: balance }
+.vai { flex: 1 1 200px; max-width: 290px; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 10px; padding: 11px 16px; color: inherit; text-decoration: none; border: 1.5px solid var(--line); border-radius: 18px }
+.vai:hover { border-color: var(--ink) }
+.vai b { font-weight: 600 } .vai span { grid-column: 1; font-size: .84rem; color: var(--muted) } .vai i { grid-row: 1 / 3; grid-column: 2; font-style: normal; color: var(--ink-t); font-size: 1.2rem }
+button.vai { font: inherit; text-align: left; background: none; cursor: pointer }
+
+.fascia { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); background: var(--soft); border: 1.5px solid var(--line); border-radius: 24px }
+.avanz { display: flex; align-items: center; gap: 24px; padding: 22px 26px; min-width: 0; align-self: start; position: sticky; top: 8px }
+.anello { position: relative; flex: none; width: 168px; height: 168px; display: grid; place-items: center; text-align: center }
+.anello svg { position: absolute; inset: 0; transform: rotate(-90deg) }
+.anello small { display: block; font-size: .8rem; color: var(--muted) }
+.anello b { display: block; font: 600 2rem/1.1 var(--font); font-variant-numeric: tabular-nums }
+.traccia { fill: none; stroke: var(--track) } .arco { fill: none; stroke: var(--ink); stroke-linecap: round }
+.avanz h2 { font: 600 1.45rem/1.25 var(--font); text-wrap: balance; overflow-wrap: anywhere }
+.avanz p { color: var(--muted) }
+.avanz a { color: var(--ink-t); font-weight: 600 }
+.etichetta { margin-bottom: 4px; font-size: .78rem; font-weight: 600; letter-spacing: .09em; text-transform: uppercase; color: var(--ink-t) }
+.dettaglio { min-width: 0; padding: 22px 26px; border-left: 1.5px solid var(--line) }
+.dettaglio h2 { font: 600 1.45rem/1.25 var(--font) }
+.dettaglio .etichetta { color: var(--gold) }
+.dettaglio > p { color: var(--muted) }
+.dettaglio .vai-tab { display: inline-block; margin-top: 12px; color: var(--ink-t); font-weight: 600 }
+.chip { display: inline-block; padding: 3px 10px; font-size: .86rem; color: inherit; background: var(--bg); border: 1px solid var(--line); border-radius: 999px; text-decoration: none; font-variant-numeric: tabular-nums }
+a.chip:hover, button.chip:hover { border-color: var(--ink) }
+button.chip { font: inherit; font-size: .86rem; cursor: pointer }
+.titoli { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px }
+
+.classifica { margin: 10px 0 0; padding: 0; list-style: none; display: grid; gap: 6px }
+.classifica.lunga { max-height: 560px; overflow-y: auto; padding-right: 4px; overscroll-behavior: contain }
+.riga { display: grid; grid-template-columns: 78px minmax(0, 1fr) auto; align-items: center; gap: 4px 10px; padding: 8px 12px; background: var(--bg); border: 1px solid var(--line); border-radius: 14px; cursor: pointer }
+.riga:hover { border-color: var(--ink) }
+.riga.cerca-ok { border-color: var(--ink); box-shadow: inset 4px 0 0 var(--ink) }
+.riga.ita { box-shadow: inset 4px 0 0 var(--ita) }
+.pos { font-weight: 700; font-size: .8rem; color: var(--muted); font-variant-numeric: tabular-nums; text-align: center }
+.disc { display: inline-grid; place-items: center; min-width: 58px; padding: 2px 5px; font-size: .72rem; font-weight: 700; line-height: 1.15; color: #2b1d12; border-radius: 8px; white-space: nowrap }
+.disc.FS { background: var(--FS) } .disc.GR { background: var(--GR) } .disc.WW { background: var(--WW) }
+.disc.non-oly { background: none; border: 1.5px dashed var(--muted); color: var(--fg) }
+.chi { min-width: 0 } .chi b { font-weight: 600; overflow-wrap: anywhere } .chi small { display: block; font-size: .8rem; color: var(--muted); overflow-wrap: anywhere }
+.perc { text-align: right; font-variant-numeric: tabular-nums } .perc b { font: 700 1.1rem/1.1 var(--font); color: var(--ink-t) } .perc small { display: block; font-size: .76rem; color: var(--muted); white-space: nowrap }
+.riga .noc { font-size: .78rem; padding: 1px 8px; margin-left: 4px; vertical-align: 1px }
+.sezione { margin: 14px 0 0; font-size: .78rem; font-weight: 600; letter-spacing: .09em; text-transform: uppercase; color: var(--muted) }
+.gruppo { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 4px; background: var(--soft); border-radius: 14px }
+.gruppo button { padding: 6px 12px; font: 600 .9rem var(--font); color: var(--muted); background: none; border: 0; border-radius: 10px; cursor: pointer; font-variant-numeric: tabular-nums }
+.gruppo button[aria-pressed="true"] { color: var(--fg); background: var(--bg); box-shadow: 0 1px 3px var(--shadow) }
+.gruppo button:disabled { opacity: .45; cursor: not-allowed }
+.gruppo button .pall { display: inline-block; width: 8px; height: 8px; margin-right: 5px; border-radius: 50%; vertical-align: 1px }
+
+/* ------------------------------------------------------------- tabellone */
+.tabellone { display: grid; gap: 14px; padding: 20px 22px; background: var(--card); border: 1.5px solid var(--line); border-radius: 24px }
+.tab-testa { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 20px }
+.tab-testa h2 { font: 600 1.35rem/1.25 var(--font); overflow-wrap: anywhere }
+.tab-testa p.sotto { font-size: .88rem; color: var(--muted) }
+.tab-comandi { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px }
+.tab-legenda { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: .8rem; color: var(--muted) }
+.tab-vuoto { padding: 18px; color: var(--muted); background: var(--bg); border: 1px dashed var(--line); border-radius: 16px }
+.avviso-corso { padding: 10px 14px; font-size: .88rem; color: var(--fg); background: var(--soft); border: 1px dashed var(--ink); border-radius: 14px }
+.albero-scorri { overflow-x: auto; padding-bottom: 6px; overscroll-behavior-x: contain }
+.albero { position: relative; margin: 0 auto }
+.albero svg.linee { position: absolute; inset: 0; overflow: visible; pointer-events: none }
+.linee path { fill: none; stroke: var(--ink-2); stroke-width: 1.5 }
+.etic-turno { position: absolute; top: 0; font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); white-space: nowrap }
+.box { position: absolute; display: grid; grid-template-rows: 1fr 1fr; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; font-size: .8rem; line-height: 1.15 }
+.box.statico { position: static; height: 54px; width: 100% }
+.box.da-giocare { border-style: dashed }
+.box.bye { opacity: .6 }
+.box.trovato { border-color: var(--ink); box-shadow: inset 3px 0 0 var(--ink) }
+.sq { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 0 5px; min-width: 0; padding: 0 8px }
+.sq + .sq { border-top: 1px solid var(--line) }
+.sq .nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.sq .nm small { font-size: .64rem; font-weight: 600; color: var(--muted); margin-left: 4px }
+.sq.ita .nm small { color: var(--ita); font-weight: 700 }
+.sq .el { font-size: .66rem; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--ink-t); padding: 0 4px; border: 1px solid var(--line); border-radius: 6px }
+.sq .el.prov { font-style: italic; color: var(--muted) }
+.sq .el.nuovo { color: var(--muted); border-style: dashed }
+.sq .st { display: flex; gap: 3px; align-items: center; font-size: .78rem; font-variant-numeric: tabular-nums; color: var(--muted); min-width: 18px; justify-content: flex-end }
+.sq .st i { font-style: normal } .sq.vince .st i { color: var(--fg); font-weight: 700 }
+.sq .st .es { font-size: .6rem; font-weight: 700; color: var(--gold) }
+.sq.vince .nm { font-weight: 700 }
+.sq.vince .nm::after { content: " ●"; color: var(--ink); font-size: .6rem; vertical-align: 1px }
+.sq.perde .nm { color: var(--muted) }
+.sq.assente .nm { color: var(--muted); font-style: italic }
+.sq.trovato { background: var(--soft) }
+.turni-mobile { margin-bottom: 2px }
+.turno-lista { display: grid; gap: 8px }
+/* ripescaggio: una «scala» per ogni finalista, poi la finale per il bronzo */
+.ripescaggi { display: grid; gap: 14px }
+.ripescaggi > h3, .gironi > h3 { font: 600 1.1rem/1.2 var(--font) }
+.scala h4 { margin: 0 0 6px; font: 600 .9rem/1.25 var(--font); color: var(--muted) }
+.scala-righe { display: flex; flex-wrap: wrap; align-items: center; gap: 8px }
+.scala-righe .passo { width: 250px }
+.scala-righe .passo .lab { display: block; margin-bottom: 3px; font-size: .7rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted) }
+.scala-righe .passo.bronzo .lab { color: var(--gold) }
+.scala-righe .freccia { color: var(--ink-t); font-weight: 700 }
+/* gironi */
+.gironi { display: grid; gap: 14px }
+.girone { display: grid; gap: 8px; padding: 12px 14px; background: var(--bg); border: 1px solid var(--line); border-radius: 16px }
+.girone h4 { margin: 0; font: 600 1rem/1.2 var(--font) }
+.tab-g { width: 100%; border-collapse: collapse; font-size: .88rem; font-variant-numeric: tabular-nums }
+.tab-g th { text-align: left; font-size: .72rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); font-weight: 600; padding: 4px 6px; border-bottom: 1.5px solid var(--line) }
+.tab-g td { padding: 5px 6px; border-bottom: 1px solid var(--line) }
+.tab-g .n { text-align: right; white-space: nowrap }
+.tab-g tr.ita td:first-child { box-shadow: inset 4px 0 0 var(--ita) }
+.tab-g tr.trovato td { background: var(--soft) }
+.tab-g td small { color: var(--muted); font-weight: 600; margin-left: 4px }
+.girone-turni { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 8px }
+.girone-turni .lab { display: block; margin-bottom: 3px; font-size: .7rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted) }
+
+.totali { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1.5px solid var(--line); border-radius: 22px }
+.totale { padding: 12px 18px; text-align: center; border-right: 1px solid var(--line) } .totale:last-child { border-right: 0 }
+.totale b { display: block; font: 600 1.9rem/1.2 var(--font); font-variant-numeric: tabular-nums }
+.totale span { font-size: .78rem; letter-spacing: .07em; text-transform: uppercase; color: var(--muted) }
+
+.filtri { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px }
+#cerca { flex: 1 1 240px; min-width: 0; max-width: 460px; height: 44px; padding: 0 16px; font: 500 1rem var(--font); color: var(--fg); background: var(--bg); border: 1.5px solid var(--line); border-radius: 14px }
+#cerca::placeholder { color: var(--muted) }
+
+.griglia { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 14px }
+.carta { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; width: 100%; padding: 16px; text-align: left; font: inherit; color: inherit; background: var(--card); border: 1.5px solid var(--line); border-radius: 20px; cursor: pointer }
+.carta:hover { border-color: var(--ink); box-shadow: 0 5px 14px var(--shadow) }
+.carta[aria-pressed="true"] { border-color: var(--ink); box-shadow: inset 4px 0 0 var(--ink) }
+.carta.corso { border-style: dashed }
+.icona { display: grid; place-items: center; width: 50px; height: 50px; font-size: 1.7rem; background: var(--bg); border: 1px solid var(--line); border-radius: 13px }
+.carta h3 { font: 600 1.15rem/1.2 var(--font); overflow-wrap: anywhere }
+.carta h3 small { display: block; font-size: .8rem; font-weight: 600; color: var(--muted) }
+.cat { display: inline-block; width: 9px; height: 9px; margin-right: 5px; border-radius: 50%; vertical-align: 1px; background: var(--ink) }
+.c-oly { background: var(--c-oly) } .c-mon { background: var(--c-mon) } .c-gio { background: var(--c-gio) }
+.c-cont { background: var(--c-cont) } .c-rs { background: var(--c-rs) } .c-alt { background: var(--c-alt) }
+.mini { position: relative; width: 58px; height: 58px; display: grid; place-items: center; font-size: .9rem; font-weight: 700; font-variant-numeric: tabular-nums }
+.mini svg { position: absolute; inset: 0; transform: rotate(-90deg) }
+.barra { grid-column: 1 / -1; display: flex; height: 9px; background: var(--track); border-radius: 999px; overflow: hidden }
+.barra i { display: block; height: 100% }
+.barra .FS { background: var(--FS) } .barra .GR { background: var(--GR) } .barra .WW { background: var(--WW) }
+.cifre { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1.3fr 1fr; gap: 8px }
+.cifre div { min-width: 0; padding: 7px 12px; background: var(--bg); border: 1px solid var(--line); border-radius: 12px }
+.cifre b { display: block; font: 600 1.05rem/1.2 var(--font); color: var(--ink-t); overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.cifre span { display: block; font-size: .82rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.vuoto { padding: 20px; color: var(--muted) }
+.legenda { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: .86rem; color: var(--muted) }
+.legenda span { display: inline-flex; align-items: center; gap: 6px } .legenda i { width: 10px; height: 10px; border-radius: 50%; display: inline-block }
+.nazioni h2 { font: 600 1.25rem/1.25 var(--font); margin-bottom: 8px }
+.nazioni .titoli { margin-top: 0 }
+.nota { max-width: 90ch; font-size: .86rem; color: var(--muted) }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px }
+
+/* ------------------------------------------------------------- stampa
+   - «Scarica PDF» in alto (o Ctrl+P): albo d'oro, A4 verticale (#stampa);
+   - «Stampa tabellone»: tabellone, ripescaggio e gironi della categoria, una pagina A4 orizzontale (#stampa-tab). */
+#stampa, #stampa-tab { display: none }
+@media print {
+  @page { size: A4; margin: 11mm }
+  :root:not([data-theme="x"]) { color-scheme: light !important;
+    --bg: #fff; --fg: #3a2717; --muted: #7a6352; --line: #ead6c3; --card: #fff; --soft: #fdf1e5; --ink: #e0893f; --ink-2: #ecc29d; --ink-t: #a3561c; --gold: #a8782a; --ita: #2a78d6 }
+  html, body { background: #fff !important; color: #3a2717 !important; font-size: 9pt }
+  .guscio { display: block; max-width: none; padding: 0 }
+  .guscio > :not(#stampa):not(#stampa-tab) { display: none !important }
+  #stampa { display: block; -webkit-print-color-adjust: exact; print-color-adjust: exact }
+  body.stampa-tabellone #stampa { display: none }
+  body.stampa-tabellone #stampa-tab { display: block; -webkit-print-color-adjust: exact; print-color-adjust: exact }
+  .s-occ { font-size: 8pt; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #a3561c }
+  #stampa h1, #stampa-tab h1 { font: 700 18pt/1.2 var(--font); margin: 1mm 0 2mm }
+  #stampa-tab h1 { font-size: 15pt; margin: 0 0 1mm }
+  .s-sint { font-size: 9pt; margin: 0 0 4mm; padding-bottom: 3mm; border-bottom: 1.5pt solid #e0893f }
+  #stampa-tab .s-sint { margin-bottom: 3mm; padding-bottom: 2mm; font-size: 8pt }
+  .s-pagina .box { border-color: #e2c6ad }
+  .specchio .sq.vince .nm::after, .s-extra .sq.vince .nm::after { content: none }
+  .specchio .etic-turno { font-size: .78rem }
+  .specchio .finale-specchio { position: absolute; text-align: center; font-size: .8rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #a3561c }
+  .s-extra { display: grid; gap: 10px; margin-top: 14px }
+  .s-extra .scala-righe .passo { width: 210px }
+  .s-extra .box.statico { height: 40px }
+  .s-extra .girone { break-inside: avoid }
+  .s-griglia { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 8mm; align-items: start }
+  .s-cat { break-inside: avoid; page-break-inside: avoid; margin: 0 0 4mm }
+  .s-cat h2 { font: 700 10pt/1.2 var(--font); margin: 0; padding: 1.2mm 2mm; background: #fdf1e5; border-left: 2.5pt solid #e0893f; color: #3a2717 }
+  .s-sub { font-size: 7pt; color: #7a6352; margin: .8mm 0 1mm 2mm }
+  .s-cat table { width: 100%; border-collapse: collapse; font-size: 7pt; line-height: 1.15; font-variant-numeric: tabular-nums }
+  .s-cat th { text-align: left; font-weight: 700; font-size: 6.6pt; color: #7a6352; padding: 0 1.5mm .6mm; border-bottom: .6pt solid #e0893f }
+  .s-cat td { padding: .3mm 1.5mm; border-bottom: .4pt solid #f2dfcd; vertical-align: top }
+  .s-cat .v { font-weight: 700; white-space: nowrap; color: #a3561c }
+  .s-cat .n { white-space: nowrap }
+  .s-nota { font-size: 7.2pt; color: #7a6352; margin-top: 2mm; padding-top: 2mm; border-top: .6pt solid #f2dfcd }
+}
+@media (max-width: 900px) {
+  .avanz { position: static }
+  h1 { font-size: 1.6rem }
+  .fascia { grid-template-columns: minmax(0, 1fr) } .dettaglio { border-left: 0; border-top: 1.5px solid var(--line) }
+  .totali { grid-template-columns: repeat(2, minmax(0, 1fr)) } .totale:nth-child(2) { border-right: 0 } .totale:nth-child(-n+2) { border-bottom: 1px solid var(--line) }
+  .vai { max-width: none }
+}
+@media (max-width: 520px) {
+  .avanz { flex-direction: column; text-align: center; padding: 18px } .dettaglio { padding: 18px } .tabellone { padding: 16px 12px }
+  .scala-righe .passo { width: 100% } .scala-righe .freccia { display: none }
+  .tab-g { font-size: .8rem } .tab-g .facolt { display: none }
+}
+</style>
+</head>
+<body>
+<div class="guscio">
+  <header class="testa">
+    <div class="titolo">
+      <p class="occhiello" id="data">UWW · tornei senior</p>
+      <h1>🤼 Risultati Lotta · tabelloni UWW</h1>
+    </div>
+    <a class="vai" href="https://uww.org/events" target="_blank" rel="noopener"><b>Sito UWW</b><span>Calendario e risultati ufficiali</span><i>↗</i></a>
+    <a class="vai" href="wrestling-performance.html"><b>Performance lotta</b><span>Statistiche ed ELO</span><i>›</i></a>
+    <a class="vai" href="index.html"><b>Mappa</b><span>Qualificati LA28 nel mondo</span><i>›</i></a>
+    <button class="vai" id="pdf" type="button" title="Si apre la stampa: scegli «Salva come PDF»"><b>Scarica PDF</b><span>Albo d'oro dei tornei</span><i>↓</i></button>
+  </header>
+
+  <section class="fascia">
+    <div class="avanz">
+      <div class="anello" id="anello"></div>
+      <div id="sintesi"></div>
+    </div>
+    <div class="dettaglio" id="dettaglio" aria-live="polite"></div>
+  </section>
+
+  <!-- tabellone della categoria scelta (Draw: albero, ripescaggio, gironi) o elenco degli incontri -->
+  <section class="tabellone" id="tabellone" aria-label="Tabellone della categoria"></section>
+
+  <section class="totali" id="totali"></section>
+
+  <div class="filtri">
+    <input id="cerca" type="search" placeholder="Cerca un lottatore o un NOC (es. ITA)…" autocomplete="off" aria-label="Cerca un lottatore o un NOC">
+    <div class="gruppo" id="tipof" role="group" aria-label="Filtra per tipo di torneo"></div>
+    <div class="gruppo" id="statof" role="group" aria-label="Filtra per stato del torneo"></div>
+  </div>
+  <div class="legenda">
+    <span><i style="background:var(--FS)"></i>Stile libero</span>
+    <span><i style="background:var(--GR)"></i>Greco-romana</span>
+    <span><i style="background:var(--WW)"></i>Lotta femminile</span>
+    <span>🔴 = categoria non olimpica</span>
+  </div>
+
+  <div class="griglia" id="griglia"></div>
+
+  <section class="nazioni" id="nazioni"></section>
+  <p class="nota" id="nota"></p>
+  <div id="stampa"></div>
+  <div id="stampa-tab"></div>
+</div>
+
+<script>
+(async function () {
+  // ---------------------------------------------------------------- strumenti
+  const $ = (id) => document.getElementById(id);
+  const el = (tag, cls, testo) => { const e = document.createElement(tag); if (cls) e.className = cls; if (testo != null) e.textContent = testo; return e; };
+  const num = (n) => n.toLocaleString("it-IT");
+  const NS = "http://www.w3.org/2000/svg";
+  function cerchio(dim, spessore, p) {
+    const s = document.createElementNS(NS, "svg"); s.setAttribute("viewBox", `0 0 ${dim} ${dim}`); s.setAttribute("aria-hidden", "true");
+    const r = (dim - spessore) / 2, c = 2 * Math.PI * r;
+    [["traccia", 0], ["arco", Math.min(100, p)]].forEach(([cl, v]) => {
+      const o = document.createElementNS(NS, "circle");
+      o.setAttribute("class", cl); o.setAttribute("cx", dim / 2); o.setAttribute("cy", dim / 2); o.setAttribute("r", r); o.setAttribute("stroke-width", spessore);
+      if (cl === "arco") { o.setAttribute("stroke-dasharray", `${c * v / 100} ${c}`); if (!v) o.setAttribute("stroke-opacity", "0"); }
+      s.append(o);
+    });
+    return s;
+  }
+
+  // ---------------------------------------------------------------- dati
+  let dati;
+  try { dati = await fetch("wrestling-risultati.json?v=" + Date.now()).then((r) => { if (!r.ok) throw 0; return r.json(); }); }
+  catch (e) { $("nota").textContent = "I risultati non si caricano: ricarica la pagina tra qualche minuto (il file si prepara con «Aggiorna mappa LA28»)."; return; }
+  const CON_ELO = !!dati.elo;
+
+  // ---- stili, categorie, turni, tipi di vittoria
+  const STILI = ["Freestyle", "Greco-Roman", "Women's Wrestling"];
+  const STILE_IT = { "Freestyle": "Stile libero", "Greco-Roman": "Greco-romana", "Women's Wrestling": "Lotta femminile" };
+  const STILE_BREVE = { "Freestyle": "Libera", "Greco-Roman": "Greco", "Women's Wrestling": "Femm." };
+  const CLASSE = { "Freestyle": "FS", "Greco-Roman": "GR", "Women's Wrestling": "WW" };
+  const kg = (c) => parseInt(c, 10) || 999;
+  const nomeCat = (g) => `${g.olimpica ? "" : "🔴 "}${g.cat}`;
+  const nomeGara = (g) => `${STILE_IT[g.stile] || g.stile} ${g.cat}${g.olimpica ? "" : " (non olimpica)"}`;
+  const TURNO_IT = { Q: "Qualificazione", R32: "Sedicesimi", R16: "Ottavi", QF: "Quarti", SF: "Semifinali", F: "Finale" };
+  // tipi di vittoria UWW: sigla breve nel tabellone (accanto al vincitore) e nome intero
+  const TIPO_BREVE = { VFA: "sch.", VSU: "sup.", VSU1: "sup.", VFO: "forf.", VIN: "inf.", DSQ: "squal.", VCA: "3 amm." };
+  const TIPO_LUNGO = { VPO: "ai punti", VPO1: "ai punti", VFA: "schienata", VSU: "superiorità tecnica", VSU1: "superiorità tecnica",
+    VFO: "forfait", VIN: "ritiro per infortunio", DSQ: "squalifica", VCA: "3 ammonizioni" };
+  // tipi di torneo (colonna «Tipo Torneo» del db): ordine dei filtri, nome breve, pallino
+  const TIPI = ["Olimpiadi", "Mondiali", "Giochi continentali", "Campionati continentali", "Ranking Series", "Altri tornei"];
+  const TIPO_BREVE_T = { "Giochi continentali": "Giochi", "Campionati continentali": "Continentali", "Altri tornei": "Altri" };
+  const TIPO_CLASSE = { "Olimpiadi": "c-oly", "Mondiali": "c-mon", "Giochi continentali": "c-gio", "Campionati continentali": "c-cont", "Ranking Series": "c-rs", "Altri tornei": "c-alt" };
+
+  // nomi brevi dei tornei, come nella pagina Performance («Mondiali 2026», «Polyák Memorial 2026»)
+  function breve(t) {
+    const n = t.nome, anno = t.inizio ? " " + t.inizio.slice(0, 4) : "";
+    if (/world championships/i.test(n)) return "Mondiali" + anno;
+    if (/european championships/i.test(n)) return "Europei" + anno;
+    if (/asian championships/i.test(n)) return "Asiatici" + anno;
+    if (/african championships/i.test(n)) return "Africani" + anno;
+    if (/pan.?american championships/i.test(n)) return "Panamericani" + anno;
+    if (/poly[aá]k/i.test(n)) return "Polyák Memorial" + anno;
+    if (/olympic games/i.test(n)) return "Olimpiadi" + anno;
+    return n + (/\d{4}/.test(n) ? "" : anno);
+  }
+
+  // ---- preparazione: per ogni categoria incontri disputati, finale, podio; per ogni torneo le sue categorie
+  // Casella del tabellone: [colonna, posizione, a, b, vincitore, punti_a, punti_b, tipo, stato]
+  // Incontro (ripescaggio, bronzi): [a, b, vincitore, punti_a, punti_b, tipo, stato] -> casella con colonna e posizione 0
+  const GARE = dati.gare || {};
+  const comeCasella = (x) => [0, 0, ...x.slice(0, 7)];
+  function incontro(g, c, turno) {
+    const vA = c[4] === 1;
+    return { g, turno, w: g.s[vA ? c[2] : c[3]], l: g.s[vA ? c[3] : c[2]], pw: vA ? c[5] : c[6], pl: vA ? c[6] : c[5], tipo: c[7] || "" };
+  }
+  const giocato = (c) => c[8] === "F" && c[2] >= 0 && c[3] >= 0;
+  function prepara(k, g) {
+    g.key = k;
+    g.ncol = Math.max(g.turni.length, ...g.c.map((c) => c[0] + 1), 0);
+    g.incontri = [];
+    g.c.forEach((c) => { if (giocato(c)) g.incontri.push(incontro(g, c, g.turni[c[0]])); });
+    g.rip.forEach((r) => {
+      r.c.forEach((x) => g.incontri.push(incontro(g, comeCasella(x), "Rip.")));
+      if (r.bronzo && r.bronzo[6] === "F") g.incontri.push(incontro(g, comeCasella(r.bronzo), "Br."));
+    });
+    g.bronzi.forEach((x) => g.incontri.push(incontro(g, comeCasella(x), "Br.")));
+    g.gironi.forEach((gi) => gi.c.forEach((x) => g.incontri.push(incontro(g, [0, 0, ...x.slice(1, 8)], `Gir.${gi.nome ? " " + gi.nome : ""} ${x[0]}`))));
+    g.extra.forEach((x) => g.incontri.push(incontro(g, comeCasella(x), x[7] || "?")));
+    const ORD = ["F", "Br.", "SF", "Rip.", "QF", "R16", "R32", "Q"];
+    const peso = (t) => { const i = ORD.indexOf(t); return i < 0 ? 50 + (parseInt(t.replace(/\D/g, ""), 10) || 0) : i; };
+    g.incontri.sort((a, b) => peso(a.turno) - peso(b.turno));
+    const fin = g.c.find((c) => c[0] === g.ncol - 1 && g.turni[g.ncol - 1] === "F");
+    g.finale = fin && giocato(fin) ? incontro(g, fin, "F") : null;
+    g.oro = g.podio ? g.s[g.podio.oro] : null;
+    g.argento = g.podio && g.podio.argento != null ? g.s[g.podio.argento] : null;
+    g.bronziP = g.podio ? g.podio.bronzi.map((i) => g.s[i]).filter(Boolean) : [];
+    return g;
+  }
+  Object.entries(GARE).forEach(([k, g]) => prepara(k, g));
+  const tornei = (dati.tornei || []).map((t) => {
+    const gare = (t.gare || []).map((k) => GARE[k]).filter(Boolean);
+    return { ...t, gare, n: gare.reduce((n, g) => n + g.incontri.length, 0), breve: breve(t) };
+  });
+  const conclusi = tornei.filter((t) => t.stato === "concluso");
+
+  const meseCorto = new Intl.DateTimeFormat("it-IT", { day: "numeric", month: "short" });
+  const dataLunga = new Intl.DateTimeFormat("it-IT", { day: "numeric", month: "long", year: "numeric" });
+  const giorno = (s) => new Date(s + "T12:00:00");
+  const periodo = (t) => {
+    if (!t.inizio) return "";
+    const a = giorno(t.inizio), b = giorno(t.fine || t.inizio);
+    if (t.inizio === (t.fine || t.inizio)) return meseCorto.format(a) + " " + a.getFullYear();
+    return (a.getMonth() === b.getMonth() ? `${a.getDate()}–${meseCorto.format(b)}` : `${meseCorto.format(a)} – ${meseCorto.format(b)}`) + " " + b.getFullYear();
+  };
+  $("data").textContent = `UWW · ${tornei.length} tornei senior · aggiornato al ${dataLunga.format(giorno(dati.aggiornato))}` + (CON_ELO ? ` · ELO al ${dataLunga.format(giorno(dati.elo.aggiornato))}` : "");
+
+  // ---- medaglie: ori per NOC e medaglie dell'Italia per torneo
+  const ori = {};
+  tornei.forEach((t) => t.gare.forEach((g) => { if (g.oro && g.oro[1]) ori[g.oro[1]] = (ori[g.oro[1]] || 0) + 1; }));
+  const classificaOri = Object.entries(ori).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+  function medaglie(t, noc) {
+    const m = [0, 0, 0];
+    t.gare.forEach((g) => {
+      if (g.oro && g.oro[1] === noc) m[0]++;
+      if (g.argento && g.argento[1] === noc) m[1]++;
+      g.bronziP.forEach((p) => { if (p[1] === noc) m[2]++; });
+    });
+    return m;
+  }
+  const nocTutti = new Set();
+  tornei.forEach((t) => t.gare.forEach((g) => g.s.forEach((p) => { if (p[1]) nocTutti.add(p[1]); })));
+  const incontriTot = tornei.reduce((n, t) => n + t.n, 0);
+  [[conclusi.length, "Tornei conclusi"], [incontriTot, "Incontri"], [nocTutti.size, "NOC sul tappeto"], [classificaOri.length ? `${classificaOri[0][0]} ${classificaOri[0][1]}` : "–", "Più ori vinti"]].forEach(([n, t]) => {
+    const d = el("div", "totale"); d.append(el("b", "", typeof n === "number" ? (n ? num(n) : "–") : n), el("span", "", t)); $("totali").append(d);
+  });
+
+  // ---------------------------------------------------------------- stato della pagina
+  const inCorso = [...tornei].reverse().find((t) => t.stato === "in corso" && t.n);
+  const ultimo = conclusi.length ? conclusi[conclusi.length - 1] : null;
+  let scelto = (inCorso || ultimo || tornei[0] || {}).id || null;
+  let tipof = "tutti", statof = "tutti";
+  let stileScelto = null, catScelta = null;      // categoria del tabellone (si tiene cambiando torneo, se c'è)
+  let vista = "albero";                          // "albero" (pulsante «Draw») o "elenco"
+  let turnoMobile = null;                        // colonna mostrata sul cellulare (null = scelta automatica)
+  const TIPIF = { tutti: "Tutti" };
+  TIPI.filter((x) => tornei.some((t) => t.tipo === x)).forEach((x) => { TIPIF[x] = TIPO_BREVE_T[x] || x; });
+  const STATI = { tutti: "Tutti", concluso: "Conclusi", corso: "In corso" };
+  const domanda = () => $("cerca").value.trim().toLowerCase();
+  const trovata = (p, q) => q && p && (p[0].toLowerCase().includes(q) || (p[1] || "").toLowerCase() === q);
+  const corrisponde = (m, q) => trovata(m.w, q) || trovata(m.l, q);
+  const trovatoNelTorneo = (t, q) => q && t.gare.some((g) => g.s.some((p) => trovata(p, q)));
+  const cellulare = window.matchMedia("(max-width: 759px)");
+  // cognome = le parole tutte MAIUSCOLE («Kyle DAKE» -> «DAKE»)
+  const cognome = (n) => { const c = n.split(/\s+/).filter((w) => w.length > 1 && w === w.toUpperCase() && /\p{L}/u.test(w)); return c.length ? c.join(" ") : n; };
+  // nei riquadri i nomi lunghi (più di 16 lettere) diventano «I. COGNOME»; il nome intero resta nel suggerimento
+  const iniziali = (n) => n.split(/\s+/).map((w) => (w.length > 1 && w === w.toUpperCase() && /\p{L}/u.test(w)) ? w : w.split("-").map((x) => x.charAt(0) + ".").join("-")).join(" ");
+  const nomeBreve = (nome) => (nome.length > 16 ? iniziali(nome) : nome);
+  const punteggio = (m) => (m.pw !== "" && m.pl !== "" ? `${m.pw}-${m.pl}` : "–");
+  const isIta = (p) => p && p[1] === "ITA";
+
+  function nocChip(noc) {
+    const b = el("button", "chip noc", noc); b.type = "button"; b.title = `Cerca ${noc}`;
+    b.addEventListener("click", (e) => { e.stopPropagation(); cerca(noc); });
+    return b;
+  }
+  function discChip(g) {
+    const d = el("span", `disc ${CLASSE[g.stile] || ""}${g.olimpica ? "" : " non-oly"}`, `${STILE_BREVE[g.stile] || g.stile} ${g.cat.replace(" kg", "")}`);
+    d.title = nomeGara(g); return d;
+  }
+
+  // una riga dell'elenco: vincitore per primo, «b.» = batte
+  function riga(m, q, modo) {
+    const li = el("li", "riga" + (corrisponde(m, q) ? " cerca-ok" : "") + (modo === "gara" && isIta(m.w) ? " ita" : ""));
+    const chi = el("div", "chi"), nome = el("b", "", m.w[0]);
+    if (m.w[1]) nome.append(nocChip(m.w[1]));
+    chi.append(nome, el("small", "", `b. ${m.l[0]}${m.l[1] ? " (" + m.l[1] + ")" : ""}`));
+    const perc = el("div", "perc");
+    perc.append(el("b", "", punteggio(m)), el("small", "", TIPO_LUNGO[m.tipo] || m.tipo || ""));
+    let pos;
+    if (modo === "gara") { pos = el("span", "pos"); pos.append(discChip(m.g)); }
+    else { pos = el("span", "pos", m.turno); pos.title = TURNO_IT[m.turno] || ({ "Rip.": "Ripescaggio", "Br.": "Finale per il bronzo" })[m.turno] || m.turno; }
+    li.append(pos, chi, perc);
+    if (modo === "gara") li.addEventListener("click", () => { stileScelto = m.g.stile; catScelta = m.g.cat; turnoMobile = null; disegnaTabellone(); $("tabellone").scrollIntoView({ behavior: "smooth" }); });
+    return li;
+  }
+
+  // ---------------------------------------------------------------- fascia: anello e campioni
+  function anello(t) {
+    const box = $("anello"), testo = $("sintesi"); box.textContent = ""; testo.textContent = "";
+    const dentro = el("div");
+    if (t) {
+      const fatte = t.gare.filter((g) => g.stato === "concluso").length;
+      dentro.append(el("small", "", "categorie concluse"), el("b", "", num(fatte)), el("small", "", "su " + num(t.gare.length)));
+      box.append(cerchio(168, 16, t.gare.length ? fatte / t.gare.length * 100 : 0), dentro);
+      testo.append(el("p", "etichetta", `${t.tipo || "Torneo"} · ${t.stato}`), el("h2", "", `🤼 ${t.breve}`),
+        el("p", "", [periodo(t), `${num(t.n)} incontri`].filter(Boolean).join(" · ")));
+      if (t.nome !== t.breve) testo.append(el("p", "", t.nome));
+      if (t.url) { const a = el("a", "", "Il torneo sul sito UWW ↗"); a.href = t.url; a.target = "_blank"; a.rel = "noopener"; const p = el("p"); p.append(a); testo.append(p); }
+    } else {
+      dentro.append(el("small", "", "tornei conclusi"), el("b", "", num(conclusi.length)), el("small", "", "su " + num(tornei.length)));
+      box.append(cerchio(168, 16, tornei.length ? conclusi.length / tornei.length * 100 : 0), dentro);
+      testo.append(el("p", "etichetta", "Tornei UWW"), el("h2", "", `${num(incontriTot)} incontri in ${num(tornei.length)} tornei`),
+        el("p", "", "Clicca un torneo qui sotto per vedere campioni e tabelloni."));
+    }
+  }
+
+  function dettaglio() {
+    const box = $("dettaglio"); box.textContent = "";
+    const t = tornei.find((x) => x.id === scelto);
+    anello(t);
+    if (!t) {
+      box.append(el("p", "etichetta", "Campioni del torneo"), el("h2", "", "Clicca una carta qui sotto"),
+        el("p", "", "Qui compaiono oro, argento e bronzi di ogni categoria; il tabellone completo è nella sezione sotto."));
+      return;
+    }
+    const q = domanda();
+    if (q) {
+      const miei = t.gare.flatMap((g) => g.incontri.filter((m) => corrisponde(m, q)));
+      box.append(el("p", "etichetta", `Ricerca «${$("cerca").value.trim()}»`), el("h2", "", `${miei.length} incontri in questo torneo`));
+      const ol = el("ol", "classifica lunga"); miei.forEach((m) => ol.append(riga(m, q, "gara"))); box.append(ol);
+      if (!miei.length) box.append(el("p", "", "Nessun incontro: prova un altro torneo."));
+      return;
+    }
+    const conOro = t.gare.filter((g) => g.oro);
+    box.append(el("p", "etichetta", conOro.length === t.gare.length ? "Campioni" : `Campioni · ${conOro.length} categorie su ${t.gare.length}`), el("h2", "", t.breve));
+    if (conOro.length) {
+      const ol = el("ol", "classifica lunga");
+      conOro.forEach((g) => {
+        // finale (o, nel girone unico, il campione del girone)
+        const m = g.finale || { g, w: g.oro, l: g.argento || ["—", ""], pw: "", pl: "", tipo: "" };
+        const li = riga(m, q, "gara");
+        if (!g.finale) li.querySelector(".perc small").textContent = "girone";
+        if (g.bronziP.length) li.querySelector(".chi small").textContent += ` · bronzo: ${g.bronziP.map((p) => `${cognome(p[0])} (${p[1]})`).join(", ")}`;
+        ol.append(li);
+      });
+      box.append(ol);
+    } else box.append(el("p", "", "Nessuna finale ancora disputata."));
+    const a = el("a", "vai-tab", "Tabellone completo qui sotto ↓"); a.href = "#tabellone"; box.append(a);
+  }
+
+  // ---------------------------------------------------------------- tabellone (Draw)
+  const L = { bw: 260, bh: 48, gap: 22, slot: 58, testa: 26 };           // misure del tabellone sullo schermo
+
+  // ELO a inizio torneo: s = [nome, NOC, ELO, livello]; livello "n" = primo torneo nei dati, "p" = provvisorio
+  function eloSpan(p) {
+    if (!CON_ELO || !p) return el("span");
+    if (p[3] === "n") { const x = el("span", "el nuovo", "—"); x.title = "Primo torneo nei dati ELO (parte da 1500)"; return x; }
+    if (p[2] == null) return el("span");
+    const x = el("span", "el" + (p[3] === "p" ? " prov" : ""), String(p[2]));
+    x.title = `ELO a inizio torneo: ${p[2]}` + (p[3] === "p" ? ` (provvisorio: meno di ${dati.elo.soglia_provvisorio} incontri prima del torneo)` : "");
+    return x;
+  }
+
+  function rigaLottatore(ctx, c, lato, largo) {
+    // lato 0 = lottatore a (campo 2), lato 1 = lottatore b (campo 3)
+    const idx = c[2 + lato], p = idx >= 0 ? ctx.g.s[idx] : null, altro = c[3 - lato];
+    const disputato = c[8] === "F", bye = disputato && c[3] < 0, vince = disputato && !bye && c[4] === lato + 1, perde = disputato && !bye && c[4] && !vince;
+    const r = el("div", "sq" + (vince ? " vince" : perde ? " perde" : "") + (!p ? " assente" : "") + (trovata(p, ctx.q) ? " trovato" : "") + (isIta(p) ? " ita" : ""));
+    const nm = el("span", "nm");
+    if (p) {
+      nm.textContent = ctx.specchio ? (ctx.doppi.has(cognome(p[0])) ? iniziali(p[0]) : cognome(p[0])) : (largo ? p[0] : nomeBreve(p[0]));
+      if (p[1]) nm.append(el("small", "", p[1]));
+    } else nm.textContent = bye ? "bye" : "—";
+    r.append(nm, eloSpan(p));
+    // punti, e il tipo di vittoria accanto al vincitore (sch. = schienata, sup. = superiorità tecnica…)
+    const st = el("span", "st"), pt = c[5 + lato];
+    if (disputato && !bye && idx >= 0) st.append(el("i", "", pt === "" ? "–" : String(pt)));
+    if (vince && c[7] && TIPO_BREVE[c[7]]) { const x = el("span", "es", TIPO_BREVE[c[7]]); x.title = TIPO_LUNGO[c[7]] || c[7]; st.append(x); }
+    r.append(st);
+    if (p) r.title = `${p[0]} (${p[1] || "–"})` + (p[2] != null && p[3] !== "n" ? ` · ELO a inizio torneo ${p[2]}${p[3] === "p" ? " (provvisorio)" : ""}` : "");
+    return r;
+  }
+
+  function scatola(ctx, c, statica) {
+    c = c || [0, 0, -1, -1, 0, "", "", "", "N"];
+    const s = ctx.g.s, trovato = [c[2], c[3]].some((i) => i >= 0 && trovata(s[i], ctx.q));
+    const bye = c[8] === "F" && c[3] < 0;
+    const b = el("div", "box" + (statica ? " statico" : "") + (c[8] !== "F" ? " da-giocare" : "") + (bye ? " bye" : "") + (trovato ? " trovato" : ""));
+    b.append(rigaLottatore(ctx, c, 0, statica), rigaLottatore(ctx, c, 1, statica));
+    b.setAttribute("aria-label", [s[c[2]] ? s[c[2]][0] : "da definire", "contro", s[c[3]] ? s[c[3]][0] : (bye ? "nessuno (passaggio diretto)" : "da definire"),
+      c[8] === "F" && c[5] !== "" ? `${c[5]}-${c[6]}` : "", c[7] ? TIPO_LUNGO[c[7]] || c[7] : ""].filter(Boolean).join(" "));
+    if (c[8] !== "F") b.title = "Da disputare";
+    return b;
+  }
+
+  // Tabellone ad albero, dalla prima colonna alla finale
+  function albero(ctx, M = L) {
+    const g = ctx.g, per = new Map(g.c.map((c) => [c[0] + "-" + c[1], c]));
+    const c0 = g.ncol - 1, n0 = 2 ** c0, H = n0 * M.slot, W = (c0 + 1) * (M.bw + M.gap) - M.gap;
+    const box = el("div", "albero"); box.style.width = W + "px"; box.style.height = (H + M.testa) + "px";
+    const svg = document.createElementNS(NS, "svg"); svg.setAttribute("class", "linee"); svg.setAttribute("width", W); svg.setAttribute("height", H + M.testa); svg.setAttribute("aria-hidden", "true");
+    const path = document.createElementNS(NS, "path"); let d = "";
+    box.append(svg);
+    for (let col = 0; col <= c0; col++) {
+      const quante = 2 ** (c0 - col), x = col * (M.bw + M.gap);
+      const et = el("span", "etic-turno", TURNO_IT[g.turni[col]] || g.turni[col] || ""); et.style.left = x + "px"; box.append(et);
+      for (let k = 0; k < quante; k++) {
+        const yc = M.testa + (k + 0.5) * H / quante;
+        const b = scatola(ctx, per.get(col + "-" + k));
+        b.style.left = x + "px"; b.style.top = (yc - M.bh / 2) + "px"; b.style.width = M.bw + "px"; b.style.height = M.bh + "px";
+        box.append(b);
+        if (col > 0) {   // linee verso le due caselle del turno prima
+          const y1 = M.testa + (2 * k + 0.5) * H / (2 * quante), y2 = M.testa + (2 * k + 1.5) * H / (2 * quante);
+          const xr = x - M.gap, xm = x - M.gap / 2;
+          d += `M${xr} ${y1}H${xm}V${y2}M${xr} ${y2}H${xm}M${xm} ${yc}H${x}`;
+        }
+      }
+    }
+    path.setAttribute("d", d); svg.append(path);
+    box.dataset.larghezza = W; box.dataset.altezza = H + M.testa;
+    return box;
+  }
+
+  // Tabellone «a specchio» per la stampa (come scherma-risultati.html 1.2): la metà alta va da sinistra
+  // verso il centro, la metà bassa da destra verso il centro, la finale sta in mezzo.
+  function alberoSpecchio(ctx) {
+    const g = ctx.g, M = { bw: 150, bh: 38, gap: 10, slot: 44, testa: 24 };
+    const conta = {};
+    g.s.forEach((p) => { const c = cognome(p[0]); conta[c] = (conta[c] || 0) + 1; });
+    ctx = { ...ctx, specchio: true, doppi: new Set(Object.keys(conta).filter((c) => conta[c] > 1)) };
+    const per = new Map(g.c.map((c) => [c[0] + "-" + c[1], c]));
+    const lati = g.ncol - 1, H = 2 ** (lati - 1) * M.slot, W = (2 * lati + 1) * (M.bw + M.gap) - M.gap;
+    const box = el("div", "albero specchio"); box.style.width = W + "px"; box.style.height = (H + M.testa) + "px";
+    const svg = document.createElementNS(NS, "svg"); svg.setAttribute("class", "linee"); svg.setAttribute("width", W); svg.setAttribute("height", H + M.testa); svg.setAttribute("aria-hidden", "true");
+    const path = document.createElementNS(NS, "path"); let d = "";
+    box.append(svg);
+    const metti = (c, x, yc) => {
+      const b = scatola(ctx, c);
+      b.style.left = x + "px"; b.style.top = (yc - M.bh / 2) + "px"; b.style.width = M.bw + "px"; b.style.height = M.bh + "px";
+      box.append(b);
+    };
+    for (const lato of [0, 1]) {
+      for (let col = 0; col < lati; col++) {
+        const quante = 2 ** (lati - 1 - col);
+        const x = lato ? (2 * lati - col) * (M.bw + M.gap) : col * (M.bw + M.gap);
+        const et = el("span", "etic-turno", TURNO_IT[g.turni[col]] || g.turni[col] || ""); et.style.left = x + "px"; box.append(et);
+        for (let k = 0; k < quante; k++) {
+          const yc = M.testa + (k + 0.5) * H / quante;
+          metti(per.get(col + "-" + (lato * quante + k)), x, yc);
+          if (col > 0) {
+            const y1 = M.testa + (2 * k + 0.5) * H / (2 * quante), y2 = M.testa + (2 * k + 1.5) * H / (2 * quante);
+            const xp = lato ? x + M.bw + M.gap : x - M.gap, xm = lato ? x + M.bw + M.gap / 2 : x - M.gap / 2, xe = lato ? x + M.bw : x;
+            d += `M${xp} ${y1}H${xm}V${y2}M${xp} ${y2}H${xm}M${xm} ${yc}H${xe}`;
+          }
+        }
+      }
+    }
+    const xf = lati * (M.bw + M.gap), yf = M.testa + H / 2;
+    const tf = el("span", "finale-specchio", "Finale"); tf.style.left = xf + "px"; tf.style.width = M.bw + "px"; tf.style.top = (yf - M.bh / 2 - 22) + "px"; box.append(tf);
+    metti(per.get((g.ncol - 1) + "-0"), xf, yf);
+    d += `M${xf - M.gap} ${yf}H${xf}M${xf + M.bw} ${yf}H${xf + M.bw + M.gap}`;
+    path.setAttribute("d", d); svg.append(path);
+    box.dataset.larghezza = W; box.dataset.altezza = H + M.testa;
+    return box;
+  }
+
+  // Ripescaggio: per ogni finalista, gli incontri tra chi ha perso con lui, poi la finale per il bronzo.
+  // Più le finali per il bronzo dei tornei a due gironi («Final 3-4»)
+  function ripescaggi(ctx) {
+    const g = ctx.g;
+    if (!g.rip.length && !g.bronzi.length) return null;
+    const sec = el("div", "ripescaggi");
+    sec.append(el("h3", "", g.rip.length ? "Ripescaggio e finali per il bronzo" : "Finale per il bronzo"));
+    g.rip.forEach((r) => {
+      const sc = el("div", "scala");
+      const f = r.f >= 0 ? g.s[r.f] : null;
+      sc.append(el("h4", "", f ? `Chi ha perso con ${f[0]} (${f[1]})` : "Ripescaggio"));
+      const righe = el("div", "scala-righe");
+      r.c.forEach((x, i) => {
+        if (i) righe.append(el("span", "freccia", "→"));
+        const p = el("div", "passo"); p.append(el("span", "lab", `Ripescaggio ${i + 1}`), scatola(ctx, comeCasella(x), true)); righe.append(p);
+      });
+      if (r.bronzo) {
+        if (r.c.length) righe.append(el("span", "freccia", "→"));
+        const p = el("div", "passo bronzo"); p.append(el("span", "lab", "🥉 Finale per il bronzo"), scatola(ctx, comeCasella(r.bronzo), true)); righe.append(p);
+      }
+      sc.append(righe); sec.append(sc);
+    });
+    if (g.bronzi.length) {
+      const righe = el("div", "scala-righe");
+      g.bronzi.forEach((x) => { const p = el("div", "passo bronzo"); p.append(el("span", "lab", "🥉 Finale per il bronzo"), scatola(ctx, comeCasella(x), true)); righe.append(p); });
+      sec.append(righe);
+    }
+    return sec;
+  }
+
+  // Gironi: classifica (incontri, vittorie, sconfitte, punti fatti e subiti) e incontri turno per turno
+  function gironi(ctx) {
+    const g = ctx.g;
+    if (!g.gironi.length) return null;
+    const sec = el("div", "gironi");
+    sec.append(el("h3", "", g.gironi.length > 1 ? "Gironi" : "Girone all'italiana"));
+    g.gironi.forEach((gi) => {
+      const box = el("div", "girone");
+      box.append(el("h4", "", (gi.nome ? `Girone ${gi.nome}` : "Classifica del girone") + (gi.completo ? "" : " · in corso")));
+      const tb = el("table", "tab-g"), th = el("tr");
+      [["#"], ["Lottatore"], ...(CON_ELO ? [["ELO", "n"]] : []), ["Inc.", "n facolt"], ["V", "n"], ["S", "n"], ["Punti +", "n"], ["Punti −", "n"]].forEach(([x, c]) => th.append(el("th", c || "", x)));
+      tb.append(th);
+      gi.classifica.forEach(([pos, i, inc, v, s, pf, ps]) => {
+        const p = g.s[i], tr = el("tr", (isIta(p) ? "ita " : "") + (trovata(p, ctx.q) ? "trovato" : ""));
+        const nome = el("td", "", p[0]); nome.append(el("small", "", p[1] || ""));
+        tr.append(el("td", "n", pos), nome);
+        if (CON_ELO) { const td = el("td", "n"); td.append(eloSpan(p)); tr.append(td); }
+        [[inc, "n facolt"], [v, "n"], [s, "n"], [pf, "n"], [ps, "n"]].forEach(([x, c]) => tr.append(el("td", c, x)));
+        tb.append(tr);
+      });
+      box.append(tb);
+      const turni = el("div", "girone-turni");
+      gi.c.forEach((x) => { const d = el("div"); d.append(el("span", "lab", `${x[0]}° turno`), scatola(ctx, [0, 0, ...x.slice(1, 8)], true)); turni.append(d); });
+      box.append(turni);
+      sec.append(box);
+    });
+    return sec;
+  }
+
+  // Sul cellulare: un turno alla volta, con i pulsanti dei turni
+  function colonnaIniziale(g) {
+    for (let col = 0; col < g.ncol; col++) if (g.c.some((c) => c[0] === col && c[8] !== "F" && c[2] >= 0 && c[3] >= 0)) return col;
+    for (let col = 0; col < g.ncol; col++) if (g.c.some((c) => c[0] === col && c[8] !== "F")) return Math.max(0, col - 1);
+    return g.turni[0] === "Q" && g.ncol > 1 ? 1 : 0;   // la qualificazione ha molti passaggi diretti: si parte dal turno dopo
+  }
+  function perTurno(ctx) {
+    const g = ctx.g;
+    if (turnoMobile == null || turnoMobile >= g.ncol) turnoMobile = colonnaIniziale(g);
+    const frag = document.createDocumentFragment();
+    const gr = el("div", "gruppo turni-mobile"); gr.setAttribute("role", "group"); gr.setAttribute("aria-label", "Turno");
+    for (let col = 0; col < g.ncol; col++) {
+      const b = el("button", "", g.turni[col]); b.type = "button"; b.title = TURNO_IT[g.turni[col]] || g.turni[col];
+      b.setAttribute("aria-pressed", col === turnoMobile);
+      b.addEventListener("click", () => { turnoMobile = col; disegnaTabellone(); });
+      gr.append(b);
+    }
+    frag.append(gr, el("p", "sezione", TURNO_IT[g.turni[turnoMobile]] || ""));
+    const lista = el("div", "turno-lista"), per = new Map(g.c.map((c) => [c[0] + "-" + c[1], c]));
+    for (let k = 0; k < 2 ** (g.ncol - 1 - turnoMobile); k++) {
+      const c = per.get(turnoMobile + "-" + k);
+      if (c && c[8] === "F" && c[3] < 0 && g.turni[turnoMobile] === "Q") continue;   // passaggi diretti della qualificazione: non servono
+      lista.append(scatola(ctx, c, true));
+    }
+    frag.append(lista);
+    return frag;
+  }
+
+  function gruppoBottoni(voci, attivo, al_click, etichetta, titoli = {}, pallini = {}) {
+    const g = el("div", "gruppo"); g.setAttribute("role", "group"); g.setAttribute("aria-label", etichetta);
+    Object.entries(voci).forEach(([k, testo]) => {
+      const b = el("button", "", testo); b.type = "button"; b.setAttribute("aria-pressed", k === attivo);
+      if (pallini[k]) { const i = el("i", "pall"); i.style.background = `var(--${pallini[k]})`; b.prepend(i); }
+      if (titoli[k]) b.title = titoli[k];
+      b.addEventListener("click", () => al_click(k)); g.append(b);
+    });
+    return g;
+  }
+
+  // categoria mostrata: quella scelta, se il torneo ce l'ha; altrimenti la prima olimpica dello stile
+  function garaScelta(t) {
+    if (!t.gare.length) return null;
+    const stile = t.gare.some((g) => g.stile === stileScelto) ? stileScelto : t.gare[0].stile;
+    const dello = t.gare.filter((g) => g.stile === stile);
+    return dello.find((g) => g.cat === catScelta) || dello.find((g) => g.olimpica) || dello[0];
+  }
+
+  function disegnaTabellone() {
+    const sec = $("tabellone"); sec.textContent = "";
+    const t = tornei.find((x) => x.id === scelto);
+    if (!t || !t.gare.length) {
+      sec.append(el("p", "etichetta", "Tabellone"), el("p", "tab-vuoto", "Scegli un torneo tra le carte qui sotto per vedere i suoi tabelloni."));
+      return;
+    }
+    const q = domanda(), g = garaScelta(t);
+    stileScelto = g.stile; catScelta = g.cat;
+    const vistaReale = vista;
+
+    // intestazione: titolo, stili e categorie del torneo, Draw/Elenco, stampa
+    const testa = el("div", "tab-testa"), tit = el("div");
+    const forma = g.gironi.length ? (g.c.length ? "due gironi, semifinali e finale" : "girone all'italiana") : g.c.length ? "eliminazione diretta con ripescaggio" : "";
+    tit.append(el("p", "etichetta", g.stato === "concluso" ? "Tabellone" : "Tabellone · in corso"), el("h2", "", `${t.breve} · ${nomeGara(g)}`),
+      el("p", "sotto", [t.tipo, periodo(t), `${g.s.length} lottatori`, forma].filter(Boolean).join(" · ")));
+    const com = el("div", "tab-comandi");
+    const stili = {}, pallini = {};
+    STILI.filter((s) => t.gare.some((x) => x.stile === s)).forEach((s) => { stili[s] = STILE_IT[s]; pallini[s] = CLASSE[s]; });
+    com.append(gruppoBottoni(stili, g.stile, (k) => { stileScelto = k; turnoMobile = null; disegnaTabellone(); }, "Stile", {}, pallini));
+    const cats = {}, titoli = {};
+    t.gare.filter((x) => x.stile === g.stile).forEach((x) => { cats[x.cat] = nomeCat(x).replace(" kg", ""); titoli[x.cat] = nomeGara(x) + (x.stato === "concluso" ? "" : " · in corso"); });
+    com.append(gruppoBottoni(cats, g.cat, (k) => { catScelta = k; turnoMobile = null; disegnaTabellone(); }, "Categoria (kg)", titoli));
+    com.append(gruppoBottoni({ albero: "Draw", elenco: "Elenco" }, vistaReale, (k) => { vista = k; disegnaTabellone(); }, "Vista"));
+    const st = el("button", "chip", "Stampa tabellone ↓ PDF"); st.type = "button"; st.title = "Si apre la stampa in A4 orizzontale: scegli «Salva come PDF»";
+    st.addEventListener("click", () => stampaTabellone(t, g));
+    com.append(st);
+    testa.append(tit, com); sec.append(testa);
+
+    if (vistaReale === "elenco") {
+      const ms = g.incontri;
+      if (!ms.length) { sec.append(el("p", "tab-vuoto", "Nessun incontro ancora disputato in questa categoria.")); return; }
+      sec.append(el("p", "sezione", `${nomeGara(g)} · ${ms.length} incontri`));
+      const ol = el("ol", "classifica lunga"); ms.forEach((m) => ol.append(riga(m, q, "turno"))); sec.append(ol);
+      return;
+    }
+
+    // Draw: sempre visibile, anche a categoria in corso (decisione del 30/11/2026)
+    const ctx = { t, g, q };
+    if (g.stato !== "concluso") sec.append(el("p", "avviso-corso", "Categoria in corso: il tabellone mostra gli incontri già disputati; i riquadri tratteggiati sono da disputare. Finché manca la finale, l'ordine tra i rami del tabellone è ricostruito dai dati e può non coincidere con quello ufficiale."));
+    const leg = el("div", "tab-legenda");
+    leg.append(el("span", "", CON_ELO ? "riquadro = ELO a inizio torneo (corsivo = provvisorio, — = primo torneo nei dati)" : "ELO non disponibile"),
+      el("span", "", "● vincitore"), el("span", "", "bye = passaggio diretto al turno dopo"),
+      el("span", "", "sch. = schienata · sup. = superiorità tecnica · forf. = forfait · inf. = ritiro per infortunio · squal. = squalifica · 3 amm. = 3 ammonizioni"),
+      el("span", "", "bordo tratteggiato = da disputare"));
+    if (g.c.length) {
+      if (cellulare.matches) sec.append(perTurno(ctx));
+      else { const sc = el("div", "albero-scorri"); sc.append(albero(ctx)); sec.append(sc); }
+    }
+    const rip = ripescaggi(ctx); if (rip) sec.append(rip);
+    const gir = gironi(ctx); if (gir) { if (g.c.length) sec.insertBefore(gir, sec.querySelector(".albero-scorri, .turni-mobile")); else sec.append(gir); }
+    if (g.extra.length) {
+      sec.append(el("p", "sezione", "Altri incontri"));
+      const ol = el("ol", "classifica"); g.incontri.filter((m) => !["F", "SF", "QF", "R16", "R32", "Q", "Rip.", "Br."].includes(m.turno) && !/^Gir/.test(m.turno)).forEach((m) => ol.append(riga(m, q, "turno"))); sec.append(ol);
+    }
+    if (!g.c.length && !g.gironi.length && !g.rip.length) sec.append(el("p", "tab-vuoto", "Nessun incontro ancora disputato in questa categoria."));
+    sec.append(leg);
+  }
+
+  // ---------------------------------------------------------------- stampa del tabellone (A4 orizzontale, una pagina)
+  function stampaTabellone(t, g) {
+    const box = $("stampa-tab"); box.textContent = "";
+    const ctx = { t, g, q: "" };
+    const p = el("section", "s-pagina");
+    p.append(el("p", "s-occ", $("data").textContent), el("h1", "", `🤼 ${t.breve} · ${nomeGara(g)}`),
+      el("p", "s-sint", [t.tipo, periodo(t), `${g.s.length} lottatori`, g.stato === "concluso" ? "" : "categoria in corso",
+        g.oro ? `oro ${g.oro[0]} (${g.oro[1]})` : "", CON_ELO ? "riquadro = ELO a inizio torneo" : ""].filter(Boolean).join(" · ")));
+    // contenuto: albero (a specchio se ha 5 o più turni) + ripescaggio + gironi, tutto rimpicciolito per stare in una pagina
+    const cont = el("div"); let W = 900, H = 0;
+    if (g.c.length) {
+      const a = g.ncol >= 5 ? alberoSpecchio(ctx) : albero(ctx, { bw: 220, bh: 44, gap: 18, slot: 52, testa: 22 });
+      cont.append(a); W = +a.dataset.larghezza; H = +a.dataset.altezza;
+    }
+    const extra = el("div", "s-extra");
+    const rip = ripescaggi(ctx), gir = gironi(ctx);
+    if (gir) extra.append(gir);
+    if (rip) extra.append(rip);
+    if (rip || gir) {
+      cont.append(extra);
+      // altezza stimata: ripescaggio ~70 px per riga, girone ~ (righe di classifica + turni) * 30 px
+      H += (rip ? 40 + 75 * (g.rip.length + (g.bronzi.length ? 1 : 0)) : 0)
+        + (gir ? g.gironi.reduce((n, gi) => n + 60 + 26 * gi.classifica.length + 62 * Math.ceil(gi.c.length / 4), 30) : 0);
+    }
+    cont.style.width = W + "px";
+    const LARGH = 1040, ALT = 590;
+    cont.style.zoom = Math.min(1, LARGH / W, ALT / Math.max(H, 1));
+    p.append(cont); box.append(p);
+    const stile = el("style"); stile.id = "pagina-orizzontale"; stile.textContent = "@page { size: A4 landscape; margin: 8mm }";
+    document.head.append(stile);
+    document.body.classList.add("stampa-tabellone");
+    const titoloPagina = document.title;
+    document.title = `Tabellone ${t.breve} ${nomeGara(g)}`;
+    const fine = () => { document.body.classList.remove("stampa-tabellone"); stile.remove(); document.title = titoloPagina; window.removeEventListener("afterprint", fine); };
+    window.addEventListener("afterprint", fine);
+    window.print();
+  }
+
+  // ---------------------------------------------------------------- carte dei tornei
+  function carta(t) {
+    const corso = t.stato !== "concluso";
+    const b = el("button", "carta" + (corso ? " corso" : "")); b.type = "button"; b.setAttribute("aria-pressed", t.id === scelto);
+    const ic = el("span", "icona", t.tipo === "Mondiali" || t.tipo === "Olimpiadi" ? "🏆" : "🤼"); ic.setAttribute("aria-hidden", "true");
+    const h = el("h3", "", t.breve), s = el("small"); s.append(el("i", "cat " + (TIPO_CLASSE[t.tipo] || "")), `${t.tipo || "Torneo"} · ${periodo(t)}`); h.prepend(s);
+    const fatte = t.gare.filter((g) => g.stato === "concluso").length;
+    const m = el("span", "mini", String(fatte)); m.prepend(cerchio(58, 6, t.gare.length ? fatte / t.gare.length * 100 : 0)); m.title = `${fatte} categorie concluse su ${t.gare.length}`;
+    const barra = el("div", "barra");
+    STILI.forEach((st) => { const n = t.gare.filter((g) => g.stile === st).reduce((x, g) => x + g.incontri.length, 0); if (!n) return; const i = el("i", CLASSE[st]); i.style.width = (n / Math.max(1, t.n) * 100) + "%"; i.title = `${STILE_IT[st]}: ${n} incontri`; barra.append(i); });
+    const cifre = el("div", "cifre");
+    const [o, a, br] = medaglie(t, "ITA");
+    [[`${num(t.n)} incontri`, `${t.gare.length} categorie`], [o + a + br ? `🥇${o} 🥈${a} 🥉${br}` : "nessuna", "Medaglie Italia"], [corso ? "in corso" : "concluso", "Stato"]].forEach(([n, l]) => {
+      const d = el("div"); d.append(el("b", "", n), el("span", "", l)); d.title = `${n} · ${l}`; cifre.append(d);
+    });
+    b.append(ic, h, m, barra, cifre);
+    b.addEventListener("click", () => {
+      scelto = scelto === t.id ? null : t.id; turnoMobile = null; tutto();
+      if (scelto && window.innerWidth < 900) $("dettaglio").scrollIntoView({ block: "center" });
+    });
+    return b;
+  }
+
+  function griglia() {
+    const q = domanda();
+    const lista = tornei
+      .filter((t) => tipof === "tutti" || t.tipo === tipof)
+      .filter((t) => statof === "tutti" || (statof === "concluso" ? t.stato === "concluso" : t.stato !== "concluso"))
+      .filter((t) => !q || trovatoNelTorneo(t, q));
+    const g = $("griglia"); g.textContent = "";
+    [...lista].reverse().forEach((t) => g.append(carta(t)));      // il torneo più recente per primo
+    if (!lista.length) g.append(el("p", "vuoto", "Nessun torneo corrisponde ai filtri."));
+  }
+
+  function nazioni() {
+    const box = $("nazioni"); box.textContent = "";
+    box.append(el("h2", "", "Ori per NOC (tutte le categorie)"));
+    const t = el("div", "titoli");
+    classificaOri.forEach(([n, k]) => {
+      const b = el("button", "chip", `${n} · ${k}`); b.type = "button"; b.title = `Mostra i tornei con lottatori ${n}`;
+      b.addEventListener("click", () => { cerca(n); window.scrollTo({ top: 0, behavior: "smooth" }); });
+      t.append(b);
+    });
+    if (!classificaOri.length) t.append(el("span", "", "Nessuna finale ancora disputata."));
+    box.append(t);
+  }
+
+  function cerca(testo) { $("cerca").value = testo; $("cerca").dispatchEvent(new Event("input")); }
+  function tutto() { dettaglio(); disegnaTabellone(); griglia(); }
+
+  function bottoni(id, voci, get, set) {
+    const box = $(id);
+    const disegna = () => { box.textContent = ""; Object.entries(voci).forEach(([k, t]) => { const b = el("button", "", t); b.type = "button"; b.setAttribute("aria-pressed", String(k) === String(get())); b.addEventListener("click", () => { set(k); disegna(); griglia(); }); box.append(b); }); };
+    disegna();
+  }
+  bottoni("tipof", TIPIF, () => tipof, (k) => { tipof = k; });
+  bottoni("statof", STATI, () => statof, (k) => { statof = k; });
+  $("cerca").addEventListener("input", () => {
+    const q = domanda();
+    const qui = tornei.find((t) => t.id === scelto);
+    if (q && !(qui && trovatoNelTorneo(qui, q))) {
+      const trovati = tornei.filter((t) => trovatoNelTorneo(t, q));
+      if (trovati.length) { scelto = trovati[trovati.length - 1].id; turnoMobile = null; }
+    }
+    // nel torneo scelto, se la categoria mostrata non contiene chi si cerca, passo a una che lo contiene
+    const t = tornei.find((x) => x.id === scelto);
+    if (q && t) {
+      const g = garaScelta(t);
+      if (g && !g.s.some((p) => trovata(p, q))) {
+        const altra = t.gare.find((x) => x.s.some((p) => trovata(p, q)));
+        if (altra) { stileScelto = altra.stile; catScelta = altra.cat; turnoMobile = null; }
+      }
+    }
+    tutto();
+  });
+  cellulare.addEventListener("change", () => disegnaTabellone());   // passaggio telefono <-> computer
+
+  $("nota").textContent = `Tutte le categorie senior dei tornei UWW letti dall'agente wrestling (database Notion «🤼 Agente Wrestling»): ${tornei.map((t) => t.breve).join(", ")}. ` +
+    `Il tabellone è ricostruito dai risultati: chi vince un incontro passa al turno dopo; nell'albero il primo lottatore indicato da UWW sta in alto. «bye» = passaggio diretto, di solito chi non ha lottato la qualificazione. ` +
+    `Ripescaggio: chi ha perso con uno dei due finalisti lotta in una scala; il vincitore disputa la finale per il bronzo con un semifinalista battuto. Nelle categorie con pochi iscritti si lotta a girone all'italiana (classifica: vittorie, poi scontro diretto, poi differenza punti; è una semplificazione dei criteri UWW). ` +
+    `I punti sono quelli del referto UWW; accanto al vincitore il tipo di vittoria quando non è ai punti. ` +
+    (CON_ELO ? `Il riquadro accanto al nome è l'ELO lotta del progetto LA28 all'inizio del torneo (l'ultimo valore prima del torneo; ELO stile libero per libera e femminile, ELO greco-romana per la greco; in corsivo se il lottatore aveva meno di ${dati.elo.soglia_provvisorio} incontri alle spalle, «—» al primo torneo nei dati). ` : "") +
+    `🔴 = categoria non olimpica (le 18 categorie olimpiche di LA28 sono provvisorie). Nell'elenco il vincitore è scritto per primo; «b.» significa «batte».`;
+
+  // ---------------------------------------------------------------- stampa dell'albo d'oro (A4 verticale)
+  function stampa() {
+    const box = $("stampa"); box.textContent = "";
+    box.append(el("p", "s-occ", $("data").textContent), el("h1", "", "🤼 Albo d'oro · lotta UWW"));
+    box.append(el("p", "s-sint", `${num(tornei.length)} tornei, ${num(incontriTot)} incontri, ${num(nocTutti.size)} NOC.` + (classificaOri.length ? ` Ori: ${classificaOri.slice(0, 8).map(([n, k]) => n + " " + k).join(", ")}.` : "")));
+    const gr = el("div", "s-griglia");
+    tornei.filter((t) => t.gare.some((g) => g.oro)).forEach((t) => {
+      const sec = el("section", "s-cat");
+      sec.append(el("h2", "", t.breve), el("p", "s-sub", [t.tipo, periodo(t)].filter(Boolean).join(" · ")));
+      const tb = el("table"), th = el("tr");
+      ["", "Oro", "Argento", "Bronzi", "Finale"].forEach((x) => th.append(el("th", "", x)));
+      tb.append(th);
+      t.gare.filter((g) => g.oro).forEach((g) => {
+        const tr = el("tr"), nome = (p) => (p ? `${p[0]} (${p[1]})` : "–");
+        tr.append(el("td", "v", `${STILE_BREVE[g.stile]} ${g.olimpica ? "" : "🔴"}${g.cat}`), el("td", "", nome(g.oro)), el("td", "", nome(g.argento)),
+          el("td", "", g.bronziP.map((p) => `${cognome(p[0])} (${p[1]})`).join(", ")), el("td", "n", g.finale ? punteggio(g.finale) + (TIPO_BREVE[g.finale.tipo] ? " " + TIPO_BREVE[g.finale.tipo] : "") : "girone"));
+        tb.append(tr);
+      });
+      sec.append(tb); gr.append(sec);
+    });
+    box.append(gr, el("p", "s-nota", $("nota").textContent));
+  }
+  stampa();
+  const titoloPagina = document.title;
+  window.addEventListener("beforeprint", () => { if (!document.body.classList.contains("stampa-tabellone")) document.title = "Albo d'oro lotta UWW " + dati.aggiornato; });
+  window.addEventListener("afterprint", () => { if (!document.body.classList.contains("stampa-tabellone")) document.title = titoloPagina; });
+  $("pdf").addEventListener("click", () => window.print());
+
+  nazioni(); tutto();
+})();
+</script>
+</body>
+</html>

@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
-"""ELO Shooting (scheda 60, sessione 3) – repo map-q-la28 · versione 1.3 del 30/11/2026
+"""ELO Shooting (scheda 60, sessione 3) – repo map-q-la28 · versione 1.4 del 30/11/2026
+
+Novità della versione 1.4: in shooting-performance.json ogni gara porta anche il suo PODIO (primi 3 della
+classifica, con nome, NOC e bandiera). Prima la pagina cercava il vincitore solo tra i tiratori con
+l'ELO mostrato (almeno 3 gare): chi vinceva alla prima o seconda gara (es. Coppa del Mondo Cairo,
+pistola 10m U) compariva come «—».
 
 Novità della versione 1.3: scrive anche shooting-performance.json, il file COMPATTO letto dalla pagina
 shooting-performance.html (solo ELO mostrati più tutti gli italiani; bandiera e pass LA28 presi da
@@ -802,7 +807,8 @@ def salva_pagina(E, P, esiti, classifiche, persone, athletes, oggi):
     """shooting-performance.json (1.3): il file COMPATTO della pagina shooting-performance.html.
 
     Chiavi corte per tenerlo leggero sul telefono:
-      gare: "gara|specialità" -> [torneo, livello, data, tiratori in classifica]
+      gare: "gara|specialità" -> [torneo, livello, data, tiratori in classifica, podio]
+            podio (1.4) = [[nome, NOC, bandiera, posizione nell'elenco t oppure -1], ...] per 1°, 2° e 3°
       t[]:  s = specialità, n = nome, c = NOC, f = bandiera, q = 1 se ha la Q in Athletes, m = membri (coppie),
             v = ELO, x = ELO massimo, l = livello ("s" stabile, "p" provvisorio, "h" non mostrato),
             g = gare, b = miglior posizione, w = vittorie, p = podi, fi = finali, u = ultima gara,
@@ -816,9 +822,11 @@ def salva_pagina(E, P, esiti, classifiche, persone, athletes, oggi):
             bandiera.setdefault(m.group(2), m.group(1))
     livelli = {"stabile": "s", "provvisorio": "p", "nascosto": "h"}
     voci = []
+    posto_in_t = {}                                  # 1.4: chiave dell'entità -> posizione nell'elenco t
     for k, e in sorted(E.items(), key=lambda x: -x[1]["elo"]):
         if e["livello"] == "nascosto" and e["noc"] != "ITA":
             continue
+        posto_in_t[k] = len(voci)
         q = 0
         if e["codice"] not in MISTE:
             pagina = per_page.get(esiti.get(k[1][0], {}).get("page") or "")
@@ -832,15 +840,27 @@ def salva_pagina(E, P, esiti, classifiche, persone, athletes, oggi):
         if q:
             v["q"] = 1
         voci.append(v)
-    usate = {s[2] for v in voci for s in v["st"]}
+    def podio(c):
+        """1.4: i primi 3 della classifica, anche se il loro ELO non è ancora mostrato."""
+        primi = []
+        for k, pos, r in c["tiratori"][:3]:
+            e = E[k]
+            if e["codice"] in MISTE:
+                nome = r.get("membri") or r["nome"]          # per le coppie i due tiratori
+            else:
+                nome = nome_entita(e, persone)
+            noc = r["noc"] or e["noc"]
+            primi.append([nome, noc, bandiera.get(noc, ""), posto_in_t.get(k, -1)])
+        return primi
+
     dati = {"aggiornato": oggi.isoformat(),
             "regole": {"partenza": ELO_PARTENZA, "k": K_BASE, "coeff_gara": COEFF_GARA,
                        "nuovi": [MOLT_NUOVO, PRIME_GARE], "soglie": [SOGLIA_MOSTRA, SOGLIA_STABILE]},
             "specialita": {c: {"nome": b, "disciplina": d, "mista": c in MISTE,
                                "gruppo": "Tiro a volo" if c[:2] in ("TR", "SK") else "Tiro a segno"}
                            for c, (b, d) in SPECIALITA.items()},
-            "gare": {c["id"]: [c["torneo"], c["livello"], c["data"], len(c["tiratori"])]
-                     for c in classifiche if c["id"] in usate},
+            "gare": {c["id"]: [c["torneo"], c["livello"], c["data"], len(c["tiratori"]), podio(c)]
+                     for c in classifiche},                   # 1.4: tutte le gare, con il podio
             "totali": {"entita": len(E), "mostrati": sum(1 for e in E.values() if e["livello"] != "nascosto"),
                        "classifiche": len(classifiche)},
             "t": voci}
@@ -856,7 +876,7 @@ def main():
     args = ap.parse_args()
     solo_prova = os.getenv("DRY_RUN", "true").strip().lower() != "false" or bool(args.da_raw)
     oggi = dt.date.fromisoformat(args.oggi) if args.oggi else dt.date.today()
-    log(f"ELO Shooting 1.3 · {'SOLO PROVA: non scrivo nulla su Notion' if solo_prova else 'SCRITTURA su Notion'} "
+    log(f"ELO Shooting 1.4 · {'SOLO PROVA: non scrivo nulla su Notion' if solo_prova else 'SCRITTURA su Notion'} "
         f"· data del calcolo {oggi.isoformat()}")
 
     # 1. lettura

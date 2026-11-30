@@ -7,8 +7,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&display=swap">
 <style>
-/* shooting-performance.html · versione 1.0 del 30/11/2026 (scheda 60 §11). Repo map-q-la28, cartella principale.
-   Legge shooting-performance.json, scritto da elo_shooting.py 1.3 (workflow «ELO Shooting»).
+/* shooting-performance.html · versione 1.1 del 30/11/2026 (scheda 60 §11). Repo map-q-la28, cartella principale.
+   1.1: nella tabella delle gare vincitore e podio vengono dal campo «podio» del json (elo_shooting.py 1.4),
+        quindi compaiono anche quando il vincitore ha meno di 3 gare (prima: «—»).
+   Legge shooting-performance.json, scritto da elo_shooting.py 1.4 (workflow «ELO Shooting»).
    Stessa veste delle altre pagine performance (vela, badminton), in color prugna/lavanda.
    Dati: prugna; Italia: azzurro (come in tutte le pagine). Nessun logo ufficiale.
    Il tasto «🏠 Home» lo aggiunge aggiungi_home.py quando il sito viene pubblicato. */
@@ -114,6 +116,7 @@ svg .punto-st { stroke: var(--card); stroke-width: 1.5; cursor: pointer }
 .gare td { padding: 6px 6px; border-bottom: 1px solid var(--line); vertical-align: top }
 .gare .num { text-align: right } .gare td:first-child { white-space: nowrap } .gare small { display: block; color: var(--muted); font-size: .78rem }
 .gare .cliccabile { cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px }
+.gare .podio { display: block; color: var(--muted); font-size: .78rem; margin-top: 2px }
 
 .italia { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; margin-top: 8px }
 .card-ita { padding: 12px 14px; background: var(--bg); border: 1px solid var(--line); border-radius: 16px; box-shadow: inset 4px 0 0 var(--ita); cursor: pointer }
@@ -190,7 +193,7 @@ dialog .chiudi { float: right; background: none; border: 1px solid var(--line); 
     </div>
     <div class="pannello">
       <h3>Gare ISSF della specialità</h3>
-      <p class="sotto">Le gare usate per il calcolo, dalla più recente. Clicca il vincitore o l'italiano per aprire la sua scheda.</p>
+      <p class="sotto">Le gare usate per il calcolo, dalla più recente, con il podio. Clicca un nome sottolineato per aprire la sua scheda (chi ha meno di 3 gare non ha ancora la scheda).</p>
       <div style="overflow-x:auto"><table class="gare" id="gare"></table></div>
     </div>
   </section>
@@ -269,6 +272,7 @@ dialog .chiudi { float: right; background: none; border: 1px solid var(--line); 
     const up = p.filter((w) => w.length > 1 && /[A-ZÀ-Ý]/.test(w) && w === w.toUpperCase());
     return up.length ? up.join(" ") : p[0] || n;
   }
+  const cognomeDi = (nome) => nome.split("/").map(cognome).join(" / ");
   // classifica di una specialità: solo ELO mostrati, dal più alto
   const cache = {};
   const classifica = (c) => cache[c] || (cache[c] = T.filter((a) => a.s === c && a.mostrato).sort((x, y) => y.v - x.v));
@@ -492,7 +496,7 @@ dialog .chiudi { float: right; background: none; border: 1px solid var(--line); 
 
   // ---------------------------------------------------------------- gare della specialità
   function disegnaGare() {
-    const tab = $("gare"); tab.innerHTML = "<thead><tr><th>Data</th><th>Gara</th><th class='num nasc-m'>Tir.</th><th>Vincitore</th><th>Miglior italiano</th></tr></thead>";
+    const tab = $("gare"); tab.innerHTML = "<thead><tr><th>Data</th><th>Gara</th><th class='num nasc-m'>Tir.</th><th>Podio</th><th>Miglior italiano</th></tr></thead>";
     const tb = el("tbody"), c = stato.spec;
     const ids = Object.keys(GARE).filter((k) => k.endsWith("|" + c)).sort((x, y) => GARE[y][2].localeCompare(GARE[x][2]));
     // per ogni gara: chi l'ha vinta e il miglior italiano, cercati nello storico delle voci della specialità
@@ -502,12 +506,27 @@ dialog .chiudi { float: right; background: none; border: 1px solid var(--line); 
       if (pos === 1) e.vinc = a;
       if (a.ita && pos && (!e.ita || pos < e.ita[1])) e.ita = [a, pos];
     }));
+    // un nome del podio: cliccabile se il tiratore è nell'elenco della pagina (indice >= 0), altrimenti solo testo
+    const nomePodio = ([nome, noc, f, i], pos) => {
+      const testo = `${pos ? pos + "° " : ""}${f || noc} ${cognomeDi(nome)}`;
+      if (i >= 0 && T[i]) { const s = el("span", "cliccabile", testo); s.onclick = () => scheda(T[i]); return s; }
+      const s = el("span", null, testo); s.title = `${nome} (${noc}) · ELO non ancora mostrato: meno di ${S_PROV} gare`; return s;
+    };
     ids.forEach((gid) => {
-      const [torneo, liv, data, n] = GARE[gid], e = esito[gid] || {}, tr = el("tr");
+      const [torneo, liv, data, n, podio] = GARE[gid], e = esito[gid] || {}, tr = el("tr");
       const tdG = el("td", null, torneo); tdG.append(el("small", null, `${liv}${coeff(liv) ? " · ×" + String(coeff(liv)).replace(".", ",") : ""}`));
-      const cella = (a, testo) => { const td = el("td"); if (!a) { td.textContent = "—"; td.title = "Non tra i tiratori della pagina (ELO non ancora mostrato)"; return td; } const s = el("span", "cliccabile", testo); s.onclick = () => scheda(a); td.append(s); return td; };
-      tr.append(el("td", null, giorno(data, "2-digit")), tdG, el("td", "num nasc-m", n),
-        cella(e.vinc, e.vinc ? `${e.vinc.f} ${e.vinc.cognome}` : ""), cella(e.ita && e.ita[0], e.ita ? `${e.ita[0].cognome} (${e.ita[1]}°)` : ""));
+      // vincitore: dal podio del json (1.4); con un json vecchio senza podio, dallo storico come nella 1.0
+      const tdV = el("td");
+      if (podio && podio.length) {
+        tdV.append(nomePodio(podio[0], 0));
+        if (podio.length > 1) { const sotto = el("span", "podio"); podio.slice(1).forEach((p, k) => { if (k) sotto.append(" · "); sotto.append(nomePodio(p, k + 2)); }); tdV.append(sotto); }
+      } else if (e.vinc) { const s = el("span", "cliccabile", `${e.vinc.f} ${e.vinc.cognome}`); s.onclick = () => scheda(e.vinc); tdV.append(s); }
+      else tdV.textContent = "—";
+      // miglior italiano: tutti gli italiani sono nell'elenco t, quindi si trova sempre nello storico
+      const tdI = el("td");
+      if (e.ita) { const s = el("span", "cliccabile", `${e.ita[0].cognome} (${e.ita[1]}°)`); s.onclick = () => scheda(e.ita[0]); tdI.append(s); }
+      else { tdI.textContent = "—"; tdI.title = "Nessun italiano in questa gara"; }
+      tr.append(el("td", null, giorno(data, "2-digit")), tdG, el("td", "num nasc-m", n), tdV, tdI);
       tb.append(tr);
     });
     if (!ids.length) { const tr = el("tr"), td = el("td", "vuoto", "Nessuna gara con la finale in questa specialità."); td.colSpan = 5; tr.append(td); tb.append(tr); }

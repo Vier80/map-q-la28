@@ -1,10 +1,13 @@
 name: ELO Shooting
 
-# Repo map-q-la28, file .github/workflows/elo-shooting.yml (versione 1 del 30/11/2026, scheda 60).
+# Repo map-q-la28, file .github/workflows/elo-shooting.yml (versione 2 del 30/11/2026, scheda 60).
+# Novità della versione 2: salva nel repository anche shooting-performance.json, il file letto dalla
+# pagina shooting-performance.html (lo scrive elo_shooting.py 1.3). La pubblicazione la fa
+# «Aggiorna mappa LA28», che manda online tutta la cartella del repository.
 # Parte in due modi:
 #   - a mano: Actions -> ELO Shooting -> Run workflow;
 #   - da solo alla fine di ogni lancio vero dell'agente dei risultati (repo agente-shooting).
-# Se shooting-elo.json è stato salvato, alla fine avvia "Aggiorna mappa LA28" (come la scherma).
+# Se shooting-elo.json o shooting-performance.json sono cambiati, alla fine avvia "Aggiorna mappa LA28" (come la scherma).
 on:
   workflow_dispatch:
     inputs:
@@ -14,7 +17,7 @@ on:
         default: true
 
 permissions:
-  contents: write          # serve per salvare shooting-elo.json nel repository
+  contents: write          # serve per salvare shooting-elo.json e shooting-performance.json nel repository
   actions: write           # serve per avviare "Aggiorna mappa LA28" alla fine
 
 # due calcoli contemporanei scriverebbero due volte in Athletes: il secondo aspetta il primo
@@ -52,18 +55,20 @@ jobs:
             shooting_elo_incerti.csv
             shooting_elo_nomi_pdf.csv
             shooting-elo.json
+            shooting-performance.json
             shooting_raw.json
           if-no-files-found: ignore
 
-      - name: Salva shooting-elo.json nel repository (solo nel lancio vero)
+      - name: Salva shooting-elo.json e shooting-performance.json nel repository (solo nel lancio vero)
         id: salva
         if: always() && format('{0}', inputs.solo_prova) == 'false'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add shooting-elo.json 2>/dev/null || true
+          git add shooting-performance.json 2>/dev/null || true     # NOVITÀ versione 2: dati della pagina
           if git diff --cached --quiet; then
-            echo "shooting-elo.json invariato"
+            echo "shooting-elo.json e shooting-performance.json invariati"
             echo "salvato=0" >> "$GITHUB_OUTPUT"
             exit 0
           fi
@@ -74,9 +79,10 @@ jobs:
               echo "salvato=1" >> "$GITHUB_OUTPUT"
               exit 0
             fi
+            git rebase --abort 2>/dev/null || true   # se l'unione non riesce, rimetto tutto com'era e riprovo
             sleep 10
           done
-          echo "Non sono riuscito a salvare shooting-elo.json"
+          echo "Non sono riuscito a salvare shooting-elo.json e shooting-performance.json"
           exit 1
 
       - name: Ripubblica subito il sito (avvia "Aggiorna mappa LA28")

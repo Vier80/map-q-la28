@@ -382,13 +382,13 @@
   },
   "Shooting": {
    "quota": 340,
-   "atleti": 45,
-   "M": 22,
+   "atleti": 46,
+   "M": 23,
    "W": 23,
    "O": 0,
-   "pass": 45,
+   "pass": 46,
    "noc": {
-    "USA": 5,
+    "USA": 6,
     "CUB": 1,
     "MEX": 1,
     "PER": 1,
@@ -587,15 +587,15 @@
   }
  },
  "totali": {
-  "atleti": 929,
-  "pass": 187,
+  "atleti": 930,
+  "pass": 188,
   "noc": 52
  },
  "noc": {
   "USA": {
    "nome": "Stati Uniti",
-   "atleti": 347,
-   "pass": 49,
+   "atleti": 348,
+   "pass": 50,
    "righe": [
     {
      "nome": "Alexis RUIZ/Stephan HANSEN",
@@ -1353,6 +1353,26 @@
      },
      "gare": {
       "Women's 50m Rifle 3 Positions": "W"
+     },
+     "atleti": 1,
+     "squadra": false,
+     "ospitante": false,
+     "nota": ""
+    },
+    {
+     "nome": "Nickolaus MOWRER",
+     "sport": "Shooting",
+     "card": "Shooting",
+     "discipline": [
+      "Men's 10m Air Pistol"
+     ],
+     "genere": {
+      "M": 1,
+      "W": 0,
+      "O": 0
+     },
+     "gare": {
+      "Men's 10m Air Pistol": "M"
      },
      "atleti": 1,
      "squadra": false,

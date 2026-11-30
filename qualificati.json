@@ -1,13 +1,13 @@
 {
  "aggiornato": "2026-11-30",
  "totali": {
-  "posti_qualificati": 929,
+  "posti_qualificati": 930,
   "noc": 52,
-  "rimanenti": 10269,
+  "rimanenti": 10268,
   "posti_totali": 11198,
-  "righe": 187,
+  "righe": 188,
   "athlete_quota": 8,
-  "noc_quota": 75,
+  "noc_quota": 76,
   "team_quota": 104
  },
  "fonte_regole": "https://www.olympics.com/ioc/documents/olympic-games/los-angeles-2028-olympic-games",
@@ -2314,6 +2314,26 @@
    "documento": "https://stillmed.olympics.com/media/Documents/Olympic-Games/LA28/SHO-LA28-Qualification-System.pdf",
    "verifica": false,
    "notion": "https://app.notion.com/p/Jaypal-MALVIYA-40ff48c9aad980699cb7ffd780d70a9b"
+  },
+  {
+   "chiave": "428f48c9aad980f582ecef9b5c0d78ce",
+   "nome": "Nickolaus MOWRER",
+   "noc": "USA",
+   "bandiera": "🇺🇸",
+   "paese": "Stati Uniti",
+   "sport": "Shooting",
+   "gare": [
+    "Men's 10m Air Pistol"
+   ],
+   "tipo": "NOC Quota",
+   "via": "Not specified",
+   "evento": "",
+   "posti": 1,
+   "nota": "",
+   "regola": "Posti all'NOC, tranne quelli dal ranking olimpico e di universalità che sono nominativi.",
+   "documento": "https://stillmed.olympics.com/media/Documents/Olympic-Games/LA28/SHO-LA28-Qualification-System.pdf",
+   "verifica": false,
+   "notion": "https://app.notion.com/p/Nickolaus-MOWRER-428f48c9aad980f582ecef9b5c0d78ce"
   },
   {
    "chiave": "2c5f48c9aad98177bf28fe5d81232fd8",

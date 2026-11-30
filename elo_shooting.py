@@ -1,5 +1,15 @@
 #!/usr/bin/env python3
-"""ELO Shooting (scheda 60, sessione 3) – repo map-q-la28 · versione 1.0 del 30/11/2026
+"""ELO Shooting (scheda 60, sessione 3) – repo map-q-la28 · versione 1.1 del 30/11/2026
+
+Novità della versione 1.1 (dopo la prima Solo prova del 30/11/2026, decisioni di Gualtiero):
+  - K base 96 invece di 64: Brier 0,1948 contro 0,2045 e log-loss 0,576 contro 0,599
+    (con un solo anno di gare i valori restavano troppo vicini a 1500); variante K 128 nel rapporto;
+  - abbinamento: le pagine di coppia di Athletes ("Manu BHAKER/Sarabjot SINGH") sono escluse;
+    una sola pagina con lo stesso nome, NOC uguale o vuoto e Disciplina vuota viene abbinata
+    (come la vela 1.1);
+  - AIN NON è considerato uguale a RUS o BLR: quei tiratori restano incerti (decisione del 30/11);
+  - righe da PDF (Doha): la qualificazione si ordina per punteggio, perché le posizioni già scritte
+    in Notion non vengono mai corrette quando si aggiungono righe mancanti.
 
 Che cosa fa
 -----------
@@ -15,7 +25,7 @@ Che cosa fa
      - un ELO separato per ciascuna delle 16 specialità (12 individuali + 4 squadre miste), partenza 1500;
      - ogni classifica = confronti a coppie: chi è davanti "batte" chi è dietro;
      - variazione = K / (N − 1) × somma di (risultato − atteso) contro gli altri N − 1, con
-       K = 64 × coefficiente della gara (Olimpiadi 1,5 · Mondiali 1,25 · Finale di Coppa del Mondo 1,1 ·
+       K = 96 × coefficiente della gara (Olimpiadi 1,5 · Mondiali 1,25 · Finale di Coppa del Mondo 1,1 ·
        Coppa del Mondo 1,0 · Campionati continentali 0,9 · Giochi continentali 0,9);
      - tutti i rating di una classifica si aggiornano INSIEME, partendo dai valori di prima della gara;
      - nuovi tiratori (e nuove coppie): K × 1,5 nelle prime 3 gare (decisione del 30/11/2026);
@@ -97,7 +107,7 @@ MISTE = {"ARMT", "APMT", "TRMT", "SKMT"}
 
 # --- regole di calcolo (scheda 60 §10, decise da Gualtiero il 29-30/11/2026) ---
 ELO_PARTENZA = 1500
-K_BASE = 64
+K_BASE = 96                   # 64 nella versione 1.0; 96 deciso il 30/11/2026 dopo la Solo prova
 COEFF_GARA = {"Olimpiadi": 1.5, "Campionati del Mondo": 1.25, "Finale di Coppa del Mondo": 1.1,
               "Coppa del Mondo": 1.0, "Campionati continentali": 0.9, "Giochi continentali": 0.9}
 MOLT_NUOVO = 1.5              # K × 1,5 ...
@@ -418,7 +428,14 @@ def costruisci_gare(righe):
     classifiche, senza_finale = [], []
     for (gara, codice), rr in gruppi.items():
         finale = sorted((r for r in rr if r["fase_c"] == "F"), key=lambda r: r["pos"])
-        qual = sorted((r for r in rr if r["fase_c"] == "Q"), key=lambda r: r["pos"])
+        qual = [r for r in rr if r["fase_c"] == "Q"]
+        if qual and all("da PDF" in (r.get("note") or "") for r in qual):
+            # PDF di Doha: le posizioni di qualificazione sono ricalcolate dall'agente ordinando per punteggio;
+            # se un lancio successivo aggiunge righe mancanti, quelle vecchie restano con la posizione vecchia.
+            # Quindi qui si riordina per punteggio (a parità vale la posizione scritta).
+            qual.sort(key=lambda r: (-(r.get("punteggio") or 0), r["pos"]))
+        else:
+            qual.sort(key=lambda r: r["pos"])
         if not finale:
             senza_finale.append(f"{rr[0].get('torneo')} · {SPECIALITA[codice][0]} ({len(qual)} in qualificazione)")
             continue
@@ -580,7 +597,8 @@ def abbina(P, athletes):
         r["_codice"] = codice_noc(r["noc"])
         r["_spec"] = {disc_di[d] for d in r["disc"] if d in disc_di}
         r["_solo_squadre"] = bool(r["_spec"]) and all(c in MISTE for c in r["_spec"])
-    liberi = [r for r in athletes if not r["id"] and not r["_solo_squadre"]]
+    # pagine candidate per il nome: senza ID ISSF, non solo a squadre e non pagine di coppia ("A/B")
+    liberi = [r for r in athletes if not r["id"] and not r["_solo_squadre"] and "/" not in r["nome"]]
     per_id = defaultdict(list)
     for r in athletes:
         if r["id"]:
@@ -610,8 +628,10 @@ def abbina(P, athletes):
             spec_ok = bool(unica["_spec"] & spec)
             if noc_ok and spec_ok:
                 accetta, come = True, "nome quasi uguale + NOC + specialità"
-            elif stesso_noc and not unica["_spec"] and unica in esatti:
-                accetta, come = True, "nome + NOC (Disciplina vuota in Athletes)"
+            elif noc_ok and not unica["_spec"] and unica in esatti:
+                # versione 1.1, come la vela: nome identico, unica pagina, Disciplina vuota, NOC uguale o vuoto
+                accetta, come = True, ("nome + NOC (Disciplina vuota in Athletes)" if stesso_noc
+                                       else "nome (NOC e Disciplina vuoti in Athletes)")
         if accetta:
             esiti[p] = {"esito": "abbinato", "page": unica["page"], "motivo": come, "candidati": [unica]}
             certi_per_pagina[unica["page"]].append(p)
@@ -762,7 +782,7 @@ def main():
     args = ap.parse_args()
     solo_prova = os.getenv("DRY_RUN", "true").strip().lower() != "false" or bool(args.da_raw)
     oggi = dt.date.fromisoformat(args.oggi) if args.oggi else dt.date.today()
-    log(f"ELO Shooting 1.0 · {'SOLO PROVA: non scrivo nulla su Notion' if solo_prova else 'SCRITTURA su Notion'} "
+    log(f"ELO Shooting 1.1 · {'SOLO PROVA: non scrivo nulla su Notion' if solo_prova else 'SCRITTURA su Notion'} "
         f"· data del calcolo {oggi.isoformat()}")
 
     # 1. lettura
@@ -809,7 +829,7 @@ def main():
     log(f"BONTÀ DELLE PREVISIONI (gare dal {DATA_VERIFICA}, coppie con almeno {SOGLIA_MOSTRA} gare alle spalle)")
     log("=" * 78)
     log(f"  Regole decise (K {K_BASE}, nuovi ×{MOLT_NUOVO} per {PRIME_GARE} gare): {testo_previsioni(prev)}")
-    for nome, opz in [("K 32", dict(k_base=32)), ("K 48", dict(k_base=48)), ("K 96", dict(k_base=96)),
+    for nome, opz in [("K 48", dict(k_base=48)), ("K 64", dict(k_base=64)), ("K 128", dict(k_base=128)),
                       ("senza moltiplicatore nuovi", dict(molt_nuovo=1.0)),
                       ("senza coefficienti gara", dict(usa_coeff=False))]:
         _, p = calcola_elo(classifiche, oggi, verifica_da=DATA_VERIFICA, **opz)

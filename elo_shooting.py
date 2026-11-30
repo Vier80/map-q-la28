@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""ELO Shooting (scheda 60, sessione 3) – repo map-q-la28 · versione 1.2 del 30/11/2026
+"""ELO Shooting (scheda 60, sessione 3) – repo map-q-la28 · versione 1.3 del 30/11/2026
+
+Novità della versione 1.3: scrive anche shooting-performance.json, il file COMPATTO letto dalla pagina
+shooting-performance.html (solo ELO mostrati più tutti gli italiani; bandiera e pass LA28 presi da
+Athletes). Athletes: si legge anche "🎟️Pass LA28" (solo lettura, se la proprietà c'è).
 
 Novità della versione 1.2: i nomi INCOMPLETI delle righe da PDF ("YECHSHENKO", "ABUSHARIB Saeed Hamad R")
 ricevono l'ID ISSF se, con lo stesso NOC, c'è UN SOLO tiratore il cui nome contiene tutte quelle parole
@@ -132,6 +136,7 @@ TEMPO_MAX_MINUTI = float(os.getenv("TEMPO_MAX_MINUTI", "").strip() or 165)
 
 FILE_JSON = CARTELLA / "shooting-elo.json"
 FILE_RAW = CARTELLA / "shooting_raw.json"
+FILE_PAGINA = CARTELLA / "shooting-performance.json"   # 1.3: per shooting-performance.html
 FILE_RAPPORTO = CARTELLA / "rapporto_elo_shooting.txt"
 CSV_ABBINATI = CARTELLA / "shooting_elo_abbinati.csv"
 CSV_DA_CREARE = CARTELLA / "shooting_elo_da_creare.csv"
@@ -264,7 +269,9 @@ def leggi_athletes():
         p = pg["properties"]
         atleti.append({"page": pg["id"].replace("-", ""), "nome": valore(p.get(COL_A["nome"])) or "",
                        "noc": valore(p.get(COL_A["noc"])) or "", "disc": valore(p.get(COL_A["disc"])) or [],
-                       "id": (valore(p.get(COL_A["id"])) or "").strip(), "elo": valore(p.get(COL_A["elo"]))})
+                       "id": (valore(p.get(COL_A["id"])) or "").strip(), "elo": valore(p.get(COL_A["elo"])),
+                       # 1.3: solo lettura, per il simbolo «Q LA28» nella pagina
+                       "pass": valore(p.get("🎟️Pass LA28")) or ""})
     return atleti
 
 
@@ -791,6 +798,56 @@ def salva_json(E, P, esiti, classifiche, persone, oggi):
     FILE_JSON.write_text(json.dumps(dati, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
 
+def salva_pagina(E, P, esiti, classifiche, persone, athletes, oggi):
+    """shooting-performance.json (1.3): il file COMPATTO della pagina shooting-performance.html.
+
+    Chiavi corte per tenerlo leggero sul telefono:
+      gare: "gara|specialità" -> [torneo, livello, data, tiratori in classifica]
+      t[]:  s = specialità, n = nome, c = NOC, f = bandiera, q = 1 se ha la Q in Athletes, m = membri (coppie),
+            v = ELO, x = ELO massimo, l = livello ("s" stabile, "p" provvisorio, "h" non mostrato),
+            g = gare, b = miglior posizione, w = vittorie, p = podi, fi = finali, u = ultima gara,
+            st = storico [[data, ELO dopo la gara, "gara|specialità", posizione, tiratori], ...]
+    Ci sono solo gli ELO mostrati (provvisori e stabili) e, in più, TUTTI gli italiani."""
+    per_page = {r["page"]: r for r in athletes}
+    bandiera = {}                                    # "ITA" -> "🇮🇹", dalle pagine di Athletes
+    for r in athletes:
+        m = re.match(r"^(\W+?)([A-Z]{3})$", (r.get("noc") or "").strip())
+        if m:
+            bandiera.setdefault(m.group(2), m.group(1))
+    livelli = {"stabile": "s", "provvisorio": "p", "nascosto": "h"}
+    voci = []
+    for k, e in sorted(E.items(), key=lambda x: -x[1]["elo"]):
+        if e["livello"] == "nascosto" and e["noc"] != "ITA":
+            continue
+        q = 0
+        if e["codice"] not in MISTE:
+            pagina = per_page.get(esiti.get(k[1][0], {}).get("page") or "")
+            q = 1 if pagina and pagina.get("pass") == "Q" else 0
+        v = {"s": e["codice"], "n": nome_entita(e, persone) if e["codice"] not in MISTE else e["nome"],
+             "c": e["noc"], "f": bandiera.get(e["noc"], ""), "v": round(e["elo"]), "x": round(e["max"]),
+             "l": livelli[e["livello"]], "g": e["n"], "b": e["miglior_pos"], "w": e["vittorie"], "p": e["podi"],
+             "fi": e["finali"], "u": e["ultima"], "st": e["storico"]}
+        if e["codice"] in MISTE:
+            v["m"] = e["membri"]
+        if q:
+            v["q"] = 1
+        voci.append(v)
+    usate = {s[2] for v in voci for s in v["st"]}
+    dati = {"aggiornato": oggi.isoformat(),
+            "regole": {"partenza": ELO_PARTENZA, "k": K_BASE, "coeff_gara": COEFF_GARA,
+                       "nuovi": [MOLT_NUOVO, PRIME_GARE], "soglie": [SOGLIA_MOSTRA, SOGLIA_STABILE]},
+            "specialita": {c: {"nome": b, "disciplina": d, "mista": c in MISTE,
+                               "gruppo": "Tiro a volo" if c[:2] in ("TR", "SK") else "Tiro a segno"}
+                           for c, (b, d) in SPECIALITA.items()},
+            "gare": {c["id"]: [c["torneo"], c["livello"], c["data"], len(c["tiratori"])]
+                     for c in classifiche if c["id"] in usate},
+            "totali": {"entita": len(E), "mostrati": sum(1 for e in E.values() if e["livello"] != "nascosto"),
+                       "classifiche": len(classifiche)},
+            "t": voci}
+    FILE_PAGINA.write_text(json.dumps(dati, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    return len(voci)
+
+
 # ====================================================================== MAIN
 def main():
     ap = argparse.ArgumentParser()
@@ -799,7 +856,7 @@ def main():
     args = ap.parse_args()
     solo_prova = os.getenv("DRY_RUN", "true").strip().lower() != "false" or bool(args.da_raw)
     oggi = dt.date.fromisoformat(args.oggi) if args.oggi else dt.date.today()
-    log(f"ELO Shooting 1.2 · {'SOLO PROVA: non scrivo nulla su Notion' if solo_prova else 'SCRITTURA su Notion'} "
+    log(f"ELO Shooting 1.3 · {'SOLO PROVA: non scrivo nulla su Notion' if solo_prova else 'SCRITTURA su Notion'} "
         f"· data del calcolo {oggi.isoformat()}")
 
     # 1. lettura
@@ -879,6 +936,8 @@ def main():
 
     stampa_classifiche(E, persone)
     salva_json(E, P, esiti, classifiche, persone, oggi)
+    n_pagina = salva_pagina(E, P, esiti, classifiche, persone, athletes, oggi)
+    log(f"{FILE_PAGINA.name}: {n_pagina} voci per la pagina (ELO mostrati + italiani)")
     log(f"\n{FILE_JSON.name}: {len(E)} voci, {len(classifiche)} classifiche")
 
     if solo_prova:

@@ -1,0 +1,76 @@
+name: ELO Taekwondo
+
+# Repo map-q-la28, file .github/workflows/elo-taekwondo.yml
+# (versione 1 del 30/11/2026, scheda 62, sessione ELO).
+# Per ora parte solo a mano: Actions -> ELO Taekwondo -> Run workflow.
+# Dopo la prima "Solo prova" riuscita si collegherà all'agente (repo agente-taekwondo, come la scherma)
+# e, nella sessione della pagina, ad "Aggiorna mappa LA28".
+on:
+  workflow_dispatch:
+    inputs:
+      solo_prova:
+        description: "Solo prova: calcola l'ELO e prepara gli elenchi, senza scrivere su Notion"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write          # serve per salvare taekwondo-elo.json nel repository (solo nel lancio vero)
+
+# due calcoli contemporanei scriverebbero due volte in Athletes: il secondo aspetta il primo
+concurrency:
+  group: elo-taekwondo
+  cancel-in-progress: false
+
+jobs:
+  elo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Calcola l'ELO (e, se non è una prova, scrive in Athletes)
+        env:
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+          DRY_RUN: ${{ inputs.solo_prova }}
+          TEMPO_MAX_MINUTI: "165"
+        # lo script scrive da solo il rapporto in rapporto_elo_taekwondo.txt
+        run: python -u elo_taekwondo.py
+
+      - name: Conserva rapporto ed elenchi (Artifacts in fondo alla pagina del lancio)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: elo-taekwondo
+          path: |
+            rapporto_elo_taekwondo.txt
+            taekwondo_elo_abbinati.csv
+            taekwondo_elo_da_creare.csv
+            taekwondo_elo_incerti.csv
+            taekwondo_elo_identita.csv
+            taekwondo-elo.json
+          if-no-files-found: ignore
+
+      - name: Salva taekwondo-elo.json nel repository (solo nel lancio vero)
+        # "always()" = anche se lo script ha avuto qualche errore di scrittura: il JSON è comunque valido
+        if: always() && format('{0}', inputs.solo_prova) == 'false'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add taekwondo-elo.json 2>/dev/null || true
+          if git diff --cached --quiet; then
+            echo "taekwondo-elo.json invariato"
+            exit 0
+          fi
+          git commit -m "Aggiorna l'ELO taekwondo"
+          # il workflow della mappa salva file ogni 15 minuti: prima di salvare prendo le sue modifiche
+          for tentativo in 1 2 3; do
+            if git pull --rebase && git push; then
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "Non sono riuscito a salvare taekwondo-elo.json"
+          exit 1

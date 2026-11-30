@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""ELO Shooting (scheda 60, sessione 3) – repo map-q-la28 · versione 1.1 del 30/11/2026
+"""ELO Shooting (scheda 60, sessione 3) – repo map-q-la28 · versione 1.2 del 30/11/2026
+
+Novità della versione 1.2: i nomi INCOMPLETI delle righe da PDF ("YECHSHENKO", "ABUSHARIB Saeed Hamad R")
+ricevono l'ID ISSF se, con lo stesso NOC, c'è UN SOLO tiratore il cui nome contiene tutte quelle parole
+(o è contenuto in esse). Un nome di una sola parola deve avere almeno 5 lettere.
 
 Novità della versione 1.1 (dopo la prima Solo prova del 30/11/2026, decisioni di Gualtiero):
   - K base 96 invece di 64: Brier 0,1948 contro 0,2045 e log-loss 0,576 contro 0,599
@@ -391,11 +395,24 @@ def persona(nome, noc, ident, indice, uniti_pdf, codice):
     e NOC tra le righe con l'ID (un solo ID trovato = è lui); altrimenti 'N:<NOC>:<parole>'."""
     if ident:
         return f"ID:{ident}"
-    trovati = indice.get((noc, parole_nome(nome)), set())
+    parole = parole_nome(nome)
+    trovati = indice.get((noc, parole), set())
     if len(trovati) == 1:
         i = next(iter(trovati))
         uniti_pdf.append((codice, noc, nome, i, "ID trovato con lo stesso nome e NOC"))
         return f"ID:{i}"
+    if not trovati and parole and (len(parole) >= 2 or len(parole[0]) >= 5):
+        # versione 1.2: nome incompleto nel PDF -> stesso NOC e nome contenuto (o che contiene), un solo ID
+        insieme = set(parole)
+        simili = set()
+        for (n, p), ids in indice.items():
+            if n == noc and (insieme <= set(p) or set(p) <= insieme) and len(set(p)) >= 1:
+                simili |= ids
+        if len(simili) == 1:
+            i = next(iter(simili))
+            uniti_pdf.append((codice, noc, nome, i, "ID trovato con nome parziale e stesso NOC (da controllare)"))
+            return f"ID:{i}"
+        trovati = simili
     uniti_pdf.append((codice, noc, nome, "", "nessun ID" if not trovati else f"{len(trovati)} ID possibili"))
     return f"N:{noc}:{' '.join(parole_nome(nome))}"
 
@@ -782,7 +799,7 @@ def main():
     args = ap.parse_args()
     solo_prova = os.getenv("DRY_RUN", "true").strip().lower() != "false" or bool(args.da_raw)
     oggi = dt.date.fromisoformat(args.oggi) if args.oggi else dt.date.today()
-    log(f"ELO Shooting 1.1 · {'SOLO PROVA: non scrivo nulla su Notion' if solo_prova else 'SCRITTURA su Notion'} "
+    log(f"ELO Shooting 1.2 · {'SOLO PROVA: non scrivo nulla su Notion' if solo_prova else 'SCRITTURA su Notion'} "
         f"· data del calcolo {oggi.isoformat()}")
 
     # 1. lettura

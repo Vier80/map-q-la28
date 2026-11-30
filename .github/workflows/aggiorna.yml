@@ -89,6 +89,12 @@ jobs:
         env:
           NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
         run: python aggiorna_wrestling_performance.py
+      - name: Risultati Wrestling - tabelloni UWW con ELO e aggiorna wrestling-risultati.json
+        # NOVITÀ del 30/11/2026 (scheda 63): pagina wrestling-risultati.html
+        continue-on-error: true     # se fallisce, la mappa si aggiorna comunque
+        env:
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+        run: python aggiorna_wrestling_risultati.py
       - name: Performance Vela - ricalcola il WON, aggiunge l'ELO e aggiorna vela-performance.json
         continue-on-error: true     # se fallisce, la mappa si aggiorna comunque
         env:
@@ -112,6 +118,7 @@ jobs:
           git add pentathlon-performance.json 2>/dev/null || true
           git add scherma-performance.json 2>/dev/null || true
           git add wrestling-performance.json 2>/dev/null || true
+          git add wrestling-risultati.json 2>/dev/null || true
           git add vela-performance.json 2>/dev/null || true
           git add tennistavolo-performance.json 2>/dev/null || true
           if git diff --cached --quiet; then

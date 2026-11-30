@@ -1,13 +1,13 @@
 {
  "aggiornato": "2026-11-30",
  "totali": {
-  "posti_qualificati": 930,
+  "posti_qualificati": 932,
   "noc": 52,
-  "rimanenti": 10268,
+  "rimanenti": 10266,
   "posti_totali": 11198,
-  "righe": 188,
+  "righe": 190,
   "athlete_quota": 8,
-  "noc_quota": 76,
+  "noc_quota": 78,
   "team_quota": 104
  },
  "fonte_regole": "https://www.olympics.com/ioc/documents/olympic-games/los-angeles-2028-olympic-games",
@@ -2719,6 +2719,26 @@
    "notion": "https://app.notion.com/p/Abdulrahman-ALFAIHAN-39cf48c9aad980d6bbf5fde3d6214e55"
   },
   {
+   "chiave": "2d4f48c9aad980c7aab2fdee09473a40",
+   "nome": "Walton ELLER",
+   "noc": "USA",
+   "bandiera": "🇺🇸",
+   "paese": "Stati Uniti",
+   "sport": "Shooting",
+   "gare": [
+    "Men's Trap"
+   ],
+   "tipo": "NOC Quota",
+   "via": "Not specified",
+   "evento": "",
+   "posti": 1,
+   "nota": "",
+   "regola": "Posti all'NOC, tranne quelli dal ranking olimpico e di universalità che sono nominativi.",
+   "documento": "https://stillmed.olympics.com/media/Documents/Olympic-Games/LA28/SHO-LA28-Qualification-System.pdf",
+   "verifica": false,
+   "notion": "https://app.notion.com/p/Walton-ELLER-2d4f48c9aad980c7aab2fdee09473a40"
+  },
+  {
    "chiave": "2c5f48c9aad9819ea53affc268819027",
    "nome": "JIANG Ranxin",
    "noc": "CHN",
@@ -3185,6 +3205,26 @@
    "documento": "https://stillmed.olympics.com/media/Documents/Olympic-Games/LA28/SHO-LA28-Qualification-System.pdf",
    "verifica": false,
    "notion": "https://app.notion.com/p/Daria-SEMIANOVA-3f7f48c9aad98012a741d1a9796de694"
+  },
+  {
+   "chiave": "39cf48c9aad980a88f67c02b300a80a2",
+   "nome": "Rachel TOZIER",
+   "noc": "USA",
+   "bandiera": "🇺🇸",
+   "paese": "Stati Uniti",
+   "sport": "Shooting",
+   "gare": [
+    "Women's Trap"
+   ],
+   "tipo": "NOC Quota",
+   "via": "Not specified",
+   "evento": "",
+   "posti": 1,
+   "nota": "",
+   "regola": "Posti all'NOC, tranne quelli dal ranking olimpico e di universalità che sono nominativi.",
+   "documento": "https://stillmed.olympics.com/media/Documents/Olympic-Games/LA28/SHO-LA28-Qualification-System.pdf",
+   "verifica": false,
+   "notion": "https://app.notion.com/p/Rachel-TOZIER-39cf48c9aad980a88f67c02b300a80a2"
   },
   {
    "chiave": "2fbf48c9aad980059ef2eda1b92b3b53",

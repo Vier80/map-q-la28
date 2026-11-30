@@ -382,13 +382,13 @@
   },
   "Shooting": {
    "quota": 340,
-   "atleti": 46,
-   "M": 23,
-   "W": 23,
+   "atleti": 48,
+   "M": 24,
+   "W": 24,
    "O": 0,
-   "pass": 46,
+   "pass": 48,
    "noc": {
-    "USA": 6,
+    "USA": 8,
     "CUB": 1,
     "MEX": 1,
     "PER": 1,
@@ -587,15 +587,15 @@
   }
  },
  "totali": {
-  "atleti": 930,
-  "pass": 188,
+  "atleti": 932,
+  "pass": 190,
   "noc": 52
  },
  "noc": {
   "USA": {
    "nome": "Stati Uniti",
-   "atleti": 348,
-   "pass": 50,
+   "atleti": 350,
+   "pass": 52,
    "righe": [
     {
      "nome": "Alexis RUIZ/Stephan HANSEN",
@@ -1380,6 +1380,26 @@
      "nota": ""
     },
     {
+     "nome": "Rachel TOZIER",
+     "sport": "Shooting",
+     "card": "Shooting",
+     "discipline": [
+      "Women's Trap"
+     ],
+     "genere": {
+      "M": 0,
+      "W": 1,
+      "O": 0
+     },
+     "gare": {
+      "Women's Trap": "W"
+     },
+     "atleti": 1,
+     "squadra": false,
+     "ospitante": false,
+     "nota": ""
+    },
+    {
      "nome": "Sagen MADDALENA",
      "sport": "Shooting",
      "card": "Shooting",
@@ -1415,6 +1435,26 @@
      },
      "gare": {
       "Women's Skeet": "W"
+     },
+     "atleti": 1,
+     "squadra": false,
+     "ospitante": false,
+     "nota": ""
+    },
+    {
+     "nome": "Walton ELLER",
+     "sport": "Shooting",
+     "card": "Shooting",
+     "discipline": [
+      "Men's Trap"
+     ],
+     "genere": {
+      "M": 1,
+      "W": 0,
+      "O": 0
+     },
+     "gare": {
+      "Men's Trap": "M"
      },
      "atleti": 1,
      "squadra": false,

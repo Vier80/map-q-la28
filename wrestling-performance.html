@@ -3,34 +3,50 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Performance Wrestling · risultati UWW</title>
+<title>Performance Wrestling · ELO e risultati UWW</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&display=swap">
 <style>
-/* Stessa veste delle altre pagine performance, in arancione pastello.
-   Dati: arancione; Italia: azzurro (coppia verificata per il daltonismo in tema chiaro e scuro).
-   Tipi di vittoria: 4 toni di arancione, dal più "netto" (schienata) al meno (senza combattere). */
+/* wrestling-performance.html · versione 3.0 del 01/12/2026 (scheda 18). Repo map-q-la28, cartella principale.
+   3.0: stessa impostazione della pagina del taekwondo (scheda 62 §10): classifica della categoria ordinata per ELO,
+   N° 1 e top 10 ELO, «ELO e dominio a confronto», andamento dei primi 5, mappa dei piazzamenti, testa a testa con
+   probabilità ELO, Focus Italia, Forza delle nazioni; in fondo i campioni dei tornei e il percorso del campione.
+   Legge wrestling-performance.json, scritto da aggiorna_wrestling_performance.py 2.1 (invariato).
+   Colori: dati arancione pastello; Italia azzurro. Linee dell'andamento e caselle della mappa verificate con lo
+   script dei colori (skill dataviz) in tema chiaro e scuro.
+   Il tasto «🏠 Home» lo aggiunge aggiungi_home.py quando il sito viene pubblicato. */
 :root {
   --bg: #ffffff; --fg: #3a2717; --muted: #7a6352; --line: #f2dfcd; --card: #fffbf7; --soft: #fdf1e5; --track: #f6e5d4;
   --ink: #e0893f; --ink-t: #a3561c; --ita: #2a78d6; --grid: #f5e8da;
-  --t-vfa: #7d3d10; --t-vsu: #ad5c20; --t-vpo: #d07e3c; --t-sc: #e9a467;
+  --oro-bg: #fbf2dd; --gold: #b8892a; --arg: #6f7d86; --arg-bg: #eef2f4; --bro: #9a5b2e; --bro-bg: #f3dfd0;
+  /* linee dell'andamento (5 colori + Italia), verificate: tutte le coppie vicine distinguibili anche con il daltonismo */
+  --l1: #f47230; --l2: #00b894; --l3: #6a4ce2; --l4: #f2a600; --l5: #ee7fac;
+  /* caselle della mappa: 1°, 2°, 3°, 4°-5°, 7°, 9°-16° (17° e oltre: solo il bordo) */
+  --m1: #ebbd3c; --m2: #c9ced8; --m3: #c07a5c; --m5: #6e3a12; --m7: #d9b48c; --m9: #f5e9dc;
+  --m1t: #3b2a00; --m2t: #262b36; --m3t: #2e1406; --m5t: #ffffff; --m7t: #3a2717; --m9t: #3a2717;
   --shadow: rgba(110, 60, 20, .10);
   --font: "Quicksand", "Nunito Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
   --bg: #1a130e; --fg: #f3e6da; --muted: #b9a08c; --line: #44342a; --card: #211812; --soft: #2a1e16; --track: #3a2b21;
   --ink: #d27a33; --ink-t: #f0b47f; --ita: #3987e5; --grid: #33271f;
-  --t-vfa: #f7c79a; --t-vsu: #e39552; --t-vpo: #bf6a2a; --t-sc: #8a4a1c;
+  --oro-bg: #3a3221; --gold: #e3c15c; --arg: #b9c5cc; --arg-bg: #273036; --bro: #e0a274; --bro-bg: #3a2a20;
+  --l1: #e76624; --l2: #00a888; --l3: #9887ef; --l4: #d28e05; --l5: #e24d8b;
+  --m1: #d9b23f; --m2: #aeb7c2; --m3: #b5704f; --m5: #f2d2b0; --m7: #7a4f2c; --m9: #3f3027;
+  --m1t: #1a130e; --m2t: #1a130e; --m3t: #1a130e; --m5t: #1a130e; --m7t: #f3e6da; --m9t: #f3e6da;
   --shadow: rgba(0, 0, 0, .4); color-scheme: dark } }
 :root[data-theme="dark"] {
   --bg: #1a130e; --fg: #f3e6da; --muted: #b9a08c; --line: #44342a; --card: #211812; --soft: #2a1e16; --track: #3a2b21;
   --ink: #d27a33; --ink-t: #f0b47f; --ita: #3987e5; --grid: #33271f;
-  --t-vfa: #f7c79a; --t-vsu: #e39552; --t-vpo: #bf6a2a; --t-sc: #8a4a1c;
+  --oro-bg: #3a3221; --gold: #e3c15c; --arg: #b9c5cc; --arg-bg: #273036; --bro: #e0a274; --bro-bg: #3a2a20;
+  --l1: #e76624; --l2: #00a888; --l3: #9887ef; --l4: #d28e05; --l5: #e24d8b;
+  --m1: #d9b23f; --m2: #aeb7c2; --m3: #b5704f; --m5: #f2d2b0; --m7: #7a4f2c; --m9: #3f3027;
+  --m1t: #1a130e; --m2t: #1a130e; --m3t: #1a130e; --m5t: #1a130e; --m7t: #f3e6da; --m9t: #f3e6da;
   --shadow: rgba(0, 0, 0, .4); color-scheme: dark }
 * { box-sizing: border-box }
 body { margin: 0; background: var(--bg); color: var(--fg); font: 500 16px/1.4 var(--font) }
-h1, h2, h3, p { margin: 0 }
-button { font: inherit; color: inherit }
+h1, h2, h3, h4, p { margin: 0 }
+button, select { font: inherit; color: inherit }
 .guscio { max-width: 1320px; margin: 0 auto; display: grid; gap: 16px; padding-block: 18px 28px;
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)) }
 .testa { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px }
@@ -52,18 +68,132 @@ h1 { font: 600 2.1rem/1.2 var(--font); text-wrap: balance }
 .gruppo { display: inline-flex; flex-wrap: wrap; padding: 3px; gap: 2px; background: var(--soft); border: 1px solid var(--line); border-radius: 22px }
 .gruppo button, .cat button { padding: 6px 14px; background: none; border: 0; border-radius: 999px; cursor: pointer; font-weight: 600; font-size: .92rem; color: var(--muted); font-variant-numeric: tabular-nums }
 .gruppo button[aria-pressed="true"], .cat button[aria-pressed="true"] { background: var(--ink-t); color: var(--bg); border-color: var(--ink-t) }
-.cat { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 10px }
+.cat { display: flex; flex-wrap: wrap; gap: 6px }
 .cat button { border: 1px solid var(--line); background: var(--bg) }
-.cat button small { font-weight: 500; opacity: .75; margin-left: 4px }
+.gruppo button small, .cat button small { font-weight: 500; opacity: .75; margin-left: 4px }
 
+/* fascia: N° 1 della categoria e top 10 ELO */
+.fascia { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); background: var(--soft); border: 1.5px solid var(--line); border-radius: 24px }
+.leader { padding: 22px 26px; display: grid; align-content: start; gap: 10px }
+.etichetta { font-size: .78rem; font-weight: 600; letter-spacing: .09em; text-transform: uppercase; color: var(--ink-t) }
+.leader h2 { font: 600 1.6rem/1.2 var(--font); overflow-wrap: anywhere }
+.leader h2 small { display: block; font-size: .95rem; font-weight: 500; color: var(--muted) }
+.leader .grande { font: 700 2.6rem/1 var(--font); color: var(--ink-t); font-variant-numeric: tabular-nums }
+.leader .grande small { font: 600 .9rem var(--font); color: var(--muted); margin-left: 6px }
+.leader p { color: var(--muted) }
+.badge { display: inline-flex; gap: 6px; flex-wrap: wrap }
+.chip { display: inline-block; padding: 3px 10px; font-size: .84rem; background: var(--bg); border: 1px solid var(--line); border-radius: 999px; font-variant-numeric: tabular-nums }
+.distacco { padding: 22px 26px; border-left: 1.5px solid var(--line); min-width: 0 }
+
+.pannelli { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px }
 .pannello { background: var(--card); border: 1.5px solid var(--line); border-radius: 22px; padding: 18px 20px; min-width: 0 }
 .pannello h3 { font: 600 1.2rem/1.25 var(--font) }
-.pannello > p.sotto { color: var(--muted); font-size: .9rem; margin: 2px 0 8px }
-.pannelli { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px }
-.etichetta { font-size: .78rem; font-weight: 600; letter-spacing: .09em; text-transform: uppercase; color: var(--ink-t) }
-.chip { display: inline-block; padding: 2px 9px; font-size: .8rem; background: var(--bg); border: 1px solid var(--line); border-radius: 999px; font-variant-numeric: tabular-nums; color: var(--muted); font-weight: 600 }
+.pannello h4 { font: 600 1rem/1.25 var(--font); margin: 16px 0 2px }
+.sotto { color: var(--muted); font-size: .9rem; margin: 2px 0 8px }
+.legenda { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: .84rem; color: var(--muted); margin-bottom: 4px }
+.legenda i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: -1px }
+.l-dati { background: var(--ink) } .l-ita { background: var(--ita) }
+.legenda i.l-prov { background: var(--card); border: 2px solid var(--ink) }
+.legenda i.l-provb { background: var(--ink); opacity: .45 }
+svg.grafico { width: 100%; height: auto; display: block; overflow: visible; font-family: var(--font) }
+svg .asse, svg .zero { stroke: var(--line) } svg .griglia { stroke: var(--grid) } svg .mediana { stroke: var(--muted); stroke-dasharray: 4 4; opacity: .6 }
+svg text { fill: var(--muted); font-size: 11px }
+svg text.nome { fill: var(--fg); font-size: 12px; font-weight: 600 }
+svg text.val { fill: var(--fg); font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums }
+svg text.angolo { fill: var(--muted); font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; opacity: .8 }
+svg text.alone { paint-order: stroke; stroke: var(--card); stroke-width: 4px; stroke-linejoin: round }
+svg .barra { fill: var(--ink) } svg .barra.ita { fill: var(--ita) } svg .barra.capo { fill: var(--ink-t) }
+svg .barra.prov { opacity: .45 } svg .barra.prov.ita { opacity: .55 }
+svg .barra.sel { stroke: var(--fg); stroke-width: 2 }
+svg .punto { fill: var(--ink); stroke: var(--card); stroke-width: 2 } svg .punto.ita { fill: var(--ita) }
+svg .punto.prov { fill: var(--card); stroke: var(--ink); stroke-width: 2.2 } svg .punto.prov.ita { stroke: var(--ita) }
+svg .punto.sel { stroke: var(--fg); stroke-width: 2.5 }
+svg .bersaglio { fill: transparent; cursor: pointer }
+svg .riga-hover:hover .barra { opacity: .8 }
+svg .linea { fill: none; stroke: var(--ink); stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round }
+svg .rif { stroke: var(--muted); stroke-dasharray: 3 4; opacity: .6 }
+svg .punto-st { fill: var(--ink); stroke: var(--bg); stroke-width: 1.5; cursor: pointer }
 
-/* albo dei campioni: una carta per categoria */
+/* classifica ELO della categoria */
+.classifica { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums }
+.classifica th { text-align: left; font-size: .76rem; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); font-weight: 600; padding: 6px 8px; border-bottom: 1.5px solid var(--line); white-space: nowrap }
+.classifica td { padding: 7px 8px; border-bottom: 1px solid var(--line) }
+.classifica tbody tr { cursor: pointer } .classifica tbody tr:hover { background: var(--soft) }
+.classifica tr.ita td:first-child { box-shadow: inset 4px 0 0 var(--ita) }
+.classifica tr.sel { background: var(--soft) }
+.classifica .num { text-align: right; white-space: nowrap }
+.classifica .pos { color: var(--muted); font-weight: 700; width: 34px }
+.classifica b { font-weight: 600 }
+.prov { display: block; font-size: .7rem; font-weight: 600; letter-spacing: .03em; color: var(--muted) }
+.altri { margin-top: 10px; background: none; border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; cursor: pointer; color: var(--muted) }
+.vuoto { color: var(--muted); font-size: .92rem; padding: 10px 0 }
+
+/* mappa dei piazzamenti: una casella per lottatore e torneo */
+.mappa { border-collapse: separate; border-spacing: 3px; font-variant-numeric: tabular-nums; font-size: .82rem }
+.mappa th { font-weight: 600; color: var(--muted); font-size: .68rem; text-align: center; vertical-align: bottom; padding: 0 2px 4px; min-width: 46px; line-height: 1.2 }
+.mappa th b { display: block; color: var(--fg); font-size: .72rem }
+.mappa th.nome-col { text-align: left; min-width: 150px }
+.mappa td { text-align: center; height: 30px; min-width: 46px; border-radius: 7px; cursor: pointer }
+.mappa td.nome { text-align: left; white-space: nowrap; padding-right: 8px; font-weight: 600 }
+.mappa td.nome small { color: var(--muted); font-weight: 500; margin-left: 4px }
+.mappa tr.ita td.nome { color: var(--ita) }
+.mappa tr.sel td.nome { text-decoration: underline }
+.mappa td.tot { color: var(--muted); font-size: .76rem; padding-left: 6px; white-space: nowrap; cursor: default; text-align: left }
+.mappa td.altra { font-style: italic; outline: 1.5px dashed var(--muted); outline-offset: -4px }
+.c1 { background: var(--m1); color: var(--m1t); font-weight: 700 }
+.c2 { background: var(--m2); color: var(--m2t); font-weight: 700 }
+.c3 { background: var(--m3); color: var(--m3t); font-weight: 700 }
+.c5 { background: var(--m5); color: var(--m5t); font-weight: 600 }
+.c7 { background: var(--m7); color: var(--m7t); font-weight: 600 }
+.c9 { background: var(--m9); color: var(--m9t) }
+.cx { background: none; color: var(--muted); box-shadow: inset 0 0 0 1px var(--line) }
+.c0 { background: transparent; color: var(--line); cursor: default }
+.leg-mappa { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: .8rem; color: var(--muted); margin: 2px 0 8px }
+.leg-mappa span { display: inline-flex; align-items: center; gap: 5px }
+.leg-mappa i { display: inline-block; width: 16px; height: 12px; border-radius: 4px }
+.leg-mappa i.alt { outline: 1.5px dashed var(--muted); outline-offset: -3px; background: var(--m9) }
+
+/* testa a testa */
+.h2h-scelta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 6px 0 12px }
+.h2h-scelta select { flex: 1 1 180px; min-width: 0; height: 38px; padding: 0 10px; font-size: .9rem; background: var(--bg); border: 1.5px solid var(--line); border-radius: 12px }
+.h2h-scelta span { font-weight: 700; color: var(--muted) }
+.h2h-carte { display: grid; grid-template-columns: 1fr 1fr; gap: 10px }
+.h2h-carta { padding: 10px 12px; background: var(--bg); border: 1px solid var(--line); border-radius: 14px; cursor: pointer; min-width: 0 }
+.h2h-carta.ita { box-shadow: inset 4px 0 0 var(--ita) }
+.h2h-carta b { display: block; font-weight: 600; overflow-wrap: anywhere }
+.h2h-carta .grande { font: 700 1.6rem/1.1 var(--font); color: var(--ink-t); font-variant-numeric: tabular-nums }
+.h2h-carta small { display: block; color: var(--muted); font-size: .8rem }
+.prob { display: flex; height: 26px; border-radius: 999px; overflow: hidden; margin: 12px 0 4px; font-size: .8rem; font-weight: 700 }
+.prob div { display: flex; align-items: center; padding: 0 10px; white-space: nowrap; min-width: 0 }
+.prob .pa { background: var(--ink-t); color: var(--bg) } .prob .pb { background: var(--track); color: var(--fg); justify-content: flex-end }
+.prob-nota { color: var(--muted); font-size: .82rem; margin-top: 4px }
+.h2h-tab { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: .86rem; font-variant-numeric: tabular-nums }
+.h2h-tab th { text-align: left; font-size: .7rem; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); font-weight: 600; padding: 4px 6px; border-bottom: 1.5px solid var(--line) }
+.h2h-tab td { padding: 5px 6px; border-bottom: 1px solid var(--line); vertical-align: top }
+.h2h-tab td small { display: block; color: var(--muted); font-size: .76rem }
+.h2h-tab .num { text-align: right; white-space: nowrap } .h2h-tab .meglio { font-weight: 700; color: var(--ink-t) }
+/* coppie che si sono affrontate almeno 2 volte */
+.h2h { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); gap: 8px; margin-top: 6px }
+.duello { padding: 10px 12px; background: var(--bg); border: 1px solid var(--line); border-radius: 14px; cursor: pointer }
+.duello:hover { border-color: var(--ink) }
+.duello .testa-d { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 8px }
+.duello .chi { font-size: .84rem; line-height: 1.3; font-weight: 700; overflow-wrap: break-word; hyphens: none }
+.duello .chi small { display: block; font-weight: 600; color: var(--muted); font-size: .72rem }
+.duello .chi.dx { text-align: right }
+.duello .bil { font: 700 1.1rem/1 var(--font); color: var(--ink-t); font-variant-numeric: tabular-nums; white-space: nowrap }
+.duello ul { list-style: none; margin: 6px 0 0; padding: 6px 0 0; border-top: 1px solid var(--line); display: grid; gap: 3px; font-size: .8rem; color: var(--muted) }
+.duello li b { color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums }
+.duello.ita { box-shadow: inset 4px 0 0 var(--ita) }
+
+/* Focus Italia */
+.italia { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(210px, 100%), 1fr)); gap: 10px; margin-top: 8px }
+.card-ita { padding: 12px 14px; background: var(--bg); border: 1px solid var(--line); border-radius: 16px; box-shadow: inset 4px 0 0 var(--ita); cursor: pointer }
+.card-ita:hover { border-color: var(--ita) }
+.card-ita b { font-weight: 600 } .card-ita small { display: block; color: var(--muted); font-size: .82rem }
+.card-ita .pos { font: 700 1.4rem/1 var(--font); color: var(--ita); float: right; text-align: right; margin-left: 8px }
+.card-ita .pos small { font-size: .72rem }
+
+/* campioni dei tornei (carte) e percorso del campione */
 .albo { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(255px, 100%), 1fr)); gap: 10px; margin-top: 8px }
 .carta { padding: 12px 14px; background: var(--bg); border: 1px solid var(--line); border-radius: 16px; cursor: pointer; display: grid; gap: 8px; align-content: start }
 .carta:hover, .carta.sel { border-color: var(--ink) }
@@ -76,75 +206,62 @@ h1 { font: 600 2.1rem/1.2 var(--font); text-wrap: balance }
 .camp .nome small { font-weight: 600; color: var(--muted); margin-left: 4px }
 .camp .riga { font-size: .84rem; color: var(--muted); font-variant-numeric: tabular-nums }
 .camp .riga b { color: var(--fg); font-weight: 600 }
-
-.legenda { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: .84rem; color: var(--muted); margin-bottom: 4px }
-.legenda i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px }
-.l-dati { background: var(--ink) } .l-ita { background: var(--ita) }
-.l-vfa { background: var(--t-vfa) } .l-vsu { background: var(--t-vsu) } .l-vpo { background: var(--t-vpo) } .l-sc { background: var(--t-sc) }
-svg.grafico { width: 100%; height: auto; display: block; overflow: visible; font-family: var(--font) }
-svg text { fill: var(--muted); font-size: 11px }
-svg text.nome { fill: var(--fg); font-size: 12px; font-weight: 600 }
-svg text.val { fill: var(--fg); font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums }
-svg .zero { stroke: var(--line) }
-svg .barra { fill: var(--ink) } svg .barra.ita { fill: var(--ita) }
-svg .s-vfa { fill: var(--t-vfa) } svg .s-vsu { fill: var(--t-vsu) } svg .s-vpo { fill: var(--t-vpo) } svg .s-sc { fill: var(--t-sc) }
-svg .bersaglio { fill: transparent; cursor: pointer }
-svg .riga-hover:hover .barra, svg .riga-hover:hover [class^="s-"] { opacity: .8 }
-
-/* dettaglio categoria */
-.percorsi { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 12px; margin-bottom: 14px }
+.camp .chip { margin-top: 2px; justify-self: start; font-size: .8rem; padding: 2px 9px; color: var(--muted); font-weight: 600 }
+.percorsi { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 12px; margin-top: 8px }
 .percorso { background: var(--soft); border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; min-width: 0; overflow-x: auto }
 .percorso h4 { margin: 2px 0 6px; font: 700 1.05rem/1.25 var(--font) }
 .tab { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: .9rem }
-.tab th { text-align: left; font-size: .72rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); font-weight: 600; padding: 6px 8px; border-bottom: 1.5px solid var(--line); white-space: nowrap }
 .tab td { padding: 6px 8px; border-bottom: 1px solid var(--line) }
-.tab .num { text-align: right; white-space: nowrap }
-.tab .esito { text-align: right; white-space: nowrap; vertical-align: top }
+.tab .esito-c { text-align: right; white-space: nowrap; vertical-align: top }
 .tab .chi-turno small { display: block; font-size: .74rem; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); font-weight: 600 }
-.tab .esito small { display: block; font-size: .78rem; font-weight: 700; white-space: normal }
+.tab .esito-c small { display: block; font-size: .78rem; font-weight: 700; white-space: normal }
 .tab .v small { color: var(--ink-t) } .tab .p small { color: var(--muted) }
-.classifica tbody tr { cursor: pointer } .classifica tbody tr:hover { background: var(--soft) }
-.classifica tr.ita td:first-child { box-shadow: inset 4px 0 0 var(--ita) }
-.classifica tr.oro td { font-weight: 600 }
-.classifica .pos { color: var(--muted); font-weight: 700; width: 34px }
-.altri { margin-top: 10px; background: none; border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; cursor: pointer; color: var(--muted) }
-
-/* H2H */
-.h2h { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 10px; margin-top: 8px }
-.duello { padding: 12px 14px; background: var(--bg); border: 1px solid var(--line); border-radius: 16px }
-.duello .testa-d { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 8px }
-/* nomi in carattere più piccolo, uguale per tutte le carte; si va a capo solo tra le parole */
-.duello .chi { font-size: .86rem; line-height: 1.3; font-weight: 700; overflow-wrap: break-word; hyphens: none }
-.duello .chi small { display: block; font-weight: 600; color: var(--muted); font-size: .74rem }
-.duello .chi.dx { text-align: right }
-.duello .bil { font: 700 1.2rem/1 var(--font); color: var(--ink-t); font-variant-numeric: tabular-nums; white-space: nowrap }
-.duello ul { list-style: none; margin: 8px 0 0; padding: 8px 0 0; border-top: 1px solid var(--line); display: grid; gap: 4px; font-size: .84rem; color: var(--muted) }
-.duello li b { color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums }
-.duello.ita { box-shadow: inset 4px 0 0 var(--ita) }
-
-.italia { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(230px, 100%), 1fr)); gap: 10px; margin-top: 8px }
-.card-ita { padding: 12px 14px; background: var(--bg); border: 1px solid var(--line); border-radius: 16px; box-shadow: inset 4px 0 0 var(--ita); cursor: pointer }
-.card-ita:hover { border-color: var(--ita) }
-.card-ita b { font-weight: 600 } .card-ita small { display: block; color: var(--muted); font-size: .82rem }
 
 #tip { position: fixed; z-index: 10; pointer-events: none; max-width: 280px; padding: 9px 12px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 6px 20px var(--shadow); font-size: .86rem; opacity: 0; transition: opacity .1s }
 #tip b { display: block; font-weight: 600 } #tip span { display: block; color: var(--muted) }
-dialog { max-width: 640px; width: calc(100% - 32px); border: 1.5px solid var(--line); border-radius: 22px; background: var(--bg); color: var(--fg); padding: 20px 22px }
+
+/* scheda del lottatore (finestra) */
+dialog { max-width: 700px; width: calc(100% - 32px); max-height: calc(100% - 32px); border: 1.5px solid var(--line); border-radius: 22px; background: var(--bg); color: var(--fg); padding: 20px 22px }
 dialog::backdrop { background: rgba(40, 20, 5, .35) }
-dialog h3 { font: 600 1.35rem/1.25 var(--font) }
+dialog h3 { font: 600 1.35rem/1.25 var(--font); overflow-wrap: anywhere }
+dialog h3 small { display: block; font-size: .9rem; font-weight: 500; color: var(--muted) }
+dialog h4 { margin: 18px 0 4px; font: 600 1.05rem/1.25 var(--font) }
+dialog table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: .88rem; font-variant-numeric: tabular-nums }
+dialog td, dialog th { padding: 6px 6px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top } dialog th { font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted) }
+dialog .num { text-align: right } dialog td small { display: block; color: var(--muted); font-size: .78rem }
+dialog td:first-child { white-space: nowrap }
 dialog .chiudi { float: right; background: none; border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; cursor: pointer }
-/* ELO (scheda 24, sessione 3): provvisorio = barra più chiara; andamento nella scheda del lottatore */
-svg .barra.prov { opacity: .45 } svg .barra.prov.ita { opacity: .55 }
-svg .griglia { stroke: var(--grid) }
-svg .linea { fill: none; stroke: var(--ink); stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round }
-svg .rif { stroke: var(--muted); stroke-dasharray: 3 4; opacity: .6 }
-svg .punto-st { fill: var(--ink); stroke: var(--bg); stroke-width: 1.5 }
-.legenda i.l-prov { background: var(--ink); opacity: .45 }
-.tab .elo { white-space: nowrap }
-.tab .elo small, .prov { display: block; font-size: .7rem; font-weight: 600; letter-spacing: .03em; color: var(--muted) }
-.camp .chip { margin-top: 2px; justify-self: start }
-.elo-box { margin: 10px 0 4px; padding: 10px 12px; background: var(--soft); border: 1px solid var(--line); border-radius: 14px }
-.elo-box p { color: var(--muted); font-size: .9rem } .elo-box b { color: var(--fg) }
+dialog tr.r-oro td { background: var(--oro-bg) } dialog tr.r-arg td { background: var(--arg-bg) } dialog tr.r-bro td { background: var(--bro-bg) }
+.riquadro { margin-top: 10px; padding: 10px 12px; background: var(--soft); border: 1px solid var(--line); border-radius: 14px }
+.riquadro p { color: var(--muted); font-size: .9rem } .riquadro b { color: var(--fg) }
+.palmares { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px }
+.chip.oro { background: var(--oro-bg); border-color: var(--gold); color: var(--fg); font-weight: 600 }
+.chip.arg { background: var(--arg-bg); border-color: var(--arg); color: var(--fg); font-weight: 600 }
+.chip.bro { background: var(--bro-bg); border-color: var(--bro); color: var(--fg); font-weight: 600 }
+.inc-filtri { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 3px; margin: 6px 0 4px; background: var(--soft); border: 1px solid var(--line); border-radius: 999px }
+.inc-filtri button { padding: 4px 12px; background: none; border: 0; border-radius: 999px; cursor: pointer; font-weight: 600; font-size: .86rem; color: var(--muted) }
+.inc-filtri button[aria-pressed="true"] { background: var(--ink-t); color: var(--bg) }
+.inc-torneo { margin-top: 10px; border: 1px solid var(--line); border-radius: 14px; overflow: hidden }
+.inc-torneo.oro { border-color: var(--gold); box-shadow: inset 4px 0 0 var(--gold) }
+.inc-torneo.arg { border-color: var(--arg); box-shadow: inset 4px 0 0 var(--arg) }
+.inc-torneo.bro { border-color: var(--bro); box-shadow: inset 4px 0 0 var(--bro) }
+.inc-testa { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 10px; padding: 8px 12px; background: var(--soft) }
+.inc-torneo.oro .inc-testa { background: var(--oro-bg) } .inc-torneo.arg .inc-testa { background: var(--arg-bg) } .inc-torneo.bro .inc-testa { background: var(--bro-bg) }
+.inc-testa b { font-weight: 600 } .inc-testa small { display: block; color: var(--muted); font-size: .8rem }
+.esito { font-size: .84rem; font-weight: 700; color: var(--muted); text-align: right }
+.esito.oro { color: var(--gold) } .esito.arg { color: var(--arg) } .esito.bro { color: var(--bro) }
+dialog table.inc { margin-top: 0; font-size: .86rem }
+dialog table.inc td { padding: 5px 8px }
+dialog table.inc tr:last-child td { border-bottom: 0 }
+dialog table.inc td.turno { width: 44px; color: var(--muted); font-weight: 700; white-space: nowrap }
+dialog table.inc tr.fin td.turno { color: var(--fg) }
+dialog table.inc td.vs-c { width: 34px; padding-left: 0; padding-right: 0 }
+dialog table.inc td.punti { text-align: right; white-space: nowrap }
+.vs { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 7px; font-size: .78rem; font-weight: 700 }
+.vs.V { background: var(--ink-t); color: var(--bg) } .vs.S { background: none; color: var(--muted); border: 1.5px solid var(--muted) }
+button.avv { padding: 0; font: inherit; font-weight: 600; color: inherit; background: none; border: 0; border-bottom: 1px dotted var(--muted); cursor: pointer; text-align: left }
+button.avv:hover { color: var(--ink-t); border-bottom-color: var(--ink-t) }
+.tav { font-size: .74rem; font-weight: 600; color: var(--muted) }
 .nota { color: var(--muted); font-size: .86rem; line-height: 1.55 }
 .firma { display: flex; justify-content: flex-end; align-items: center; gap: 10px; font-size: .78rem; letter-spacing: .08em; color: var(--muted) }
 .firma img { height: 36px; width: auto; display: block }
@@ -153,13 +270,17 @@ svg .punto-st { fill: var(--ink); stroke: var(--bg); stroke-width: 1.5 }
 :root[data-theme="dark"] .firma .logo-chiaro { display: none } :root[data-theme="dark"] .firma .logo-scuro { display: block }
 
 @media (max-width: 900px) {
-  .pannelli { grid-template-columns: minmax(0, 1fr) }
+  .fascia, .pannelli { grid-template-columns: minmax(0, 1fr) }
+  .distacco { border-left: 0; border-top: 1.5px solid var(--line) }
   .totali { grid-template-columns: repeat(2, minmax(0, 1fr)) } .totale:nth-child(2) { border-right: 0 } .totale:nth-child(-n+2) { border-bottom: 1px solid var(--line) }
   h1 { font-size: 1.6rem }
+  .classifica .nasc-m { display: none }
+  .h2h-carte { grid-template-columns: 1fr }
 }
+@media (max-width: 560px) { dialog { padding: 16px 14px } dialog table.inc td { padding: 5px 5px } .leader, .distacco { padding: 18px 16px } }
 @media print {
-  .filtri, .cat, .vai, .altri, #tip { display: none !important }
-  .pannello { break-inside: avoid }
+  .filtri, .cat, .vai, .altri, #tip, .h2h-scelta, #tornei { display: none !important }
+  .pannello, .fascia { break-inside: avoid }
 }
 </style>
 </head>
@@ -167,13 +288,13 @@ svg .punto-st { fill: var(--ink); stroke: var(--bg); stroke-width: 1.5 }
 <div class="guscio">
   <header class="testa">
     <div class="titolo">
-      <p class="occhiello" id="data">Road to LA28 · risultati UWW</p>
+      <p class="occhiello" id="data">Road to LA28 · ELO e risultati UWW</p>
       <h1>🤼 Performance Wrestling</h1>
     </div>
     <a class="vai" href="wrestling.html"><b>Previsioni wrestling</b><span>Modello LA28</span><i>›</i></a>
     <a class="vai" href="wrestling-risultati.html"><b>Risultati UWW</b><span>Tabelloni dei tornei</span><i>›</i></a>
     <a class="vai" href="index.html"><b>Mappa</b><span>Qualificati nel mondo</span><i>›</i></a>
-    <button class="vai" id="pdf" type="button" title="Si apre la stampa: scegli «Salva come PDF»"><b>Scarica PDF</b><span>Lo stile selezionato</span><i>↓</i></button>
+    <button class="vai" id="pdf" type="button" title="Si apre la stampa: scegli «Salva come PDF»"><b>Scarica PDF</b><span>La categoria selezionata</span><i>↓</i></button>
   </header>
 
   <section class="totali" id="totali"></section>
@@ -182,56 +303,78 @@ svg .punto-st { fill: var(--ink); stroke: var(--bg); stroke-width: 1.5 }
     <input id="cerca" type="search" placeholder="Cerca un lottatore…" autocomplete="off" aria-label="Cerca un lottatore" list="nomi">
     <datalist id="nomi"></datalist>
     <div class="gruppo" id="stili" role="group" aria-label="Stile"></div>
-    <div class="gruppo" id="tornei" role="group" aria-label="Torneo"></div>
   </div>
+  <div class="cat" id="categorie" role="group" aria-label="Categoria olimpica"></div>
 
-  <section class="pannello">
-    <h3 id="titolo-albo">🏆 I campioni</h3>
-    <p class="sotto">Il vincitore di ogni categoria, con il punteggio della finale e le sue statistiche nel torneo. Clicca una carta per vedere il percorso del campione e la classifica della categoria.</p>
-    <div class="albo" id="albo"></div>
+  <!-- N° 1 e top 10 ELO della categoria -->
+  <section class="fascia">
+    <div class="leader" id="leader"></div>
+    <div class="distacco">
+      <p class="etichetta" id="titolo-top">Classifica ELO · top 10</p>
+      <div class="legenda"><span><i class="l-dati"></i>ELO stabile</span><span><i class="l-provb"></i>ELO provvisorio</span><span><i class="l-ita"></i>Italia</span></div>
+      <div id="g-top"></div>
+    </div>
   </section>
 
   <section class="pannelli">
     <div class="pannello">
-      <h3>Quanto dominano i campioni</h3>
+      <h3>ELO e dominio a confronto</h3>
       <p class="sotto" id="sotto-dominio"></p>
-      <div class="legenda"><span><i class="l-dati"></i>Migliore della categoria</span><span><i class="l-ita"></i>Italia</span></div>
+      <div class="legenda"><span><i class="l-dati"></i>ELO stabile</span><span><i class="l-prov"></i>ELO provvisorio</span><span><i class="l-ita"></i>Italia</span></div>
       <div id="g-dominio"></div>
     </div>
     <div class="pannello">
-      <h3>Come vincono i campioni</h3>
-      <p class="sotto" id="sotto-tipi"></p>
-      <div class="legenda"><span><i class="l-vfa"></i>Schienata</span><span><i class="l-vsu"></i>Superiorità tecnica</span><span><i class="l-vpo"></i>Ai punti</span><span><i class="l-sc"></i>Senza combattere</span></div>
-      <div id="g-tipi"></div>
+      <h3>Andamento dei primi 5</h3>
+      <p class="sotto">L'ELO torneo dopo torneo dei primi cinque della categoria e del miglior italiano. La linea tratteggiata è la partenza (1500).</p>
+      <div class="legenda" id="leg-andamento"></div>
+      <div id="g-andamento"></div>
     </div>
   </section>
 
-  <section class="pannello" id="sezione-cat">
-    <h3 id="titolo-cat">Categoria</h3>
-    <div class="cat" id="categorie" role="group" aria-label="Categoria di peso"></div>
-    <div class="percorsi" id="percorsi"></div>
+  <section class="pannello">
+    <h3>Mappa dei piazzamenti</h3>
+    <p class="sotto" id="sotto-mappa"></p>
+    <div class="leg-mappa"><span><i class="c1"></i>1°</span><span><i class="c2"></i>2°</span><span><i class="c3"></i>3°</span><span><i class="c5"></i>4°-5° (finale per il bronzo)</span><span><i class="c7"></i>7° (quarti o ripescaggio)</span><span><i class="c9"></i>9° (ottavi)</span><span><i class="cx"></i>17° e oltre</span><span><i class="alt"></i>in un'altra categoria</span><span>· non presente</span></div>
+    <div style="overflow-x:auto" id="g-mappa"></div>
+  </section>
+
+  <section class="pannello">
+    <h3 id="titolo-classifica">Classifica ELO</h3>
     <p class="sotto" id="sotto-classifica"></p>
-    <div style="overflow-x:auto"><table class="tab classifica" id="classifica"></table></div>
+    <div style="overflow-x:auto"><table class="classifica" id="classifica"></table></div>
+    <button class="altri" id="altri" type="button"></button>
   </section>
 
-  <!-- ELO (scheda 24, sessione 3): nascosto se wrestling-elo.json non è ancora disponibile -->
-  <section class="pannello" id="sezione-elo">
-    <h3 id="titolo-elo">Classifica ELO · top 10</h3>
-    <p class="sotto" id="sotto-elo"></p>
-    <div class="legenda"><span><i class="l-dati"></i>ELO stabile</span><span><i class="l-prov"></i>ELO provvisorio</span><span><i class="l-ita"></i>Italia</span></div>
-    <div id="g-elo-top"></div>
+  <section class="pannelli">
+    <div class="pannello">
+      <h3>Testa a testa</h3>
+      <p class="sotto">Scegli due lottatori della categoria: probabilità di vittoria secondo l'ELO e tutti gli incontri diretti, in qualsiasi categoria.</p>
+      <div class="h2h-scelta"><select id="h2h-a" aria-label="Primo lottatore"></select><span>vs</span><select id="h2h-b" aria-label="Secondo lottatore"></select></div>
+      <div id="h2h-sfida"></div>
+      <h4 id="titolo-coppie">Coppie che si sono affrontate almeno 2 volte</h4>
+      <p class="sotto">Coppie con almeno un incontro in questa categoria. Il punteggio è dal punto di vista del lottatore a sinistra; clicca una coppia per confrontarla qui sopra.</p>
+      <div class="h2h" id="h2h"></div>
+    </div>
+    <div class="pannello">
+      <h3>🇮🇹 Focus Italia</h3>
+      <p class="sotto" id="sotto-italia"></p>
+      <div class="italia" id="italia"></div>
+    </div>
   </section>
 
   <section class="pannello">
-    <h3 id="titolo-h2h">Testa a testa</h3>
-    <p class="sotto">Le coppie di lottatori che si sono affrontate almeno 2 volte. Il punteggio di ogni incontro è scritto dal punto di vista del lottatore a sinistra.</p>
-    <div class="h2h" id="h2h"></div>
+    <h3>Forza delle nazioni</h3>
+    <p class="sotto" id="sotto-noc"></p>
+    <div id="g-noc"></div>
   </section>
 
-  <section class="pannello">
-    <h3>🇮🇹 Focus Italia</h3>
-    <p class="sotto" id="sotto-italia">Gli azzurri dello stile selezionato, con il bilancio di tutti i tornei.</p>
-    <div class="italia" id="italia"></div>
+  <section class="pannello" id="sezione-campioni">
+    <h3 id="titolo-albo">🏆 I campioni dei tornei</h3>
+    <p class="sotto">Il vincitore di ogni categoria olimpica dello stile, con il punteggio della finale e le statistiche nel torneo. Scegli un torneo; clicca una carta per vedere il percorso del campione.</p>
+    <div class="gruppo" id="tornei" role="group" aria-label="Torneo"></div>
+    <div class="albo" id="albo"></div>
+    <h4 id="titolo-percorso">Il percorso del campione</h4>
+    <div class="percorsi" id="percorsi"></div>
   </section>
 
   <p class="nota" id="nota"></p>
@@ -240,42 +383,52 @@ svg .punto-st { fill: var(--ink); stroke: var(--bg); stroke-width: 1.5 }
 <div id="tip" role="tooltip"></div>
 <dialog id="scheda"></dialog>
 
+<!-- Per le prove senza server: qui si può incollare il contenuto di wrestling-performance.json al posto di null -->
 <script id="dati-inline" type="application/json">null</script>
 <script>
 (async function () {
+  // ---------------------------------------------------------------- piccoli attrezzi
   const $ = (id) => document.getElementById(id);
   const NS = "http://www.w3.org/2000/svg";
-  const fmt = (n, d = 1) => n == null ? "—" : n.toLocaleString("it-IT", { minimumFractionDigits: d, maximumFractionDigits: d });
+  // crea un elemento HTML con classe e testo (il testo è sempre messo come testo, mai come codice HTML)
   const el = (tag, cls, testo) => { const e = document.createElement(tag); if (cls) e.className = cls; if (testo != null) e.textContent = testo; return e; };
+  // crea un elemento SVG con i suoi attributi
   const sv = (tag, attrs = {}, testo) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (testo != null) e.textContent = testo; return e; };
+  const nf = (n) => String(Math.round(n));                                     // ELO senza punto delle migliaia
+  const fmt = (n, d = 1) => n == null ? "—" : n.toLocaleString("it-IT", { minimumFractionDigits: d, maximumFractionDigits: d });
+  const segno = (n, d = 1) => n == null ? "—" : (n > 0 ? "+" : "") + fmt(n, d);
+  const giorno = (d, anno = "numeric") => d ? new Date(d.slice(0, 10) + "T12:00:00").toLocaleDateString("it-IT", { day: "numeric", month: "short", year: anno }) : "";
+  const corto = (t, max) => t.length > max ? t.slice(0, max - 1) + "…" : t;
+  // valori "tondi" per le linee della griglia
+  const tickLin = (a, b, n = 5) => { const step = Math.pow(10, Math.floor(Math.log10((b - a) / n || 1))); const k = [1, 2, 5, 10].map((f) => f * step).find((f) => (b - a) / f <= n) || step * 10; const t = []; for (let v = Math.ceil(a / k) * k; v <= b + 1e-9; v += k) t.push(+v.toFixed(6)); return t; };
 
+  // ---------------------------------------------------------------- dati
   let dati;
   try { dati = await fetch("wrestling-performance.json?v=" + Date.now()).then((r) => { if (!r.ok) throw 0; return r.json(); }); }
   catch (e) { try { dati = JSON.parse($("dati-inline").textContent); } catch (e2) { dati = null; } }
   if (!dati || !dati.statistiche) { $("nota").textContent = "Dati non ancora disponibili: lancia «Aggiorna mappa LA28» da GitHub Actions."; return; }
 
-  // ------------------------------------------------------------ dati e nomi
   const TOT = dati.totale;                       // "Tutti i tornei"
   const T = dati.tornei;                         // [{nome, dal, al, incontri}] in ordine di data
-  // Solo le 18 categorie olimpiche (LA28, provvisorie: scheda 03_qualificazioni). Le altre restano nel JSON ma non si mostrano.
+  // Le 18 categorie olimpiche (LA28, provvisorie: scheda 03_qualificazioni). Le altre restano nel JSON e servono
+  // alla mappa dei piazzamenti e alle schede, ma non hanno una classifica.
   const OLIMPICHE = { "Freestyle": ["57 kg", "65 kg", "74 kg", "86 kg", "97 kg", "125 kg"],
     "Greco-Roman": ["60 kg", "67 kg", "77 kg", "87 kg", "97 kg", "130 kg"],
     "Women's Wrestling": ["50 kg", "53 kg", "57 kg", "62 kg", "68 kg", "76 kg"] };
   const olimpica = (stile, cat) => (OLIMPICHE[stile] || []).includes(cat);
-  const S = dati.statistiche.filter((s) => olimpica(s.stile, s.cat));   // una riga per lottatore, stile, categoria e torneo (più il totale)
-  const CAMPIONI = dati.campioni.filter((c) => olimpica(c.stile, c.cat));
   const STILI = dati.stili.filter((st) => OLIMPICHE[st]);
-  const SIGLA = { "Freestyle": "Libera", "Greco-Roman": "Greco", "Women's Wrestling": "Femm." };
   const STILE = { "Freestyle": "Stile libero", "Greco-Roman": "Greco-romana", "Women's Wrestling": "Femminile" };
   const MED = { oro: "🥇", argento: "🥈", bronzo: "🥉" };
   const TURNO = { "Qualif.": "Qualificazione", "1/16 Final": "Sedicesimi", "1/8 Final": "Ottavi", "1/4 Final": "Quarti",
-    "1/2 Final": "Semifinale", "Repechage": "Ripescaggio", "Final 3-5": "Finale per il bronzo", "Final 1-2": "Finale",
-    "Final 3-4": "Finale per il bronzo",
-    "Round 1": "Girone, 1° turno", "Round 2": "Girone, 2° turno", "Round 3": "Girone, 3° turno", "Round 4": "Girone, 4° turno", "Round 5": "Girone, 5° turno" };
-  // turni dei tornei a due gironi: "A | Round 2" -> "Girone A, 2° turno"
-  const turnoIt = (t) => { if (TURNO[t]) return TURNO[t]; const m = /^([AB]) \| Round (\d+)$/.exec(t || ""); return m ? `Girone ${m[1]}, ${m[2]}° turno` : t; };
+    "1/2 Final": "Semifinale", "Repechage": "Ripescaggio", "Final 3-5": "Finale per il bronzo", "Final 3-4": "Finale per il bronzo", "Final 1-2": "Finale" };
+  const SIGLA_T = { "Qualif.": "Q", "1/16 Final": "R32", "1/8 Final": "R16", "1/4 Final": "QF", "1/2 Final": "SF", "Repechage": "Rip.", "Final 3-5": "Br.", "Final 3-4": "Br.", "Final 1-2": "F" };
+  const RE_GIRONE = /^(?:([AB]) \| )?Round (\d+)$/;
+  const turnoIt = (t) => { if (TURNO[t]) return TURNO[t]; const m = RE_GIRONE.exec(t || ""); return m ? (m[1] ? `Girone ${m[1]}, ${m[2]}° turno` : `Girone, ${m[2]}° turno`) : t; };
+  const siglaTurno = (t) => { if (SIGLA_T[t]) return SIGLA_T[t]; const m = RE_GIRONE.exec(t || ""); return m ? (m[1] || "") + "G" + m[2] : t; };
   const TIPO = { VPO: "ai punti", VPO1: "ai punti", VSU: "superiorità tecnica", VSU1: "superiorità tecnica", VFA: "schienata",
     VFO: "forfait", VIN: "infortunio", DSQ: "squalifica", VCA: "3 ammonizioni" };
+  const ORD_TURNO = { "Qualif.": 1, "1/16 Final": 2, "1/8 Final": 3, "1/4 Final": 4, "1/2 Final": 5, "Repechage": 6, "Final 3-5": 7, "Final 3-4": 7, "Final 1-2": 8 };
+  const ordTurno = (t) => ORD_TURNO[t] ?? (RE_GIRONE.test(t || "") ? +RE_GIRONE.exec(t)[2] / 100 : 4.5);
   const kg = (c) => parseInt(c, 10) || 999;
   const posT = (n) => { const i = T.findIndex((t) => t.nome === n); return i < 0 ? T.length : i; };
   // "Senior World Championships" -> "Mondiali 2026"; "Polyák Imre ... Memorial" -> "Polyák Memorial 2026"
@@ -290,350 +443,570 @@ svg .punto-st { fill: var(--ink); stroke: var(--bg); stroke-width: 1.5 }
     if (/poly[aá]k/i.test(n)) return "Polyák Memorial" + anno;
     return n;
   };
-  const corto = (n) => breve(n).split(" ")[0];      // "Mondiali", "Polyák"
+  // nome brevissimo per le colonne della mappa (es. "Mondiali", "Zagreb", "Asian Games")
+  const sigla = (n) => breve(n).replace(/\b(19|20)\d{2}\b/g, "").replace(/\b(Open|Memorial|Senior|Championships)\b/gi, "").replace(/Islamic Solidarity Games/i, "Isl. Solidarity").replace(/\s+/g, " ").trim() || n;
   // cognome = le parole tutte MAIUSCOLE (se lo sono tutte, l'ultima)
   const cognome = (n) => { const p = n.split(" "); const up = p.filter((w) => w.length > 1 && w === w.toUpperCase() && /[A-Z]/.test(w)); return up.length && up.length < p.length ? up.join(" ") : p[p.length - 1]; };
-  const isIta = (noc) => noc === "ITA";
   const chiave = (...k) => k.join("|");
-  const indice = new Map(S.map((s) => [chiave(s.stile, s.cat, s.torneo, s.nome), s]));
-  const scheda = (stile, cat, torneo, nome) => indice.get(chiave(stile, cat, torneo, nome));
-  const nomeData = (d) => d ? new Date(d).toLocaleDateString("it-IT", { day: "numeric", month: "short" }) : "";
+
+  // statistiche: una riga per lottatore, stile, categoria e torneo (più la riga "Tutti i tornei")
+  const indice = new Map(dati.statistiche.map((s) => [chiave(s.stile, s.cat, s.torneo, s.nome), s]));
+  const stat = (stile, cat, torneo, nome) => indice.get(chiave(stile, cat, torneo, nome));
 
   // incontri compatti: [n° torneo, stile, cat, turno, data, P1, NOC1, P2, NOC2, punti1, punti2, tipo, vincitore 1/2]
-  const I_TUTTI = dati.incontri.map((r) => ({ torneo: T[r[0]] ? T[r[0]].nome : "?", stile: r[1], cat: r[2], turno: r[3], data: r[4],
+  const I = dati.incontri.map((r, j) => ({ j, torneo: T[r[0]] ? T[r[0]].nome : "?", stile: r[1], cat: r[2], turno: r[3], data: r[4],
     p: [r[5], r[7]], noc: [r[6], r[8]], punti: [r[9], r[10]], tipo: r[11], w: r[12] }));
-  const I = I_TUTTI.filter((b) => olimpica(b.stile, b.cat));     // solo categorie olimpiche (totali)
+  const vincitore = (b) => b.p[b.w - 1];
+  const perNome = new Map();                     // nome -> incontri (in ordine di data, come nel JSON)
+  const nocDi = new Map();                       // "stile|nome" -> NOC più recente
+  const gruppi = new Map();                      // "torneo|stile|cat" -> incontri della categoria in quel torneo
+  I.forEach((b) => {
+    b.p.forEach((n, l) => { if (!perNome.has(n)) perNome.set(n, []); perNome.get(n).push(b); if (b.noc[l]) nocDi.set(chiave(b.stile, n), b.noc[l]); });
+    const g = chiave(b.torneo, b.stile, b.cat); if (!gruppi.has(g)) gruppi.set(g, []); gruppi.get(g).push(b);
+  });
+  const incontriDi = (nome, stile) => (perNome.get(nome) || []).filter((b) => !stile || b.stile === stile);
   // l'incontro visto da un lottatore: avversario, punteggio con i suoi punti per primi, vinto o perso
   const visto = (b, nome) => {
     const l = b.p.indexOf(nome);
     return { avv: b.p[1 - l], nocAvv: b.noc[1 - l], vinto: b.w === l + 1, tipo: b.tipo,
       score: b.punti[0] == null ? "—" : `${b.punti[l]}-${b.punti[1 - l]}` };
   };
-  // cella "punteggio" con sotto l'esito (V/S e tipo di vittoria): su telefono resta tutto visibile
-  const cellaEsito = (x) => { const td = el("td", "esito " + (x.vinto ? "v" : "p")); td.append(el("b", null, x.score), el("small", null, `${x.vinto ? "V" : "S"} · ${TIPO[x.tipo] || x.tipo || "?"}`)); return td; };
-  const cellaAvv = (b, x, conTorneo) => { const td = el("td", "chi-turno"); td.append(el("small", null, (conTorneo ? corto(b.torneo) + " · " : "") + turnoIt(b.turno)), `${x.avv} (${x.nocAvv})`); return td; };
-  const ORD_TURNO = { "Qualif.": 0, "1/16 Final": 1, "1/8 Final": 2, "1/4 Final": 3, "1/2 Final": 4, "Repechage": 5, "Final 3-5": 6, "Final 3-4": 6, "Final 1-2": 7 };
-  const incontriDi = (nome, stile, cat, torneo) => I_TUTTI.filter((b) => b.p.includes(nome) && b.stile === stile && b.cat === cat && (torneo === TOT || b.torneo === torneo))
-    .sort((a, b) => posT(a.torneo) - posT(b.torneo) || (ORD_TURNO[a.turno] ?? +((a.turno.match(/\d+/) || [9])[0])) - (ORD_TURNO[b.turno] ?? +((b.turno.match(/\d+/) || [9])[0])));
 
-  // ------------------------------------------------------------ ELO (scheda 22 §5 e scheda 24)
-  // dati.elo è null se wrestling-elo.json non c'era. Un lottatore si trova con eloDi(stile, nome):
-  // { liv: "stabile" | "provvisorio" | "nascosto", n: incontri, t: tornei, cat: categoria di riferimento,
-  //   e solo se l'ELO è mostrato: v (ELO), max, vit (vittorie), ult (ultimo incontro), st (storico) }
-  const ELO = dati.elo || null;
-  const nf = (n) => Math.round(n).toLocaleString("it-IT");                // 1500, senza punto delle migliaia
-  const eloDi = (stile, nome) => (ELO && ELO.atleti[`${stile}|${nome}`]) || null;
-  const eloV = (e) => (e && e.v != null ? e.v : null);                    // valore da mostrare, o null → «—»
-  const eloProv = (e) => !!(e && e.liv === "provvisorio");
-  const eloTesto = (e) => (eloV(e) == null ? "—" : nf(eloV(e)) + (eloProv(e) ? " (provvisorio)" : ""));
-  const minInc = ELO && ELO.regole ? ELO.regole.soglia_provvisorio || 6 : 6, stab = ELO && ELO.regole ? ELO.regole.soglia_stabile || 12 : 12;
-  function eloSpiega(e) {
-    if (!ELO) return "ELO non ancora disponibile";
+  // ---------------------------------------------------------------- ELO (scheda 22)
+  // dati.elo.atleti["stile|nome"] = { liv, n, t, cat (categoria olimpica di riferimento), e solo se mostrato: v, max, vit, ult, st }
+  const ELO = dati.elo || { atleti: {}, tornei: {}, regole: {} };
+  const REG = ELO.regole || {};
+  const PARTENZA = REG.partenza || 1500, S_PROV = REG.soglia_provvisorio || 6, S_STAB = REG.soglia_stabile || 12;
+  // un oggetto per ogni lottatore e stile; quelli senza record ELO si creano alla prima richiesta
+  const LOT = new Map();
+  function lott(stile, nome) {
+    const k = chiave(stile, nome);
+    if (!LOT.has(k)) {
+      const e = ELO.atleti[k] || null, noc = nocDi.get(k) || "";
+      LOT.set(k, { k, stile, nome, noc, ita: noc === "ITA", cognome: cognome(nome), e,
+        v: e && e.v != null ? e.v : null, prov: !!(e && e.liv === "provvisorio"), cat: e ? e.cat : null });
+    }
+    return LOT.get(k);
+  }
+  Object.keys(ELO.atleti).forEach((k) => { const i = k.indexOf("|"); lott(k.slice(0, i), k.slice(i + 1)); });
+  const mostrato = (a) => a.v != null;
+  const livello = (a) => (!a.e ? "senza ELO" : a.e.liv === "nascosto" ? "non ancora mostrato" : a.e.liv);
+  function eloSpiega(a) {
+    const e = a.e;
+    if (!dati.elo) return "ELO non ancora disponibile";
     if (!e) return "ELO non disponibile: nessun incontro valido per l'ELO collegato a questo lottatore";
     const base = `${e.n} incontri in ${e.t} ${e.t === 1 ? "torneo" : "tornei"} nello stile`;
-    if (e.liv === "nascosto") return `${base}: l'ELO compare da ${minInc} incontri in almeno 2 tornei`;
-    if (e.liv === "provvisorio") return `${base}: ELO provvisorio fino a ${stab} incontri`;
+    if (e.liv === "nascosto") return `${base}: l'ELO compare da ${S_PROV} incontri in almeno 2 tornei`;
+    if (e.liv === "provvisorio") return `${base}: ELO provvisorio fino a ${S_STAB} incontri`;
     return base;
   }
-  // cella ELO della classifica: valore, con «provvisorio» sotto; «—» con la spiegazione al passaggio del mouse
-  const cellaElo = (e) => { const td = el("td", "num elo", eloV(e) == null ? "—" : nf(eloV(e))); if (eloProv(e)) td.append(el("small", null, "provvisorio")); td.title = eloSpiega(e); return td; };
-  const tickLin = (a, b, n = 5) => { const step = Math.pow(10, Math.floor(Math.log10((b - a) / n || 1))); const k = [1, 2, 5, 10].map((f) => f * step).find((f) => (b - a) / f <= n) || step * 10; const t = []; for (let v = Math.ceil(a / k) * k; v <= b + 1e-9; v += k) t.push(+v.toFixed(6)); return t; };
-  // andamento dell'ELO nella scheda: un punto per torneo (st = [[data, ELO, torneo], ...]).
-  // La scheda è una finestra in primo piano: al posto del riquadro #tip si usano i suggerimenti
-  // nativi del browser (<title>): passando sopra un punto compaiono torneo, data ed ELO.
-  function graficoElo(st) {
-    const W = 500, H = 150, m = { l: 42, r: 14, t: 12, b: 24 };
-    const tempo = st.map(([dt]) => new Date(dt + "T12:00:00").getTime()), val = st.map((p) => p[1]);
+  const nomeTorneoElo = (slug) => breve((ELO.tornei || {})[slug] || slug);
+
+  // classifica di una categoria olimpica: lottatori con quella categoria di riferimento e ELO mostrato, dal più alto
+  const cacheCl = {};
+  const classifica = (stile, cat) => cacheCl[stile + cat] || (cacheCl[stile + cat] = [...LOT.values()].filter((a) => a.stile === stile && a.cat === cat && mostrato(a)).sort((x, y) => y.v - x.v));
+  const posizione = (a) => (mostrato(a) && a.cat ? classifica(a.stile, a.cat).indexOf(a) + 1 : null);
+  // statistiche del lottatore NELLA categoria (decisione di Gualtiero, 01/12/2026), su tutti i tornei
+  const inCat = (a, cat) => stat(a.stile, cat, TOT, a.nome) || null;
+  const dpi = (s) => (s && s.inc_punti ? s.dp / s.inc_punti : null);    // differenza punti per incontro lottato
+  const medStr = (s) => s ? `${s.medaglie[0]}·${s.medaglie[1]}·${s.medaglie[2]}` : "—";
+
+  // ---------------------------------------------------------------- piazzamenti ricavati dagli incontri
+  // Girone all'italiana: ordina per vittorie; a parità tra DUE decide lo scontro diretto, poi la differenza punti
+  // (stessa semplificazione dello script, scheda 18 §5).
+  function classificaGirone(bouts) {
+    const vitt = {}, dp = {}, nomi = [];
+    bouts.forEach((b) => b.p.forEach((n, l) => {
+      if (!nomi.includes(n)) nomi.push(n);
+      vitt[n] = (vitt[n] || 0) + (b.w === l + 1 ? 1 : 0);
+      if (b.punti[0] != null && !["VFO", "VIN", "DSQ"].includes(b.tipo)) dp[n] = (dp[n] || 0) + b.punti[l] - b.punti[1 - l];
+    }));
+    const ordine = nomi.sort((a, b) => (vitt[b] - vitt[a]) || ((dp[b] || 0) - (dp[a] || 0)) || a.localeCompare(b));
+    for (let i = 0; i < ordine.length - 1; i++) {
+      const a = ordine[i], b = ordine[i + 1];
+      if (vitt[a] === vitt[b] && ordine.filter((n) => vitt[n] === vitt[a]).length === 2) {
+        const d = bouts.find((x) => x.p.includes(a) && x.p.includes(b));
+        if (d && vincitore(d) === b) { ordine[i] = b; ordine[i + 1] = a; }
+      }
+    }
+    return ordine;
+  }
+  // posto di chi PERDE il suo ultimo incontro in quel turno (proposta accettata da Gualtiero il 01/12/2026)
+  const POSTO_SCONFITTA = { "Final 1-2": 2, "Final 3-5": 5, "Final 3-4": 4, "1/2 Final": 5, "Repechage": 7, "1/4 Final": 7, "1/8 Final": 9, "1/16 Final": 17, "Qualif.": 17 };
+  // posto minimo di chi VINCE il suo ultimo incontro registrato, se il turno dopo manca (con l'asterisco)
+  const POSTO_VITTORIA = { "Qualif.": 17, "1/16 Final": 9, "1/8 Final": 7, "1/4 Final": 5, "1/2 Final": 2, "Repechage": 5, "Final 3-4": 3, "Final 3-5": 3 };
+  const cachePz = new Map();
+  // tutti i piazzamenti di un lottatore nello stile (ogni torneo e categoria), dal più recente
+  function piazzamenti(a) {
+    if (cachePz.has(a.k)) return cachePz.get(a.k);
+    const per = new Map();
+    incontriDi(a.nome, a.stile).forEach((b) => { const g = chiave(b.torneo, b.cat); if (!per.has(g)) per.set(g, []); per.get(g).push(b); });
+    const out = [];
+    per.forEach((js) => {
+      js.sort((x, y) => ordTurno(x.turno) - ordTurno(y.turno));
+      const ultimo = js[js.length - 1], torneo = ultimo.torneo, cat = ultimo.cat, vinto = vincitore(ultimo) === a.nome;
+      const s = stat(a.stile, cat, torneo, a.nome), med = s && s.medaglia;
+      let pos, esito = "fuori", testo, incerto = false;
+      const mg = RE_GIRONE.exec(ultimo.turno);
+      if (med === "oro") { pos = 1; esito = "oro"; testo = "🏆 Vince il torneo"; }
+      else if (med === "argento") { pos = 2; esito = "arg"; testo = "🥈 Finale persa"; }
+      else if (med === "bronzo") { pos = 3; esito = "bro"; testo = "🥉 Bronzo"; }
+      else if (mg) {
+        // eliminato nel girone: posizione nel suo girone. Con un girone unico è il piazzamento; con due gironi
+        // il 3° di ogni girone è 5°, il 4° è 7°, il 5° è 9° (dopo i primi due, che vanno in semifinale)
+        const tutti = gruppi.get(chiave(torneo, a.stile, cat)) || [];
+        const girone = tutti.filter((b) => { const m = RE_GIRONE.exec(b.turno); return m && (m[1] || "") === (mg[1] || ""); });
+        const p = classificaGirone(girone).indexOf(a.nome) + 1;
+        const conFinale = tutti.some((b) => b.turno === "Final 1-2" || b.turno === "1/2 Final");
+        pos = conFinale && mg[1] ? 2 * p - 1 : p;
+        testo = `${p}° nel girone${mg[1] ? " " + mg[1] : ""}`;
+      } else if (!vinto) {
+        pos = POSTO_SCONFITTA[ultimo.turno] || 17;
+        incerto = ultimo.turno === "1/2 Final";        // semifinale persa ma finale per il bronzo non registrata
+        testo = { 4: "Finale per il bronzo persa", 5: ultimo.turno === "1/2 Final" ? "Semifinale persa · finale per il bronzo non registrata" : "Finale per il bronzo persa",
+          7: ultimo.turno === "Repechage" ? "Fuori al ripescaggio" : "Fuori ai quarti", 9: "Fuori agli ottavi", 17: ultimo.turno === "Qualif." ? "Fuori alla qualificazione" : "Fuori ai sedicesimi" }[pos] || "Eliminato";
+      } else {
+        incerto = true;
+        pos = POSTO_VITTORIA[ultimo.turno] || 17;
+        testo = `Ultimo turno registrato: ${turnoIt(ultimo.turno)} (vinto)`;
+      }
+      const v = js.filter((b) => vincitore(b) === a.nome).length;
+      out.push({ torneo, cat, data: ultimo.data, pos, esito, testo, incerto, js, v, s: js.length - v });
+    });
+    out.sort((x, y) => posT(y.torneo) - posT(x.torneo) || kg(x.cat) - kg(y.cat));
+    cachePz.set(a.k, out);
+    return out;
+  }
+  const record = (a) => { const js = incontriDi(a.nome, a.stile), v = js.filter((b) => vincitore(b) === a.nome).length; return { v, s: js.length - v }; };
+
+  // ---------------------------------------------------------------- stato della pagina
+  const stato = { stile: STILI[0], cat: OLIMPICHE[STILI[0]][0], torneo: TOT, sel: null, tutti: false, h2h: null, h2hCat: null };
+
+  // ---------------------------------------------------------------- intestazione e totali
+  $("data").textContent = "Road to LA28 · ELO e risultati UWW · aggiornato al " + new Date(dati.aggiornato + "T12:00:00").toLocaleDateString("it-IT", { day: "numeric", month: "long", year: "numeric" });
+  const IO = I.filter((b) => olimpica(b.stile, b.cat));
+  const conElo = [...LOT.values()].filter((a) => mostrato(a) && olimpica(a.stile, a.cat));
+  [[IO.length, "Incontri"], [conElo.length, "Lottatori con ELO"], [T.length, "Tornei UWW"], [new Set(IO.flatMap((b) => b.noc)).size, "NOC"]].forEach(([n, t]) => {
+    const b = el("div", "totale"); b.append(el("b", null, n.toLocaleString("it-IT")), el("span", null, t)); $("totali").append(b);
+  });
+  // suggerimenti della ricerca: tutti i lottatori, anche quelli delle sole categorie non olimpiche
+  [...new Set(dati.statistiche.map((s) => s.nome))].sort().forEach((n) => { const o = el("option"); o.value = n; $("nomi").append(o); });
+
+  // ---------------------------------------------------------------- riquadro che segue il mouse
+  const tip = $("tip");
+  function mostraTip(ev, titolo, righe) {
+    tip.innerHTML = ""; tip.append(el("b", null, titolo)); righe.forEach((r) => tip.append(el("span", null, r)));
+    tip.style.opacity = 1; sposta(ev);
+  }
+  function sposta(ev) { tip.style.left = Math.min(ev.clientX + 14, innerWidth - 290) + "px"; tip.style.top = Math.min(ev.clientY + 14, innerHeight - 140) + "px"; }
+  const nascondi = () => (tip.style.opacity = 0);
+  const righeTip = (a) => {
+    const s = inCat(a, stato.cat);
+    return [`${a.noc} · ${STILE[a.stile]} · categoria ELO ${a.cat || "—"}`, mostrato(a) ? `ELO ${nf(a.v)} (${livello(a)}) · massimo ${nf(a.e.max)}` : eloSpiega(a),
+      s ? `${stato.cat}: ${s.v} V · ${s.s} S · ${segno(dpi(s))} punti per incontro` : `nessun incontro nei ${stato.cat}`,
+      s ? `🥇${s.medaglie[0]} 🥈${s.medaglie[1]} 🥉${s.medaglie[2]} in ${s.tornei} tornei` : ""].filter(Boolean);
+  };
+  const aggancia = (nodo, a) => { nodo.addEventListener("mousemove", (e) => mostraTip(e, a.nome, righeTip(a))); nodo.addEventListener("mouseleave", nascondi); nodo.addEventListener("click", () => scheda(a)); };
+
+  // ---------------------------------------------------------------- scheda del lottatore (finestra)
+  function scheda(a) {
+    nascondi();
+    const dlg = $("scheda"); dlg.innerHTML = "";
+    const ch = el("button", "chiudi", "Chiudi"); ch.type = "button"; ch.onclick = () => dlg.close();
+    const pos = posizione(a);
+    dlg.append(ch, el("p", "etichetta", `${STILE[a.stile]}${a.cat ? " · categoria ELO " + a.cat : ""} · ${pos ? pos + "° su " + classifica(a.stile, a.cat).length : "fuori classifica ELO"}`));
+    const h = el("h3", null, a.nome); h.append(el("small", null, [a.noc, mostrato(a) ? "ELO " + nf(a.v) + (a.prov ? " provvisorio" : "") : ""].filter(Boolean).join(" · ")));
+    dlg.append(h);
+    // riquadro ELO con l'andamento torneo per torneo
+    const box = el("div", "riquadro"), p = el("p");
+    if (mostrato(a)) p.append("ELO ", el("b", null, nf(a.v)), ` ${livello(a)} · massimo ${nf(a.e.max)} · ${a.e.vit} vittorie su ${a.e.n} incontri validi per l'ELO in ${a.e.t} tornei · ${{ "Freestyle": "stile libero", "Women's Wrestling": "lotta femminile", "Greco-Roman": "greco-romana" }[a.stile]}, tutte le categorie`);
+    else p.textContent = eloSpiega(a);
+    box.append(p);
+    if (mostrato(a) && a.e.st && a.e.st.length > 1) box.append(graficoStorico(a.e.st));
+    dlg.append(box);
+    // palmarès e piazzamenti (tutte le categorie dello stile)
+    const pz = piazzamenti(a), pal = el("div", "palmares");
+    [["oro", "🏆"], ["arg", "🥈"], ["bro", "🥉"]].forEach(([cls, ico]) => pz.filter((x) => x.esito === cls).forEach((x) => {
+      const c = el("span", "chip " + cls, `${ico} ${breve(x.torneo)} · ${x.cat}`); c.title = `${x.testo} · ${x.torneo}`; pal.append(c);
+    }));
+    if (pal.children.length) dlg.append(pal);
+    const r = record(a);
+    dlg.append(el("h4", null, "Piazzamenti nei tornei"));
+    dlg.append(el("p", "nota", `${pz.length} ${pz.length === 1 ? "torneo" : "tornei"} · 🥇 ${pz.filter((x) => x.pos === 1).length} · 🥈 ${pz.filter((x) => x.pos === 2 && !x.incerto).length} · 🥉 ${pz.filter((x) => x.pos === 3).length} · ${r.v} incontri vinti e ${r.s} persi`));
+    const t = el("table");
+    t.innerHTML = "<thead><tr><th>Data</th><th>Torneo</th><th>Cat.</th><th class='num'>Pos.</th><th class='num'>V-S</th></tr></thead>";
+    const tb = el("tbody");
+    pz.forEach((x) => {
+      const tr = el("tr", x.pos === 1 ? "r-oro" : x.pos === 2 && !x.incerto ? "r-arg" : x.pos === 3 ? "r-bro" : null);
+      const tdP = el("td", "num", (x.pos === 1 ? "🏆 " : x.pos === 2 && !x.incerto ? "🥈 " : x.pos === 3 ? "🥉 " : "") + x.pos + "°" + (x.incerto ? "*" : ""));
+      tdP.title = x.testo;
+      tr.append(el("td", null, giorno(x.data, "2-digit")), el("td", null, breve(x.torneo)), el("td", null, x.cat + (olimpica(a.stile, x.cat) ? "" : " 🔴")), tdP, el("td", "num", `${x.v}-${x.s}`));
+      tr.style.cursor = "pointer"; tr.onclick = () => { const b = dlg.querySelector(`[data-g="${CSS.escape(x.torneo + "|" + x.cat)}"]`); if (b) b.scrollIntoView({ behavior: "smooth", block: "start" }); };
+      tb.append(tr);
+    });
+    t.append(tb); dlg.append(t);
+    dlg.append(el("p", "nota", "Piazzamento ricavato dagli incontri: finale vinta 1°, persa 2°; finale per il bronzo vinta 3°, persa 5° (4° nei tornei a due gironi); fuori ai quarti o al ripescaggio 7°; agli ottavi 9°; ai sedicesimi o alla qualificazione 17°; nei gironi la posizione nel girone. * = dati del turno dopo mancanti. 🔴 = categoria non olimpica. Clicca una riga per i suoi incontri."));
+    dlg.append(elencoIncontri(a, pz));
+    if (!dlg.open) dlg.showModal();
+    dlg.scrollTop = 0;
+  }
+  function elencoIncontri(a, pz) {
+    const box = el("div");
+    box.append(el("h4", null, "Incontri"));
+    const FILTRI = [["tutti", "Tutti"], ["V", "Vinti"], ["S", "Persi"], ["F", "Finali"]];
+    let filtro = "tutti";
+    const bar = el("div", "inc-filtri"), lista = el("div");
+    bar.setAttribute("role", "group"); bar.setAttribute("aria-label", "Filtra gli incontri");
+    const disegnaLista = () => {
+      lista.innerHTML = "";
+      [...bar.children].forEach((b, i) => b.setAttribute("aria-pressed", FILTRI[i][0] === filtro));
+      pz.forEach((x) => {
+        const js = x.js.filter((b) => { const v = vincitore(b) === a.nome; return filtro === "tutti" || (filtro === "F" ? b.turno === "Final 1-2" : (filtro === "V") === v); });
+        if (!js.length) return;
+        const blocco = el("div", "inc-torneo " + x.esito), testa = el("div", "inc-testa"), sx = el("div");
+        blocco.dataset.g = x.torneo + "|" + x.cat;
+        sx.append(el("b", null, breve(x.torneo)), el("small", null, [x.cat, giorno(x.data)].join(" · ")));
+        testa.append(sx, el("span", "esito " + x.esito, `${x.pos}°${x.incerto ? "*" : ""} · ${x.testo}`));
+        const tab = el("table", "inc"), corpo = el("tbody");
+        js.forEach((b) => {
+          const o = visto(b, a.nome), tr = el("tr", b.turno === "Final 1-2" ? "fin" : null);
+          const c1 = el("td", "turno", siglaTurno(b.turno)); c1.title = turnoIt(b.turno);
+          const c2 = el("td", "vs-c"), pill = el("span", "vs " + (o.vinto ? "V" : "S"), o.vinto ? "V" : "S"); pill.title = o.vinto ? "Vinto" : "Perso"; c2.append(pill);
+          const bt = el("button", "avv", o.avv); bt.type = "button"; bt.title = "Apri la scheda"; bt.onclick = () => scheda(lott(a.stile, o.avv));
+          const c3 = el("td"); c3.append(o.vinto ? "b. " : "perde con ", bt, " ", el("small", null, o.nocAvv));
+          const c4 = el("td", "punti"); c4.append(el("b", null, o.score), " ", el("span", "tav", TIPO[o.tipo] || o.tipo || ""));
+          tr.append(c1, c2, c3, c4); corpo.append(tr);
+        });
+        tab.append(corpo); blocco.append(testa, tab); lista.append(blocco);
+      });
+      if (!lista.children.length) lista.append(el("p", "nota", "Nessun incontro con questo filtro."));
+    };
+    FILTRI.forEach(([f, testo]) => { const b = el("button", null, testo); b.type = "button"; b.onclick = () => { filtro = f; disegnaLista(); }; bar.append(b); });
+    box.append(bar, lista); disegnaLista();
+    box.append(el("p", "nota", "«b.» = batte; punteggio con i punti del lottatore per primi. Turni: Q qualificazione, R32 sedicesimi, R16 ottavi, QF quarti, SF semifinale, Rip. ripescaggio, Br. finale per il bronzo, F finale, G girone. Clicca un avversario per aprire la sua scheda."));
+    return box;
+  }
+  // andamento dell'ELO nella scheda: un punto per torneo (st = [[data, ELO, slug], ...]); suggerimenti del browser (<title>)
+  function graficoStorico(st) {
+    const W = 540, H = 160, m = { l: 42, r: 14, t: 12, b: 24 };
+    const tempo = st.map(([d]) => new Date(d + "T12:00:00").getTime()), val = st.map((p) => p[1]);
     const t0 = Math.min(...tempo), t1 = Math.max(...tempo);
-    const lo = Math.min(1500, ...val) - 20, hi = Math.max(1500, ...val) + 20;
+    const lo = Math.min(PARTENZA, ...val) - 20, hi = Math.max(PARTENZA, ...val) + 20;
     const X = (x) => m.l + (t1 === t0 ? 0.5 : (x - t0) / (t1 - t0)) * (W - m.l - m.r);
     const Y = (y) => H - m.b - (y - lo) / (hi - lo) * (H - m.t - m.b);
     const s = sv("svg", { class: "grafico", viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Andamento dell'ELO torneo per torneo" });
     tickLin(lo, hi, 4).forEach((v) => { s.append(sv("line", { class: "griglia", x1: m.l, x2: W - m.r, y1: Y(v), y2: Y(v) })); s.append(sv("text", { x: m.l - 6, y: Y(v) + 4, "text-anchor": "end" }, nf(v))); });
-    s.append(sv("line", { class: "rif", x1: m.l, x2: W - m.r, y1: Y(1500), y2: Y(1500) }));   // punto di partenza
-    s.append(sv("text", { x: W - m.r, y: Y(1500) - 4, "text-anchor": "end" }, "partenza 1500"));
+    s.append(sv("line", { class: "rif", x1: m.l, x2: W - m.r, y1: Y(PARTENZA), y2: Y(PARTENZA) }));
+    s.append(sv("text", { x: W - m.r, y: Y(PARTENZA) - 4, "text-anchor": "end" }, "partenza " + PARTENZA));
     s.append(sv("path", { class: "linea", d: st.map((p, i) => `${i ? "L" : "M"}${X(tempo[i]).toFixed(1)},${Y(p[1]).toFixed(1)}`).join(" ") }));
-    const giorno = (dt) => new Date(dt + "T12:00:00").toLocaleDateString("it-IT", { day: "numeric", month: "short" });
-    st.forEach(([dt, v, slug], i) => {
-      const c = sv("circle", { class: "punto-st", cx: X(tempo[i]), cy: Y(v), r: 3.5 });
-      c.append(sv("title", {}, `${breve((ELO.tornei || {})[slug] || slug)} · ${giorno(dt)} · ELO ${nf(v)}`));
-      s.append(c);
+    st.forEach(([d, v, slug], i) => {
+      const c = sv("circle", { class: "punto-st", cx: X(tempo[i]), cy: Y(v), r: 4 });
+      c.append(sv("title", {}, `${nomeTorneoElo(slug)} · ${giorno(d)} · ELO ${nf(v)}`)); s.append(c);
     });
-    s.append(sv("text", { x: m.l, y: H - 6 }, giorno(st[0][0])));
-    s.append(sv("text", { x: W - m.r, y: H - 6, "text-anchor": "end" }, giorno(st[st.length - 1][0])));
+    s.append(sv("text", { x: m.l, y: H - 6 }, giorno(st[0][0], "2-digit")));
+    s.append(sv("text", { x: W - m.r, y: H - 6, "text-anchor": "end" }, giorno(st[st.length - 1][0], "2-digit")));
     return s;
   }
-  if (!ELO) $("sezione-elo").style.display = "none";
 
-  const stato = { stile: STILI[0], torneo: TOT, cat: null };
-
-  // ------------------------------------------------------------ intestazione e totali
-  $("data").textContent = "Road to LA28 · risultati UWW" + (ELO ? " ed ELO" : "") + " · aggiornato al " + new Date(dati.aggiornato).toLocaleDateString("it-IT", { day: "numeric", month: "long", year: "numeric" });
-  const nocs = new Set(S.filter((s) => s.torneo === TOT).map((s) => s.noc));
-  [[I.length, "Incontri"], [new Set(S.map((s) => s.nome)).size, "Lottatori"], [T.length, "Tornei"], [nocs.size, "NOC"]].forEach(([n, t]) => {
-    const b = el("div", "totale"); b.append(el("b", null, n.toLocaleString("it-IT")), el("span", null, t)); $("totali").append(b);
-  });
-  // nomi suggeriti nella ricerca: tutti i lottatori, anche quelli delle sole categorie non olimpiche
-  [...new Set(dati.statistiche.map((s) => s.nome))].sort().forEach((n) => { const o = el("option"); o.value = n; $("nomi").append(o); });
-
-  // ------------------------------------------------------------ tooltip
-  const tip = $("tip");
-  const mostra = (ev, titolo, righe) => { tip.innerHTML = ""; tip.append(el("b", null, titolo)); righe.forEach((r) => tip.append(el("span", null, r))); tip.style.opacity = 1; sposta(ev); };
-  const sposta = (ev) => { tip.style.left = Math.min(ev.clientX + 14, innerWidth - 290) + "px"; tip.style.top = Math.min(ev.clientY + 14, innerHeight - 140) + "px"; };
-  const nascondi = () => (tip.style.opacity = 0);
-
-  // ------------------------------------------------------------ righe di statistiche in testo
-  const bilancio = (s) => `${s.v} V · ${s.s} S`;
-  const punti = (s) => s.inc_punti ? `punti ${s.ps}–${s.pp} (${s.dp > 0 ? "+" : ""}${s.dp}) · media ${fmt(s.media, 1)}` : "nessun incontro con punti";
-  const vittorie = (s) => `schienate ${s.vfa} · sup. tecniche ${s.vsu} · senza combattere ${s.v_sc}`;
-
-  // ------------------------------------------------------------ scheda di un lottatore (finestra)
-  function apri(nome, stile, cat, torneo) {
-    // anche un lottatore della top 10 ELO senza incontri in quella categoria olimpica: si usa la sua
-    // categoria con più incontri (anche non olimpica)
-    const s = scheda(stile, cat, torneo, nome) || scheda(stile, cat, TOT, nome)
-      || dati.statistiche.filter((x) => x.torneo === TOT && x.stile === stile && x.nome === nome).sort((a, b) => b.inc - a.inc)[0];
-    if (!s) return;
-    cat = s.cat;
-    const dlg = $("scheda"); dlg.innerHTML = "";
-    const ch = el("button", "chiudi", "Chiudi"); ch.onclick = () => dlg.close();
-    const tutte = s.medaglie ? "🥇".repeat(s.medaglie[0]) + "🥈".repeat(s.medaglie[1]) + "🥉".repeat(s.medaglie[2]) : "";
-    const med = s.medaglia ? " · " + MED[s.medaglia] : tutte ? " · " + tutte : "";
-    dlg.append(ch, el("p", "etichetta", `${STILE[stile] || stile} ${cat} · ${breve(s.torneo)}${med}`), el("h3", null, `${nome} (${s.noc})`));
-    dlg.append(el("p", "nota", `${s.inc} incontri · ${bilancio(s)} · ${punti(s)} · ${vittorie(s)}`));
-    // riquadro ELO: valore, livello e andamento torneo per torneo (solo se l'ELO è mostrato)
-    if (ELO) {
-      const e = eloDi(stile, nome), box = el("div", "elo-box"), p = el("p");
-      if (eloV(e) != null) {
-        p.append("ELO ", el("b", null, nf(eloV(e))), `${eloProv(e) ? " provvisorio" : ""} · massimo ${nf(e.max)} · ${e.vit} vittorie su ${e.n} incontri in ${e.t} tornei · ` +
-          `${{ "Freestyle": "stile libero", "Women's Wrestling": "lotta femminile", "Greco-Roman": "greco-romana" }[stile] || stile}, tutte le categorie`);
-      } else p.textContent = eloSpiega(e);
-      box.append(p);
-      if (eloV(e) != null && e.st && e.st.length > 1) box.append(graficoElo(e.st));
-      dlg.append(box);
-    }
-    const t = el("table", "tab"); const th = el("thead"); const trh = el("tr");
-    [["Turno e avversario"], ["Punteggio", 1]].forEach(([h, n]) => trh.append(el("th", n ? "num" : null, h)));
-    th.append(trh); t.append(th); const tb = el("tbody");
-    incontriDi(nome, stile, cat, s.torneo).forEach((b) => {
-      const x = visto(b, nome), tr = el("tr");
-      tr.append(cellaAvv(b, x, s.torneo === TOT), cellaEsito(x));
-      tb.append(tr);
-    });
-    t.append(tb); const box = el("div"); box.style.overflowX = "auto"; box.append(t); dlg.append(box); dlg.showModal();
-  }
-
-  // ------------------------------------------------------------ filtri
+  // ---------------------------------------------------------------- filtri
   function bottoni(box, voci, attivo, clic) {
     box.innerHTML = "";
-    voci.forEach(([v, testo, extra]) => {
+    voci.forEach(([v, testo, extra, titolo]) => {
       const b = el("button"); b.type = "button"; b.textContent = testo; if (extra != null) b.append(el("small", null, String(extra)));
+      if (titolo) b.title = titolo;
       b.setAttribute("aria-pressed", v === attivo); b.onclick = () => clic(v); box.append(b);
     });
   }
   function filtri() {
-    bottoni($("stili"), STILI.map((s) => [s, STILE[s] || s]), stato.stile, (v) => { stato.stile = v; stato.cat = null; disegna(); });
-    bottoni($("tornei"), [...T.map((t) => [t.nome, breve(t.nome)]), [TOT, TOT]], stato.torneo, (v) => { stato.torneo = v; disegna(); });
+    bottoni($("stili"), STILI.map((s) => [s, STILE[s] || s]), stato.stile, (v) => { stato.stile = v; stato.cat = OLIMPICHE[v][0]; stato.sel = null; stato.tutti = false; disegna(); });
+    bottoni($("categorie"), OLIMPICHE[stato.stile].map((c) => [c, c, classifica(stato.stile, c).length, "Lottatori con ELO mostrato in questa categoria"]), stato.cat,
+      (v) => { stato.cat = v; stato.sel = null; stato.tutti = false; disegna(); });
+    bottoni($("tornei"), [...T.map((t) => [t.nome, breve(t.nome)]), [TOT, TOT]], stato.torneo, (v) => { stato.torneo = v; disegnaCampioni(); });
   }
-  $("cerca").addEventListener("change", (e) => {
-    const q = e.target.value.trim().toLowerCase(); if (!q) return;
-    const s = S.find((x) => x.torneo === TOT && x.nome.toLowerCase() === q) || S.find((x) => x.torneo === TOT && x.nome.toLowerCase().includes(q));
-    if (!s) {
-      // lottatore delle sole categorie non olimpiche (es. 72 kg femminile): si apre la sua scheda e la pagina
-      // passa alla sua categoria olimpica di riferimento dell'ELO, se c'è
-      const t = dati.statistiche.find((x) => x.torneo === TOT && x.nome.toLowerCase() === q) || dati.statistiche.find((x) => x.torneo === TOT && x.nome.toLowerCase().includes(q));
-      if (!t) return;
-      const e = eloDi(t.stile, t.nome);
-      stato.stile = t.stile; stato.cat = e && olimpica(t.stile, e.cat) ? e.cat : null; stato.torneo = TOT; disegna();
-      apri(t.nome, t.stile, t.cat, TOT);
-      return;
-    }
-    stato.stile = s.stile; stato.cat = s.cat; stato.torneo = TOT; disegna();
-    apri(s.nome, s.stile, s.cat, TOT);
-  });
   $("pdf").onclick = () => print();
+  // ricerca: apre la scheda e porta la pagina sullo stile e sulla categoria ELO del lottatore
+  $("cerca").addEventListener("change", (e) => {
+    const q = e.target.value.trim().toLowerCase().replace(/\s+/g, " "); if (!q) return;
+    const contiene = (n) => q.split(" ").every((w) => n.toLowerCase().includes(w));
+    const righe = dati.statistiche.filter((s) => s.torneo === TOT);
+    const s = righe.find((x) => x.nome.toLowerCase() === q) || righe.filter((x) => contiene(x.nome)).sort((x, y) => y.inc - x.inc)[0];
+    if (!s) return;
+    const a = lott(s.stile, s.nome);
+    stato.stile = a.stile;
+    stato.cat = a.cat && olimpica(a.stile, a.cat) ? a.cat : olimpica(s.stile, s.cat) ? s.cat : stato.stile === s.stile ? stato.cat : OLIMPICHE[s.stile][0];
+    stato.sel = a.k; stato.tutti = true; disegna(); scheda(a);
+  });
 
-  // campioni dello stile e del torneo scelti, per categoria
-  const campioni = () => CAMPIONI.filter((c) => c.stile === stato.stile && (stato.torneo === TOT || c.torneo === stato.torneo))
-    .sort((a, b) => kg(a.cat) - kg(b.cat) || posT(a.torneo) - posT(b.torneo));
-
-  // ------------------------------------------------------------ grafico a barre orizzontali (semplici o divise in parti)
+  // ---------------------------------------------------------------- barre orizzontali
   function barre(box, righe, opz) {
     box.innerHTML = "";
-    if (!righe.length) { box.append(el("p", "nota", "Nessun campione per questa scelta.")); return; }
-    const W = Math.max(320, box.clientWidth || 600), passo = 28, top = 4, dx = 56;
-    const sx = Math.min(opz.etichetta || 230, Math.round(W * 0.45)), maxc = Math.floor((sx - 14) / 7.2);
-    const salti = righe.filter((r, i) => i > 0 && r.gruppo !== righe[i - 1].gruppo).length, stacco = 12;   // spazio tra gli stili
-    const H = top + righe.length * passo + salti * stacco + 2;
+    if (!righe.length) { box.append(el("p", "vuoto", opz.vuoto || "Nessun dato.")); return; }
+    const W = Math.max(320, box.clientWidth || 600), passo = 28, top = 6, dx = 60;
+    const sx = Math.min(opz.etichetta || 210, Math.round(W * 0.45)), maxc = Math.floor((sx - 14) / 7.2);
+    const H = top + righe.length * passo;
     const s = sv("svg", { class: "grafico", viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": opz.aria });
-    const tot = (r) => r.parti.reduce((t, x) => t + x.v, 0);
-    const max = Math.max(...righe.map(tot)) || 1, L = W - sx - dx;
-    s.append(sv("line", { class: "zero", x1: sx, x2: sx, y1: 0, y2: H }));   // linea dello zero
-    let scarto = 0;
+    const max = Math.max(...righe.map((r) => r.v)) || 1, L = W - sx - dx;
     righe.forEach((r, i) => {
-      if (i > 0 && r.gruppo !== righe[i - 1].gruppo) { scarto += stacco; s.append(sv("line", { class: "zero", x1: 0, x2: W, y1: top + i * passo + scarto - stacco / 2, y2: top + i * passo + scarto - stacco / 2 })); }
-      const y = top + i * passo + scarto, g = sv("g", { class: "riga-hover" });
-      const testo = r.etichetta.length > maxc ? r.etichetta.slice(0, maxc - 1) + "…" : r.etichetta;
-      g.append(sv("text", { x: sx - 10, y: y + 15, "text-anchor": "end", class: "nome" }, testo));
-      const parti = r.parti.filter((p) => p.v > 0);
-      let x = sx;
-      parti.forEach((p, k) => {
-        const w = p.v / max * L, ultima = k === parti.length - 1;
-        const larg = Math.max(1.5, ultima ? w : w - 2);           // 2 px di spazio tra una parte e l'altra
-        if (ultima && larg >= 5) g.append(sv("path", { class: p.cls, d: `M${x},${y + 4} h${larg - 4} a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h${-(larg - 4)} z` }));
-        else g.append(sv("rect", { class: p.cls, x, y: y + 4, width: larg, height: 14 }));
-        x += w;
-      });
-      g.append(sv("text", { x: x + 8, y: y + 15, class: "val" }, r.testo));
+      const y = top + i * passo, w = Math.max(6, r.v / max * L), g = sv("g", { class: "riga-hover" });
+      g.append(sv("text", { x: sx - 10, y: y + 15, "text-anchor": "end", class: "nome" }, corto(r.etichetta, maxc)));
+      g.append(sv("path", { class: "barra " + (r.cls || ""), d: `M${sx},${y + 4} h${w - 4} a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h${-(w - 4)} z` }));
+      g.append(sv("text", { x: sx + w + 8, y: y + 15, class: "val" }, r.testo));
       const hit = sv("rect", { class: "bersaglio", x: 0, y, width: W, height: passo }); g.append(hit);
-      hit.addEventListener("mousemove", (e) => mostra(e, r.tip[0], r.tip.slice(1)));
-      hit.addEventListener("mouseleave", nascondi);
-      if (r.clic) hit.addEventListener("click", r.clic);
+      if (r.a) aggancia(hit, r.a);
+      else if (r.tip) { hit.addEventListener("mousemove", (e) => mostraTip(e, r.tip[0], r.tip.slice(1))); hit.addEventListener("mouseleave", nascondi); }
       s.append(g);
     });
     box.append(s);
   }
 
-  // ------------------------------------------------------------ disegno della pagina
-  function disegna() {
-    filtri();
-    const cats = OLIMPICHE[stato.stile] || [];
-    if (!stato.cat || !cats.includes(stato.cat)) stato.cat = cats[0];
-    const etiq = `${STILE[stato.stile] || stato.stile} · ${breve(stato.torneo)}`;
-    const C = campioni();
+  // ---------------------------------------------------------------- N° 1 e top 10
+  function disegnaTesta(lista) {
+    const L = $("leader"); L.innerHTML = "";
+    const etiq = `${STILE[stato.stile]} ${stato.cat}`;
+    if (!lista.length) { L.append(el("p", "etichetta", etiq), el("p", null, "Nessun ELO mostrato in questa categoria.")); $("g-top").innerHTML = ""; return; }
+    const a = lista[0], b = lista[1], s = inCat(a, stato.cat);
+    const h = el("h2", null, a.nome); h.append(el("small", null, `${a.noc} · ${STILE[a.stile]}`));
+    L.append(el("p", "etichetta", `N° 1 · ${etiq}`), h);
+    const g = el("div", "grande", nf(a.v)); g.append(el("small", null, "ELO")); L.append(g);
+    if (b) { const d = a.v - b.v; L.append(el("p", null, `${d} ${d === 1 ? "punto" : "punti"} su ${b.nome} (${b.noc}). ${d >= 60 ? "Categoria con un dominatore." : d >= 20 ? "Leader con un margine discreto." : "Vetta apertissima."}`)); }
+    const bd = el("div", "badge");
+    if (s) bd.append(el("span", "chip", `${s.v} vinti · ${s.s} persi`), el("span", "chip", `🥇${s.medaglie[0]} 🥈${s.medaglie[1]} 🥉${s.medaglie[2]}`), el("span", "chip", `${segno(dpi(s))} punti/incontro`));
+    bd.append(el("span", "chip", `max ${nf(a.e.max)}`));
+    if (a.prov) bd.append(el("span", "chip", "provvisorio"));
+    L.append(bd);
+    const v = el("button", "altri", "Vedi la scheda"); v.type = "button"; v.onclick = () => scheda(a); L.append(v);
+    // top 10: le barre partono poco sotto il decimo (al massimo da 1500), così le differenze si vedono
+    const top = lista.slice(0, 10), base = Math.min(PARTENZA, top[top.length - 1].v - 30);
+    $("titolo-top").textContent = `Classifica ELO · top 10 · barre da ${base}`;
+    barre($("g-top"), top.map((x, i) => ({ v: x.v - base, testo: nf(x.v) + (x.prov ? " P" : ""), a: x, etichetta: `${i + 1}. ${x.cognome} (${x.noc})`,
+      cls: [x.ita ? "ita" : i === 0 ? "capo" : "", x.prov ? "prov" : "", x.k === stato.sel ? "sel" : ""].join(" ") })), { aria: "Top 10 per ELO" });
+  }
 
-    // albo dei campioni: una carta per categoria
-    $("titolo-albo").textContent = `🏆 I campioni · ${etiq}`;
-    const albo = $("albo"); albo.innerHTML = "";
-    cats.forEach((cat) => {
-      const carta = el("div", "carta" + (cat === stato.cat ? " sel" : ""));
-      const n = S.filter((s) => s.stile === stato.stile && s.cat === cat && s.torneo === stato.torneo).length;
-      const testa = el("div", "cat-kg"); testa.append(el("b", null, cat), el("span", "chip", `${n} lottatori`)); carta.append(testa);
-      const qui = C.filter((c) => c.cat === cat);
-      if (!qui.length) carta.append(el("p", "nota", "Campione non ancora determinato."));
-      qui.forEach((c) => {
-        const s = scheda(c.stile, c.cat, c.torneo, c.nome) || {};
-        const b = el("div", "camp" + (isIta(c.noc) ? " ita" : ""));
-        if (stato.torneo === TOT) b.append(el("span", "torneo", breve(c.torneo)));
-        const nm = el("span", "nome", "🥇 " + c.nome); nm.append(el("small", null, c.noc || "")); b.append(nm);
-        const e = eloDi(c.stile, c.nome);
-        if (eloV(e) != null) { const ch = el("span", "chip", `ELO ${eloTesto(e)}`); ch.title = eloSpiega(e); b.append(ch); }
-        const fin = el("span", "riga");
-        if (c.score != null) { fin.append(c.girone ? "Girone all'italiana · decisivo " : "Finale "); fin.append(el("b", null, c.score)); fin.append(` su ${c.avversario} (${c.noc_avv})`); }
-        b.append(fin);
-        if (s.inc != null) {
-          b.append(el("span", "riga", `${s.inc} incontri · ${bilancio(s)}`));
-          b.append(el("span", "riga", punti(s)));
-          b.append(el("span", "riga", vittorie(s)));
-        }
-        carta.append(b);
-      });
-      carta.onclick = () => { stato.cat = cat; disegna(); $("sezione-cat").scrollIntoView({ behavior: "smooth" }); };
-      albo.append(carta);
-    });
-
-    // grafici sui campioni: il migliore di ogni categoria olimpica, tutti e 3 gli stili (18 righe).
-    // Un solo torneo: il campione. Tutti i tornei: tra i campioni della categoria ha SEMPRE la precedenza
-    // il campione del mondo (anche su chi ha vinto più tornei minori); poi più titoli, poi più vittorie
-    // nella categoria, poi la differenza punti per incontro più alta (statistiche di tutti i tornei).
-    const migliori = [];
-    STILI.forEach((st) => OLIMPICHE[st].forEach((cat) => {
-      const cand = CAMPIONI.filter((c) => c.stile === st && c.cat === cat && (stato.torneo === TOT || c.torneo === stato.torneo))
-        .map((c) => ({ c, s: scheda(st, cat, stato.torneo === TOT ? TOT : c.torneo, c.nome) })).filter((x) => x.s);
-      const dpi = (s) => s.inc_punti ? s.dp / s.inc_punti : 0;
-      const unici = [...new Map(cand.map((x) => [x.c.nome, x])).values()];      // un campione con più titoli conta una volta
-      // campione del mondo della categoria (torneo "World Championships"): 1 = sì, 0 = no
-      const mondo = (x) => cand.some((y) => y.c.nome === x.c.nome && /world championships/i.test(y.c.torneo)) ? 1 : 0;
-      unici.sort((a, b) => stato.torneo === TOT ? (mondo(b) - mondo(a)) || (b.s.titoli - a.s.titoli) || (b.s.v - a.s.v) || (dpi(b.s) - dpi(a.s)) : 0);
-      if (unici.length) migliori.push({ ...unici[0], st, cat });
-    }));
-    const etichetta = ({ st, cat, c }) => `${SIGLA[st] || st} ${cat} · ${cognome(c.nome)}`;
-    const sottoTitolo = (x) => stato.torneo === TOT
-      ? `${SIGLA[x.st]} ${x.cat} · ${x.s.titoli} ${x.s.titoli === 1 ? "titolo" : "titoli"}${CAMPIONI.some((c) => c.nome === x.c.nome && c.stile === x.st && c.cat === x.cat && /world championships/i.test(c.torneo)) ? " · campione del mondo" : ""} · tutti i tornei`
-      : `${SIGLA[x.st]} ${x.cat} · campione ${breve(x.c.torneo)}`;
-    barre($("g-dominio"), migliori.map((x) => {
-      const v = x.s.inc_punti ? x.s.dp / x.s.inc_punti : 0;
-      return { gruppo: x.st, etichetta: etichetta(x), testo: (v > 0 ? "+" : "") + fmt(v, 1), parti: [{ v: Math.max(0, v), cls: "barra" + (isIta(x.c.noc) ? " ita" : "") }],
-        tip: [`${x.c.nome} (${x.c.noc})`, sottoTitolo(x), punti(x.s), `${x.s.inc_punti} incontri lottati su ${x.s.inc}`],
-        clic: () => apri(x.c.nome, x.st, x.cat, stato.torneo === TOT ? TOT : x.c.torneo) };
-    }), { aria: "Differenza punti per incontro del migliore di ogni categoria", etichetta: 230 });
-    barre($("g-tipi"), migliori.map((x) => {
-      const s = x.s, vpo = Math.max(0, s.v - s.vfa - s.vsu - s.v_sc);
-      return { gruppo: x.st, etichetta: etichetta(x), testo: s.v + " V",
-        parti: [{ v: s.vfa, cls: "s-vfa" }, { v: s.vsu, cls: "s-vsu" }, { v: vpo, cls: "s-vpo" }, { v: s.v_sc, cls: "s-sc" }],
-        tip: [`${x.c.nome} (${x.c.noc})`, `${sottoTitolo(x)} · ${s.v} vittorie`, `Schienata ${s.vfa} · Superiorità tecnica ${s.vsu}`, `Ai punti ${vpo} · Senza combattere ${s.v_sc}`],
-        clic: () => apri(x.c.nome, x.st, x.cat, stato.torneo === TOT ? TOT : x.c.torneo) };
-    }), { aria: "Vittorie del migliore di ogni categoria, per tipo", etichetta: 230 });
-    const quale = stato.torneo === TOT ? "il migliore di ogni categoria olimpica (il campione del mondo; se manca, chi ha più titoli e poi più vittorie), con i dati di tutti i tornei"
-      : `il campione di ogni categoria olimpica a ${breve(stato.torneo)}`;
-    $("sotto-dominio").textContent = `Tutti e 3 gli stili, ${quale}. Differenza punti per incontro: punti segnati meno punti subiti, diviso gli incontri lottati (esclusi forfait, infortunio e squalifica).`;
-    $("sotto-tipi").textContent = `Tutti e 3 gli stili, ${quale}. Vittorie divise per tipo, dalla più netta (schienata) a quelle senza combattere.`;
-
-    // dettaglio della categoria
-    $("titolo-cat").textContent = `Categoria ${stato.cat} · ${etiq}`;
-    bottoni($("categorie"), cats.map((c) => [c, c, S.filter((s) => s.stile === stato.stile && s.cat === c && s.torneo === stato.torneo).length]), stato.cat,
-      (v) => { stato.cat = v; disegna(); });
-    const P = $("percorsi"); P.innerHTML = "";
-    C.filter((c) => c.cat === stato.cat).forEach((c) => {
-      const box = el("div", "percorso");
-      box.append(el("p", "etichetta", `Il percorso del campione · ${breve(c.torneo)}`), el("h4", null, `🥇 ${c.nome} (${c.noc})`));
-      const t = el("table", "tab"), tb = el("tbody");
-      incontriDi(c.nome, c.stile, c.cat, c.torneo).forEach((b) => {
-        const x = visto(b, c.nome), tr = el("tr");
-        tr.append(cellaAvv(b, x, false), cellaEsito(x));
-        tb.append(tr);
-      });
-      t.append(tb); box.append(t); P.append(box);
-    });
-    // classifica: prima i medagliati, poi per vittorie e differenza punti
-    const ordMed = { oro: 0, argento: 1, bronzo: 2 };
-    const lista = S.filter((s) => s.stile === stato.stile && s.cat === stato.cat && s.torneo === stato.torneo)
-      .sort((a, b) => stato.torneo === TOT
-        ? (b.titoli - a.titoli) || (b.medaglie[1] - a.medaglie[1]) || (b.medaglie[2] - a.medaglie[2]) || (b.v - a.v) || (b.dp - a.dp)
-        : ((ordMed[a.medaglia] ?? 9) - (ordMed[b.medaglia] ?? 9)) || (b.v - a.v) || (b.dp - a.dp));
-    const mostrati = lista.slice(0, 10);       // solo i primi 10
-    $("sotto-classifica").textContent = `Top 10 della categoria (su ${lista.length} lottatori): prima i medagliati, poi per vittorie e differenza punti.${ELO ? " La colonna ELO è il valore di oggi, uguale per tutti i tornei." : ""} Clicca un nome per vedere i suoi incontri.`;
-    const T2 = $("classifica"); T2.innerHTML = "";
-    const th = el("thead"), trh = el("tr");
-    [["#"], ["Lottatore"], ["NOC"], ...(ELO ? [["ELO", 1]] : []), ["Medaglie"], ["Incontri", 1], ["V", 1], ["S", 1], ["Punti +", 1], ["Punti −", 1], ["Diff.", 1], ["Media", 1], ["Schienate", 1], ["Sup. tecn.", 1], ["Senza comb.", 1]]
-      .forEach(([h, n]) => trh.append(el("th", n ? "num" : null, h)));
-    th.append(trh); T2.append(th);
-    const tb = el("tbody");
-    mostrati.forEach((s, i) => {
-      const med = stato.torneo === TOT ? "🥇".repeat(s.medaglie[0]) + "🥈".repeat(s.medaglie[1]) + "🥉".repeat(s.medaglie[2]) : (MED[s.medaglia] || "");
-      const oro = stato.torneo === TOT ? s.titoli > 0 : s.campione;
-      const tr = el("tr", (isIta(s.noc) ? "ita " : "") + (oro ? "oro" : ""));
-      [[i + 1, "pos"], [s.nome], [s.noc], [med], [s.inc, "num"], [s.v, "num"], [s.s, "num"], [s.ps, "num"], [s.pp, "num"],
-        [(s.dp > 0 ? "+" : "") + s.dp, "num"], [fmt(s.media, 1), "num"], [s.vfa, "num"], [s.vsu, "num"], [s.v_sc, "num"]]
-        .forEach(([v, cls], k) => { tr.append(el("td", cls || null, v)); if (k === 2 && ELO) tr.append(cellaElo(eloDi(s.stile, s.nome))); });
-      tr.onclick = () => apri(s.nome, s.stile, s.cat, s.torneo); tb.append(tr);
-    });
-    T2.append(tb);
-
-    // top 10 ELO della categoria: lottatori la cui categoria olimpica di riferimento è questa (quella in cui
-    // hanno lottato più spesso). Le barre partono poco sotto il più basso (al massimo da 1500), così le differenze si vedono.
-    if (ELO) {
-      const top = (ELO.top || {})[`${stato.stile}|${stato.cat}`] || [], box2 = $("g-elo-top");
-      $("titolo-elo").textContent = `Classifica ELO · top 10 · ${STILE[stato.stile] || stato.stile} ${stato.cat}`;
-      if (!top.length) { box2.innerHTML = ""; box2.append(el("p", "nota", "Nessun ELO mostrato in questa categoria.")); $("sotto-elo").textContent = ""; }
-      else {
-        const base = Math.min(1500, Math.min(...top.map((x) => x.v)) - 30);
-        $("sotto-elo").textContent = `I dieci ELO più alti dei lottatori che hanno nei ${stato.cat} la loro categoria olimpica (quella in cui hanno lottato più spesso). ` +
-          `L'ELO è quello di oggi, con tutti i tornei: il filtro del torneo non lo cambia. Le barre partono da ${nf(base)}.`;
-        barre(box2, top.map((x, i) => ({
-          gruppo: 1, etichetta: `${i + 1}. ${cognome(x.nome)} (${x.noc})`, testo: nf(x.v) + (x.liv === "provvisorio" ? " P" : ""),
-          parti: [{ v: x.v - base, cls: "barra" + (isIta(x.noc) ? " ita" : "") + (x.liv === "provvisorio" ? " prov" : "") }],
-          tip: [`${x.nome} (${x.noc})`, `ELO ${nf(x.v)}${x.liv === "provvisorio" ? " (provvisorio)" : ""} · massimo ${nf(x.max)}`, `${x.n} incontri in ${x.t} tornei`],
-          clic: () => apri(x.nome, stato.stile, stato.cat, TOT) })), { aria: "Top 10 per ELO", etichetta: 230 });
-      }
+  // ---------------------------------------------------------------- ELO e dominio a confronto (dispersione con quadranti)
+  function disegnaDominio(lista) {
+    const box = $("g-dominio"); box.innerHTML = "";
+    const punti = lista.map((a) => ({ a, s: inCat(a, stato.cat) })).filter((x) => x.s && x.s.inc_punti > 0);
+    $("sotto-dominio").textContent = `Lottatori della categoria con ELO mostrato e almeno un incontro lottato nei ${stato.cat} (${punti.length} su ${lista.length}). ` +
+      "A destra chi vince contando la forza degli avversari (ELO); in alto chi segna molto più di quanto subisce (punti segnati meno subiti, diviso gli incontri lottati, nella categoria). Le linee tratteggiate sono le mediane.";
+    if (punti.length < 3) { box.append(el("p", "vuoto", "Troppo pochi lottatori con ELO e incontri in questa categoria per il confronto.")); return; }
+    const W = Math.max(320, box.clientWidth || 560), H = Math.round(W * 0.74), m = { l: 46, r: 16, t: 30, b: 40 };
+    const s = sv("svg", { class: "grafico", viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "ELO contro differenza punti per incontro" });
+    const xs = punti.map((p) => p.a.v), ys = punti.map((p) => dpi(p.s));
+    const x0 = Math.floor((Math.min(...xs) - 10) / 50) * 50, x1 = Math.ceil((Math.max(...xs) + 10) / 50) * 50;
+    const y0 = Math.min(0, Math.floor(Math.min(...ys))) - 0.5, y1 = Math.max(...ys) * 1.08 + 0.5;
+    const X = (v) => m.l + (v - x0) / (x1 - x0 || 1) * (W - m.l - m.r), Y = (v) => H - m.b - (v - y0) / (y1 - y0 || 1) * (H - m.t - m.b);
+    tickLin(x0, x1, 5).forEach((v) => { s.append(sv("line", { class: "griglia", x1: X(v), x2: X(v), y1: m.t, y2: H - m.b })); s.append(sv("text", { x: X(v), y: H - m.b + 16, "text-anchor": "middle" }, nf(v))); });
+    tickLin(y0, y1, 5).forEach((v) => { s.append(sv("line", { class: v === 0 ? "asse" : "griglia", x1: m.l, x2: W - m.r, y1: Y(v), y2: Y(v) })); s.append(sv("text", { x: m.l - 8, y: Y(v) + 4, "text-anchor": "end" }, (v > 0 ? "+" : "") + fmt(v, Number.isInteger(v) ? 0 : 1))); });
+    s.append(sv("line", { class: "asse", x1: m.l, x2: W - m.r, y1: H - m.b, y2: H - m.b }));
+    s.append(sv("text", { x: (m.l + W - m.r) / 2, y: H - 4, "text-anchor": "middle" }, "ELO"));
+    s.append(sv("text", { x: 12, y: (m.t + H - m.b) / 2, "text-anchor": "middle", transform: `rotate(-90 12 ${(m.t + H - m.b) / 2})` }, "Differenza punti per incontro"));
+    const med = (v) => { const o = [...v].sort((a, b) => a - b); return o[Math.floor(o.length / 2)]; };
+    s.append(sv("line", { class: "mediana", x1: X(med(xs)), x2: X(med(xs)), y1: m.t, y2: H - m.b }));
+    s.append(sv("line", { class: "mediana", x1: m.l, x2: W - m.r, y1: Y(med(ys)), y2: Y(med(ys)) }));
+    if (W >= 480) {
+      s.append(sv("text", { x: m.l + 2, y: m.t - 8, class: "angolo" }, "↖ Domina, ELO più basso"));
+      s.append(sv("text", { x: W - m.r, y: m.t - 8, class: "angolo", "text-anchor": "end" }, "Forti in tutti e due ↗"));
     }
+    // prima gli altri, poi Italia e selezionato sopra; etichette: primi 5 ELO, primi 3 per dominio, italiani, selezionato
+    const etich = new Set([...lista.slice(0, 5), ...[...punti].sort((p, q) => dpi(q.s) - dpi(p.s)).slice(0, 3).map((p) => p.a)].map((a) => a.k));
+    const peso = (p) => p.a.ita + (p.a.k === stato.sel) * 2;
+    const ordine = [...punti].sort((p, q) => peso(p) - peso(q));
+    const occupati = [[m.l, m.t - 22, W - m.r, m.t - 4]];
+    ordine.forEach((p) => {
+      const a = p.a, cx = X(a.v), cy = Y(dpi(p.s)), sel = a.k === stato.sel;
+      s.append(sv("circle", { class: "punto" + (a.prov ? " prov" : "") + (a.ita ? " ita" : "") + (sel ? " sel" : ""), cx, cy, r: sel ? 7 : 5.5 }));
+      const hit = sv("circle", { class: "bersaglio", cx, cy, r: 11 }); aggancia(hit, a); s.append(hit);
+      p.cx = cx; p.cy = cy;
+    });
+    ordine.filter((p) => etich.has(p.a.k) || p.a.ita || p.a.k === stato.sel).reverse().forEach((p) => {
+      const txt = corto(p.a.cognome, 18), w = txt.length * 8.4 + 6;
+      for (const [x, y, an] of [[p.cx + 9, p.cy + 4, "start"], [p.cx - 9, p.cy + 4, "end"], [p.cx, p.cy - 11, "middle"], [p.cx, p.cy + 19, "middle"]]) {
+        const xa = an === "start" ? x : an === "end" ? x - w : x - w / 2, b = [xa, y - 11, xa + w, y + 4];
+        if (b[0] < m.l || b[2] > W - m.r + 4 || b[1] < m.t - 2 || b[3] > H - m.b) continue;
+        if (occupati.some((o) => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1])) continue;
+        occupati.push(b); s.append(sv("text", { x, y, class: "nome alone", "text-anchor": an, "pointer-events": "none" }, txt)); break;
+      }
+    });
+    box.append(s);
+  }
 
-    // testa a testa (tutti i tornei: per definizione si incontrano più volte)
+  // ---------------------------------------------------------------- andamento dei primi 5 (+ miglior italiano)
+  function disegnaAndamento(lista) {
+    const box = $("g-andamento"), leg = $("leg-andamento"); box.innerHTML = ""; leg.innerHTML = "";
+    const scelti = lista.slice(0, 5), ita = lista.find((a) => a.ita);
+    if (ita && !scelti.includes(ita)) scelti.push(ita);
+    if (!scelti.length) { box.append(el("p", "vuoto", "Nessun ELO mostrato in questa categoria.")); return; }
+    // il colore segue la posizione tra i primi 5 (l'Italia è sempre azzurra)
+    const colori = ["var(--l1)", "var(--l2)", "var(--l3)", "var(--l4)", "var(--l5)"];
+    const col = (a, i) => (a.ita ? "var(--ita)" : colori[i % 5]);
+    const ms = (d) => new Date(d + "T12:00:00").getTime();
+    const tutti = scelti.flatMap((a) => a.e.st || []);
+    const W = Math.max(320, box.clientWidth || 560), H = Math.round(Math.min(W * 0.62, 360));
+    const m = { l: 44, r: W < 480 ? 16 : 96, t: 14, b: 28 };
+    const t0 = Math.min(...tutti.map((p) => ms(p[0]))), t1 = Math.max(...tutti.map((p) => ms(p[0])));
+    const lo = Math.min(PARTENZA, ...tutti.map((p) => p[1])) - 20, hi = Math.max(PARTENZA, ...tutti.map((p) => p[1])) + 20;
+    const X = (d) => m.l + (t1 === t0 ? 0.5 : (ms(d) - t0) / (t1 - t0)) * (W - m.l - m.r);
+    const Y = (v) => H - m.b - (v - lo) / (hi - lo) * (H - m.t - m.b);
+    const s = sv("svg", { class: "grafico", viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Andamento dell'ELO dei primi cinque" });
+    tickLin(lo, hi, 5).forEach((v) => { s.append(sv("line", { class: "griglia", x1: m.l, x2: W - m.r, y1: Y(v), y2: Y(v) })); s.append(sv("text", { x: m.l - 6, y: Y(v) + 4, "text-anchor": "end" }, nf(v))); });
+    s.append(sv("line", { class: "rif", x1: m.l, x2: W - m.r, y1: Y(PARTENZA), y2: Y(PARTENZA) }));
+    const etich = [];
+    [...scelti].reverse().forEach((a) => {
+      const i = scelti.indexOf(a), c = col(a, i), st = a.e.st || [];
+      s.append(sv("path", { class: "linea", style: `stroke:${c}`, d: st.map((p, k) => `${k ? "L" : "M"}${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`).join(" ") }));
+      st.forEach(([d, v, slug]) => {
+        const pt = sv("circle", { class: "punto-st", style: `fill:${c}`, cx: X(d), cy: Y(v), r: 4 });
+        pt.addEventListener("mousemove", (e) => mostraTip(e, a.nome, [`${nomeTorneoElo(slug)} · ${giorno(d)}`, `ELO dopo il torneo ${nf(v)}`]));
+        pt.addEventListener("mouseleave", nascondi); pt.addEventListener("click", () => scheda(a)); s.append(pt);
+      });
+      if (st.length) { const u = st[st.length - 1]; etich.push({ a, c, y: Y(u[1]) }); }
+    });
+    if (W >= 480) {
+      etich.sort((p, q) => p.y - q.y);
+      for (let k = 1; k < etich.length; k++) if (etich[k].y - etich[k - 1].y < 14) etich[k].y = etich[k - 1].y + 14;
+      // etichette a fine linea: testo nel colore del testo, pallino nel colore della linea
+      etich.forEach((e) => { s.append(sv("circle", { cx: W - m.r + 10, cy: e.y, r: 4, style: `fill:${e.c}` })); s.append(sv("text", { x: W - m.r + 18, y: e.y + 4, class: "nome alone" }, corto(e.a.cognome, 12))); });
+    }
+    s.append(sv("text", { x: m.l, y: H - 8 }, giorno(new Date(t0).toISOString().slice(0, 10), "2-digit")));
+    s.append(sv("text", { x: W - m.r, y: H - 8, "text-anchor": "end" }, giorno(new Date(t1).toISOString().slice(0, 10), "2-digit")));
+    box.append(s);
+    scelti.forEach((a, i) => { const sp = el("span"), pall = el("i"); pall.style.background = col(a, i); sp.append(pall, `${i < 5 && lista[i] === a ? i + 1 + ". " : ""}${a.cognome} (${a.noc})`); leg.append(sp); });
+  }
+
+  // ---------------------------------------------------------------- mappa dei piazzamenti
+  function disegnaMappa(lista) {
+    const box = $("g-mappa"); box.innerHTML = "";
+    // righe: i primi 10, il miglior italiano e il lottatore selezionato (se è di questo stile)
+    const scelti = lista.slice(0, 10), ita = lista.find((a) => a.ita);
+    if (ita && !scelti.includes(ita)) scelti.push(ita);
+    const sel = stato.sel && LOT.get(stato.sel);
+    if (sel && sel.stile === stato.stile && !scelti.includes(sel)) scelti.push(sel);
+    if (!scelti.length) { box.append(el("p", "vuoto", "Nessun ELO mostrato in questa categoria.")); $("sotto-mappa").textContent = ""; return; }
+    // piazzamento di ogni lottatore in ogni torneo dello stile; se in un torneo ha due categorie, la migliore
+    const qui = scelti.map((a) => { const o = {}; piazzamenti(a).forEach((x) => { if (!o[x.torneo] || x.pos < o[x.torneo].pos) o[x.torneo] = x; }); return o; });
+    const ids = T.map((t) => t.nome).filter((n) => qui.some((o) => o[n]));
+    $("sotto-mappa").textContent = `I primi 10 della categoria (più il miglior italiano${sel && !lista.slice(0, 10).includes(sel) && !sel.ita ? " e il lottatore cercato" : ""}) in ${ids.length} ${ids.length === 1 ? "torneo" : "tornei"}, dal più vecchio al più recente. ` +
+      `Il numero è il piazzamento nello stile; le caselle tratteggiate sono di un'altra categoria. Passa sopra una casella per i dettagli, clicca per la scheda.`;
+    const tab = el("table", "mappa"), thead = el("thead"), trh = el("tr");
+    trh.append(el("th", "nome-col", "Lottatore"));
+    ids.forEach((n) => {
+      const t = T.find((x) => x.nome === n), th = el("th");
+      th.append(el("b", null, corto(sigla(n), 13)), new Date(t.dal + "T12:00:00").toLocaleDateString("it-IT", { month: "short", year: "2-digit" }));
+      th.title = n; trh.append(th);
+    });
+    trh.append(el("th", null, "Podi"));
+    thead.append(trh); tab.append(thead);
+    const classe = (p) => (p === 1 ? "c1" : p === 2 ? "c2" : p === 3 ? "c3" : p <= 5 ? "c5" : p <= 8 ? "c7" : p <= 16 ? "c9" : "cx");
+    const tb = el("tbody");
+    scelti.forEach((a, r) => {
+      const tr = el("tr", (a.ita ? "ita " : "") + (a.k === stato.sel ? "sel" : ""));
+      const pos = posizione(a), tdN = el("td", "nome", corto(a.cognome, 24));
+      tdN.append(el("small", null, `${a.noc}${pos && a.cat === stato.cat ? " · " + pos + "°" : ""}`)); tdN.onclick = () => scheda(a); tr.append(tdN);
+      let podi = 0, n = 0;
+      ids.forEach((g) => {
+        const x = qui[r][g];
+        if (!x) { const td = el("td", "c0", "·"); td.title = `${g}: non presente`; tr.append(td); return; }
+        n++; if (x.pos <= 3) podi++;
+        const td = el("td", classe(x.pos) + (x.cat !== stato.cat ? " altra" : ""), x.pos + (x.incerto ? "*" : ""));
+        td.title = `${breve(g)} · ${x.cat} · ${x.testo} · ${x.v} vinti, ${x.s} persi`;
+        td.onclick = () => scheda(a); tr.append(td);
+      });
+      tr.append(el("td", "tot", `${podi}/${n}`)); tb.append(tr);
+    });
+    tab.append(tb); box.append(tab);
+  }
+
+  // ---------------------------------------------------------------- classifica (ordinata per ELO)
+  function disegnaClassifica(lista) {
+    $("titolo-classifica").textContent = `Classifica ELO · ${STILE[stato.stile]} ${stato.cat}`;
+    $("sotto-classifica").textContent = `Ordinata per ELO (quello di oggi, su tutte le categorie dello stile). Ci sono i lottatori che hanno nei ${stato.cat} la loro categoria di riferimento, cioè quella olimpica in cui hanno lottato più spesso. ` +
+      `Bilancio, medaglie, tornei e punti sono quelli nei ${stato.cat}. Clicca un lottatore per andamento, piazzamenti e incontri.`;
+    const tab = $("classifica");
+    tab.innerHTML = "<thead><tr><th>#</th><th>Lottatore</th><th>NOC</th><th class='num'>ELO</th><th class='num'>V-S</th><th class='num nasc-m'>% vinti</th><th class='num'>🥇🥈🥉</th><th class='num nasc-m'>Tornei</th><th class='num' title='Differenza punti per incontro lottato'>Diff./inc.</th><th class='num nasc-m'>Schienate</th><th class='num nasc-m'>Sup. tecn.</th><th class='nasc-m'>Ultimo torneo</th></tr></thead>";
+    const tb = el("tbody"), n = stato.tutti ? lista.length : Math.min(25, lista.length);
+    lista.slice(0, n).forEach((a, i) => {
+      const tr = el("tr", (a.ita ? "ita " : "") + (a.k === stato.sel ? "sel" : ""));
+      const s = inCat(a, stato.cat);
+      const tdN = el("td"); tdN.append(el("b", null, a.nome));
+      const tdE = el("td", "num", nf(a.v)); if (a.prov) tdE.append(el("span", "prov", "provvisorio")); tdE.title = eloSpiega(a);
+      const ultimo = s ? incontriDi(a.nome, a.stile).filter((b) => b.cat === stato.cat).pop() : null;
+      const celle = s ? [`${s.v}-${s.s}`, s.inc ? Math.round(s.v / s.inc * 100) + "%" : "—", medStr(s), s.tornei, segno(dpi(s)), s.vfa, s.vsu, ultimo ? breve(ultimo.torneo) : "—"]
+        : ["—", "—", "—", "—", "—", "—", "—", "—"];
+      tr.append(el("td", "pos", String(i + 1)), tdN, el("td", null, a.noc), tdE);
+      ["num", "num nasc-m", "num", "num nasc-m", "num", "num nasc-m", "num nasc-m", "nasc-m"].forEach((cls, k) => tr.append(el("td", cls, String(celle[k]))));
+      if (!s) tr.title = `Nessun incontro nei ${stato.cat}: compare qui perché è la categoria olimpica più vicina a quella in cui lotta`;
+      tr.onclick = () => scheda(a); tb.append(tr);
+    });
+    if (!lista.length) { const tr = el("tr"), td = el("td", "vuoto", "Nessun ELO mostrato in questa categoria."); td.colSpan = 12; tr.append(td); tb.append(tr); }
+    tab.append(tb);
+    const altri = $("altri");
+    altri.style.display = lista.length > 25 ? "" : "none";
+    altri.textContent = stato.tutti ? "Mostra solo i primi 25" : `Mostra tutti i ${lista.length}`;
+    altri.onclick = () => { stato.tutti = !stato.tutti; disegnaClassifica(lista); };
+  }
+
+  // ---------------------------------------------------------------- testa a testa
+  function disegnaH2H(lista) {
+    const box = $("h2h-sfida"); box.innerHTML = "";
+    // lottatori sceglibili: la classifica ELO e, in fondo, gli italiani della categoria senza ELO mostrato
+    const altriIta = [...LOT.values()].filter((a) => a.stile === stato.stile && a.ita && !mostrato(a) && stat(a.stile, stato.cat, TOT, a.nome));
+    const opz = [...lista, ...altriIta];
+    const sa = $("h2h-a"), sb = $("h2h-b");
+    if (opz.length < 2) { sa.innerHTML = sb.innerHTML = ""; box.append(el("p", "vuoto", "Servono almeno due lottatori in questa categoria.")); return; }
+    // coppia di partenza: N° 1 contro il miglior italiano (se l'italiano non è già primo), altrimenti 1° contro 2°
+    const chiaveCat = stato.stile + stato.cat;
+    if (stato.h2hCat !== chiaveCat || !stato.h2h || !stato.h2h.every((k) => opz.some((a) => a.k === k))) {
+      const ita = lista.find((a) => a.ita);
+      stato.h2h = ita && ita !== lista[0] ? [lista[0].k, ita.k] : [opz[0].k, opz[1].k];
+      stato.h2hCat = chiaveCat;
+    }
+    [sa, sb].forEach((sel, k) => {
+      sel.innerHTML = "";
+      opz.forEach((a) => { const o = el("option", null, `${posizione(a) ? posizione(a) + ". " : "– "}${a.cognome} (${a.noc}) · ${mostrato(a) ? nf(a.v) : "ELO non mostrato"}`); o.value = a.k; sel.append(o); });
+      sel.value = stato.h2h[k];
+      sel.onchange = () => { stato.h2h[k] = sel.value; disegnaH2H(lista); };
+    });
+    const A = LOT.get(stato.h2h[0]), B = LOT.get(stato.h2h[1]);
+    if (A === B) { box.append(el("p", "vuoto", "Scegli due lottatori diversi.")); return; }
+    const carte = el("div", "h2h-carte");
+    [A, B].forEach((a) => {
+      const s = inCat(a, stato.cat), d = el("div", "h2h-carta" + (a.ita ? " ita" : ""));
+      d.append(el("b", null, `${a.nome} (${a.noc})`), el("div", "grande", mostrato(a) ? nf(a.v) : "—"),
+        el("small", null, `${posizione(a) ? posizione(a) + "° in classifica" : "ELO non ancora mostrato"}${a.prov ? " · provvisorio" : ""}`),
+        el("small", null, s ? `${stato.cat}: ${s.v} V · ${s.s} S · 🥇${s.medaglie[0]} 🥈${s.medaglie[1]} 🥉${s.medaglie[2]} · ${segno(dpi(s))} punti/inc.` : `nessun incontro nei ${stato.cat}`));
+      d.onclick = () => scheda(a); carte.append(d);
+    });
+    box.append(carte);
+    // probabilità di vittoria, dalla formula dell'ELO
+    const pa = 1 / (1 + Math.pow(10, ((B.v ?? PARTENZA) - (A.v ?? PARTENZA)) / 400)), pA = Math.round(pa * 100), pB = 100 - pA;
+    const barra = el("div", "prob"), da = el("div", "pa", `${pA}%`), db = el("div", "pb", `${pB}%`);
+    da.style.width = Math.max(pA, 12) + "%"; db.style.width = Math.max(pB, 12) + "%";
+    barra.append(da, db); box.append(barra);
+    box.append(el("p", "prob-nota", `Probabilità di vincere l'incontro secondo l'ELO: ${A.cognome} ${pA}%, ${B.cognome} ${pB}%.` + (mostrato(A) && mostrato(B) ? "" : " Senza un ELO mostrato si usa 1500: il valore è solo indicativo.")));
+    // incontri diretti (tutte le categorie e gli stili)
+    const diretti = (perNome.get(A.nome) || []).filter((b) => b.p.includes(B.nome)).sort((x, y) => (y.data || "").localeCompare(x.data || "") || ordTurno(y.turno) - ordTurno(x.turno));
+    if (!diretti.length) { box.append(el("p", "prob-nota", "Nessun incontro diretto nei tornei del database.")); return; }
+    const vA = diretti.filter((b) => vincitore(b) === A.nome).length, vB = diretti.length - vA;
+    box.append(el("p", "prob-nota", `Incontri diretti: ${diretti.length} · ${A.cognome} ${vA}, ${B.cognome} ${vB}.`));
+    const t = el("table", "h2h-tab");
+    t.innerHTML = "<thead><tr><th>Data</th><th>Torneo</th><th>Turno</th><th class='num'>Vince</th></tr></thead>";
+    const tb = el("tbody");
+    diretti.forEach((b) => {
+      const w = vincitore(b), o = visto(b, w), tr = el("tr");
+      const tdG = el("td", null, breve(b.torneo)); tdG.append(el("small", null, `${STILE[b.stile]} ${b.cat}`));
+      const tdV = el("td", "num meglio", `${cognome(w)} ${o.score}`); tdV.append(el("small", null, TIPO[b.tipo] || b.tipo || ""));
+      const tdT = el("td", null, siglaTurno(b.turno)); tdT.title = turnoIt(b.turno);
+      tr.append(el("td", null, giorno(b.data, "2-digit")), tdG, tdT, tdV); tb.append(tr);
+    });
+    t.append(tb); box.append(t);
+  }
+  // coppie che si sono affrontate almeno 2 volte, con almeno un incontro nella categoria scelta
+  function disegnaCoppie() {
     const H2 = $("h2h"); H2.innerHTML = "";
-    const coppie = dati.h2h.filter((h) => h.incontri.some((i) => i.stile === stato.stile));
-    $("titolo-h2h").textContent = `Testa a testa · ${STILE[stato.stile] || stato.stile} · ${coppie.length} ${coppie.length === 1 ? "coppia" : "coppie"}`;
+    const coppie = dati.h2h.filter((h) => h.incontri.some((i) => i.stile === stato.stile && i.cat === stato.cat));
+    $("titolo-coppie").textContent = `Coppie che si sono affrontate almeno 2 volte · ${coppie.length}`;
     coppie.forEach((h) => {
-      const d = el("div", "duello" + (isIta(h.noc_a) || isIta(h.noc_b) ? " ita" : ""));
+      const d = el("div", "duello" + (h.noc_a === "ITA" || h.noc_b === "ITA" ? " ita" : ""));
       const tt = el("div", "testa-d");
       const a = el("span", "chi", h.a); a.append(el("small", null, h.noc_a));
       const b = el("span", "chi dx", h.b); b.append(el("small", null, h.noc_b));
@@ -643,39 +1016,133 @@ svg .punto-st { fill: var(--ink); stroke: var(--bg); stroke-width: 1.5 }
         const li = el("li"); li.append(`${breve(i.torneo)} · ${turnoIt(i.turno)} · ${i.cat} · `);
         li.append(el("b", null, i.score || "—")); li.append(` · vince ${cognome(i.vincitore)}`); ul.append(li);
       });
-      d.append(ul); H2.append(d);
+      d.append(ul);
+      d.title = "Confronta la coppia nel testa a testa";
+      d.onclick = () => {
+        const ka = chiave(stato.stile, h.a), kb = chiave(stato.stile, h.b);
+        const ok = (k) => [...$("h2h-a").options].some((o) => o.value === k);
+        if (ok(ka) && ok(kb)) { stato.h2h = [ka, kb]; disegnaH2H(classifica(stato.stile, stato.cat)); $("h2h-a").scrollIntoView({ behavior: "smooth", block: "center" }); }
+        else scheda(lott(stato.stile, h.a));
+      };
+      H2.append(d);
     });
-    if (!coppie.length) H2.append(el("p", "nota", "Nessuna coppia si è affrontata almeno 2 volte in questo stile."));
-
-    // Focus Italia
-    const IT = $("italia"); IT.innerHTML = "";
-    const azzurri = S.filter((s) => s.torneo === TOT && s.stile === stato.stile && isIta(s.noc))
-      .sort((a, b) => (b.titoli - a.titoli) || (b.medaglie[1] - a.medaglie[1]) || (b.medaglie[2] - a.medaglie[2]) || (b.v - a.v) || kg(a.cat) - kg(b.cat));
-    azzurri.forEach((s) => {
-      const c = el("div", "card-ita");
-      const med = "🥇".repeat(s.medaglie[0]) + "🥈".repeat(s.medaglie[1]) + "🥉".repeat(s.medaglie[2]);
-      c.append(el("b", null, `${med ? med + " " : ""}${s.nome}`), el("small", null, `${s.cat} · ${s.tornei} ${s.tornei === 1 ? "torneo" : "tornei"} · ${bilancio(s)}`), el("small", null, punti(s)));
-      c.onclick = () => apri(s.nome, s.stile, s.cat, TOT); IT.append(c);
-    });
-    const altri = S.filter((s) => s.torneo === TOT && s.stile !== stato.stile && isIta(s.noc)).length;
-    if (!azzurri.length) IT.append(el("p", "nota", `Nessun azzurro con incontri in questo stile${altri ? ` (${altri} negli altri stili)` : ""}.`));
-
-    $("nota").textContent = `Dati: incontri dei tornei UWW letti dall'agente wrestling (database Notion "Agente Wrestling"). ` +
-      `Il vincitore è sempre quello indicato nel referto, non il primo lottatore elencato. Campione = vincitore della finale; nelle categorie a girone all'italiana, chi vince più incontri del girone. ` +
-      `Punti e medie contano solo gli incontri lottati: le vittorie per forfait (VFO), infortunio (VIN) e squalifica (DSQ) valgono come vittorie e sconfitte ma i loro punti sono esclusi; la vittoria per 3 ammonizioni (VCA) è trattata come una vittoria normale. ` +
-      `Schienata = VFA; superiorità tecnica = VSU e VSU1; ai punti = VPO, VPO1 e VCA. Nel totale "${TOT}" un lottatore che ha cambiato categoria compare in ciascuna categoria. ` +
-      `Sono mostrate solo le 18 categorie olimpiche (Libera 57, 65, 74, 86, 97, 125 kg; Greco-romana 60, 67, 77, 87, 97, 130 kg; Femminile 50, 53, 57, 62, 68, 76 kg); il testa a testa comprende tutte le categorie. ` +
-      (ELO ? `ELO (aggiornato al ${new Date(ELO.aggiornato).toLocaleDateString("it-IT")}): tutti partono da 1500 e ogni incontro sposta il punteggio secondo il risultato atteso; ` +
-        `il peso dell'incontro dipende dal torneo (Olimpiadi 1,5; Mondiali 1,25; Campionati e Giochi continentali 1,0; Ranking Series 0,9; altri tornei 0,8), ` +
-        `dal modo di vittoria (schienata 1,5; superiorità tecnica 1,3; ai punti da 1,0 a 1,15 secondo lo scarto; per criterio 0,9; squalifica 0,85, diviso per la media dello stile), ` +
-        `con un 10% in più in semifinali e finali di Olimpiadi e Mondiali e un 50% in più nei primi 8 incontri di ogni lottatore. Forfait e ritiri per infortunio non contano. ` +
-        `C'è un ELO per lo stile libero (maschile e femminile) e uno per la greco-romana; un cambio di categoria e l'inattività oltre i 9 mesi avvicinano il valore a 1500. ` +
-        `L'ELO compare da ${minInc} incontri in almeno 2 tornei (provvisorio fino a ${stab - 1}); la top 10 ELO usa la categoria olimpica in cui il lottatore ha lottato più spesso. ` : "") +
-      `Tornei considerati: ${T.map((t) => `${t.nome} (${nomeData(t.dal)} – ${nomeData(t.al)} ${t.al ? t.al.slice(0, 4) : ""})`).join("; ")}.`;
+    if (!coppie.length) H2.append(el("p", "vuoto", "Nessuna coppia si è affrontata almeno 2 volte in questa categoria."));
   }
 
+  // ---------------------------------------------------------------- Italia e nazioni
+  function disegnaItalia() {
+    const box = $("italia"); box.innerHTML = "";
+    $("sotto-italia").textContent = `Il miglior azzurro di ogni categoria olimpica (${STILE[stato.stile].toLowerCase()}) e la sua posizione nella classifica ELO.`;
+    OLIMPICHE[stato.stile].forEach((c) => {
+      const l = classifica(stato.stile, c);
+      let a = l.find((x) => x.ita);
+      if (!a) {   // nessun azzurro con ELO mostrato: l'azzurro con più incontri nella categoria
+        const r = dati.statistiche.filter((s) => s.torneo === TOT && s.stile === stato.stile && s.cat === c && s.noc === "ITA").sort((x, y) => y.inc - x.inc)[0];
+        a = r ? lott(stato.stile, r.nome) : null;
+      }
+      if (!a) return;
+      const card = el("div", "card-ita"), pos = a.cat === c ? posizione(a) : null, s = inCat(a, c);
+      const p = el("div", "pos", pos ? pos + "°" : "–"); p.append(el("small", null, pos ? `su ${l.length}` : "senza ELO"));
+      card.append(p, el("b", null, a.nome), el("small", null, `${c} · ${mostrato(a) ? "ELO " + nf(a.v) + (a.prov ? " provv." : "") : "ELO non mostrato"}`),
+        el("small", null, s ? `${s.v} V · ${s.s} S · 🥇${s.medaglie[0]} 🥈${s.medaglie[1]} 🥉${s.medaglie[2]}` : ""));
+      card.onclick = () => { stato.cat = c; stato.sel = a.k; stato.tutti = true; disegna(); window.scrollTo({ top: 0, behavior: "smooth" }); };
+      box.append(card);
+    });
+    if (!box.children.length) box.append(el("p", "nota", "Nessun azzurro con incontri in questo stile."));
+  }
+  function disegnaNazioni() {
+    const nz = {};
+    OLIMPICHE[stato.stile].forEach((c) => classifica(stato.stile, c).slice(0, 10).forEach((a) => {
+      (nz[a.noc] ||= { noc: a.noc, n: 0, cat: {} }); nz[a.noc].n++; nz[a.noc].cat[c] = (nz[a.noc].cat[c] || 0) + 1;
+    }));
+    const top = Object.values(nz).sort((x, y) => y.n - x.n || x.noc.localeCompare(y.noc)).slice(0, 15);
+    $("sotto-noc").textContent = `Quanti lottatori ogni NOC ha nei primi 10 dell'ELO, nelle 6 categorie olimpiche (${STILE[stato.stile].toLowerCase()}). Primi 15 NOC.`;
+    barre($("g-noc"), top.map((x) => ({ v: x.n, testo: String(x.n), etichetta: x.noc, cls: x.noc === "ITA" ? "ita" : "",
+      tip: [`${x.noc} · ${x.n} nei primi 10`, ...Object.entries(x.cat).map(([c, k]) => `${c}: ${k}`)] })), { aria: "Lottatori nei primi 10 per nazione", etichetta: 70 });
+  }
+
+  // ---------------------------------------------------------------- campioni dei tornei e percorso del campione
+  const punti = (s) => s.inc_punti ? `punti ${s.ps}–${s.pp} (${s.dp > 0 ? "+" : ""}${s.dp}) · media ${fmt(s.media, 1)}` : "nessun incontro con punti";
+  const cellaEsito = (o) => { const td = el("td", "esito-c " + (o.vinto ? "v" : "p")); td.append(el("b", null, o.score), el("small", null, `${o.vinto ? "V" : "S"} · ${TIPO[o.tipo] || o.tipo || "?"}`)); return td; };
+  function disegnaCampioni() {
+    filtri();
+    const CAMP = dati.campioni.filter((c) => c.stile === stato.stile && olimpica(c.stile, c.cat) && (stato.torneo === TOT || c.torneo === stato.torneo))
+      .sort((a, b) => kg(a.cat) - kg(b.cat) || posT(a.torneo) - posT(b.torneo));
+    $("titolo-albo").textContent = `🏆 I campioni dei tornei · ${STILE[stato.stile]} · ${breve(stato.torneo)}`;
+    const albo = $("albo"); albo.innerHTML = "";
+    OLIMPICHE[stato.stile].forEach((cat) => {
+      const carta = el("div", "carta" + (cat === stato.cat ? " sel" : ""));
+      const n = dati.statistiche.filter((s) => s.stile === stato.stile && s.cat === cat && s.torneo === stato.torneo).length;
+      const testa = el("div", "cat-kg"); testa.append(el("b", null, cat), el("span", "chip", `${n} lottatori`)); carta.append(testa);
+      const qui = CAMP.filter((c) => c.cat === cat);
+      if (!qui.length) carta.append(el("p", "nota", "Campione non ancora determinato."));
+      qui.forEach((c) => {
+        const s = stat(c.stile, c.cat, c.torneo, c.nome) || {}, a = lott(c.stile, c.nome);
+        const b = el("div", "camp" + (c.noc === "ITA" ? " ita" : ""));
+        if (stato.torneo === TOT) b.append(el("span", "torneo", breve(c.torneo)));
+        const nm = el("span", "nome", "🥇 " + c.nome); nm.append(el("small", null, c.noc || "")); b.append(nm);
+        if (mostrato(a)) { const ch = el("span", "chip", `ELO ${nf(a.v)}${a.prov ? " (provvisorio)" : ""}`); ch.title = eloSpiega(a); b.append(ch); }
+        const fin = el("span", "riga");
+        if (c.score != null) { fin.append(c.girone ? "Girone all'italiana · decisivo " : "Finale "); fin.append(el("b", null, c.score)); fin.append(` su ${c.avversario} (${c.noc_avv})`); }
+        b.append(fin);
+        if (s.inc != null) { b.append(el("span", "riga", `${s.inc} incontri · ${s.v} V · ${s.s} S`)); b.append(el("span", "riga", punti(s))); }
+        carta.append(b);
+      });
+      carta.onclick = () => { stato.cat = cat; stato.sel = null; stato.tutti = false; disegna(); $("titolo-percorso").scrollIntoView({ behavior: "smooth" }); };
+      albo.append(carta);
+    });
+    // percorso del campione della categoria scelta, turno per turno
+    $("titolo-percorso").textContent = `Il percorso del campione · ${stato.cat}`;
+    const P = $("percorsi"); P.innerHTML = "";
+    CAMP.filter((c) => c.cat === stato.cat).forEach((c) => {
+      const box = el("div", "percorso");
+      box.append(el("p", "etichetta", breve(c.torneo)), el("h4", null, `🥇 ${c.nome} (${c.noc})`));
+      const t = el("table", "tab"), tb = el("tbody");
+      (gruppi.get(chiave(c.torneo, c.stile, c.cat)) || []).filter((b) => b.p.includes(c.nome)).sort((x, y) => ordTurno(x.turno) - ordTurno(y.turno)).forEach((b) => {
+        const o = visto(b, c.nome), tr = el("tr"), td = el("td", "chi-turno");
+        td.append(el("small", null, turnoIt(b.turno)), `${o.avv} (${o.nocAvv})`);
+        tr.append(td, cellaEsito(o)); tb.append(tr);
+      });
+      t.append(tb); box.append(t); P.append(box);
+    });
+    if (!P.children.length) P.append(el("p", "vuoto", "Nessun campione per questa scelta."));
+  }
+
+  // ---------------------------------------------------------------- nota sul metodo
+  function nota() {
+    $("nota").textContent = `Dati: incontri dei tornei UWW letti dall'agente wrestling (database Notion «🤼 Agente Wrestling»). Il vincitore è sempre quello del referto. ` +
+      `ELO (aggiornato al ${dati.elo ? new Date(ELO.aggiornato + "T12:00:00").toLocaleDateString("it-IT") : "—"}): tutti partono da ${PARTENZA} e ogni incontro sposta il punteggio secondo il risultato atteso; ` +
+      `il peso dell'incontro dipende dal torneo (Olimpiadi 1,5; Mondiali 1,25; Campionati e Giochi continentali 1,0; Ranking Series 0,9; altri tornei 0,8), ` +
+      `dal modo di vittoria (schienata 1,5; superiorità tecnica 1,3; ai punti da 1,0 a 1,15 secondo lo scarto; per criterio 0,9; squalifica 0,85, diviso per la media dello stile), ` +
+      `con un 10% in più in semifinali e finali di Olimpiadi e Mondiali e un 50% in più nei primi 8 incontri di ogni lottatore. Forfait e ritiri per infortunio non contano. ` +
+      `C'è un ELO per lo stile libero (maschile e femminile) e uno per la greco-romana; un cambio di categoria e l'inattività oltre i 9 mesi avvicinano il valore a ${PARTENZA}. ` +
+      `L'ELO compare da ${S_PROV} incontri in almeno 2 tornei (provvisorio fino a ${S_STAB - 1}). Ogni lottatore compare nella categoria olimpica in cui ha lottato più spesso (se non ne ha, la più vicina; a metà strada la più pesante). ` +
+      `Nella classifica bilancio, medaglie e punti sono quelli della categoria. Differenza punti per incontro = punti segnati meno subiti, diviso gli incontri lottati (forfait, infortunio e squalifica esclusi). ` +
+      `Piazzamento ricavato dagli incontri: finale 1° o 2°; finale per il bronzo vinta 3°, persa 5° (4° nei tornei a due gironi); fuori ai quarti o al ripescaggio 7°; agli ottavi 9°; ai sedicesimi o alla qualificazione 17°; nei gironi la posizione nel girone (semplificazione dei criteri UWW). ` +
+      `Il lottatore è riconosciuto dal nome scritto nel referto (l'ELO invece dall'ID UWW): due omonimi nello stesso stile compaiono uniti. ` +
+      `Tornei considerati: ${T.map((t) => `${t.nome} (${giorno(t.dal, undefined).replace(/ \d{4}$/, "")} – ${giorno(t.al)})`).join("; ")}.`;
+  }
+
+  // ---------------------------------------------------------------- disegno di tutta la pagina
+  function disegna() {
+    filtri();
+    const lista = classifica(stato.stile, stato.cat);
+    disegnaTesta(lista);
+    disegnaDominio(lista);
+    disegnaAndamento(lista);
+    disegnaMappa(lista);
+    disegnaClassifica(lista);
+    disegnaH2H(lista);
+    disegnaCoppie();
+    disegnaItalia();
+    disegnaNazioni();
+    disegnaCampioni();
+  }
+  nota();
   disegna();
-  let t; addEventListener("resize", () => { clearTimeout(t); t = setTimeout(disegna, 150); });
+  // ridisegna i grafici quando cambia la larghezza della finestra (es. telefono girato)
+  let tm, largh = innerWidth;
+  addEventListener("resize", () => { if (innerWidth === largh) return; largh = innerWidth; clearTimeout(tm); tm = setTimeout(disegna, 150); });
 })();
 </script>
 </body>

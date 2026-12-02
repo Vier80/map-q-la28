@@ -1,0 +1,50 @@
+name: ELO Sport Climbing
+
+# Repo map-q-la28, file .github/workflows/elo-sportclimbing.yml
+# Versione 1 del 2/12/2026 (scheda 64 §10).
+# Parte a mano: Actions -> ELO Sport Climbing -> Run workflow.
+# Per ora NON salva json nel repository e NON ripubblica il sito: la pagina
+# sportclimbing-performance.html arriverà nella sessione 4.
+on:
+  workflow_dispatch:
+    inputs:
+      solo_prova:
+        description: "Solo prova: calcola l'ELO e prepara gli elenchi, senza scrivere su Notion"
+        type: boolean
+        default: true
+
+# due calcoli contemporanei scriverebbero due volte in Athletes: il secondo aspetta il primo
+concurrency:
+  group: elo-sportclimbing
+  cancel-in-progress: false
+
+jobs:
+  elo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Calcola l'ELO (e, se non è una prova, scrive in Athletes)
+        env:
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+          DRY_RUN: ${{ inputs.solo_prova }}
+          TEMPO_MAX_MINUTI: "165"
+        # lo script scrive da solo il rapporto in rapporto_elo_sportclimbing.txt
+        run: python -u elo_sportclimbing.py
+
+      - name: Conserva rapporto, elenchi e dati (Artifacts in fondo alla pagina del lancio)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: elo-sportclimbing
+          path: |
+            rapporto_elo_sportclimbing.txt
+            sportclimbing_elo_abbinati.csv
+            sportclimbing_elo_da_creare.csv
+            sportclimbing_elo_incerti.csv
+            sportclimbing-elo.json
+          if-no-files-found: ignore

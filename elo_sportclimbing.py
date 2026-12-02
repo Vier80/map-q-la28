@@ -1,5 +1,20 @@
 #!/usr/bin/env python3
-"""ELO Sport Climbing (scheda 64, sessione 3) – repo map-q-la28 · versione 0.1 del 2/12/2026
+"""ELO Sport Climbing (scheda 64, sessione 3) – repo map-q-la28 · versione 0.2.1 del 2/12/2026
+
+Novità della 0.2.1: K di Boulder e Lead 128 invece di 96 (decisione di Gualtiero del 2/12/2026, dopo la
+Solo prova: favorito davanti 81,2% contro 81,0%, Brier 0,149 contro 0,158). Varianti di confronto K 96 e K 160.
+
+Novità della 0.2 (dopo la prima Solo prova con i dati veri del 2/12/2026)
+  - Speed, NUOVO FORMATO 2026 (Cracovia, Guiyang, Chongqing): le batterie si corrono anche in QUATTRO
+    atleti (i primi due passano; semifinale e finale a quattro). La 0.1 accettava solo sfide a due e ne
+    scartava 90. Ora in una batteria ogni atleta che passa (V) "batte" ogni atleta eliminato (P), con un
+    peso diviso per il numero di avversari dall'altra parte: una batteria vale sempre come UNA sfida.
+    Con due atleti il calcolo è identico a prima.
+  - Speed: un atleta che compare due volte nella stessa batteria conta una volta sola; DNS e "-"
+    tolgono solo quell'atleta dalla batteria (non ha corso); WILDCARD esclude la batteria intera.
+  - Boulder e Lead: una categoria senza Finale ma con la gara finita da più di 7 giorni si calcola
+    con il Piazzamento (es. Praga 2025 donne, finale non disputata); è segnalata nel rapporto.
+  - Nel rapporto: esempi delle batterie scartate, per controllarle a mano.
 
 Che cosa fa
 -----------
@@ -11,13 +26,14 @@ Che cosa fa
    in ogni gara, come il tiro e la vela:
      - ogni classifica = confronti a coppie: chi è davanti "batte" chi è dietro (pari merito = mezzo punto);
      - variazione = K / (N − 1) × somma di (risultato − atteso) contro gli altri N − 1;
-     - K = 96 × coefficiente della gara (Mondiali 1,25 · World Climbing Series 1,0 ·
+     - K = 128 × coefficiente della gara (Mondiali 1,25 · World Climbing Series 1,0 ·
        Europei 0,9 · Europe Series 0,75) × 1,5 nelle prime 3 gare dell'atleta;
      - tutti i rating di una classifica si aggiornano INSIEME, partendo dai valori di prima della gara;
      - una categoria si calcola solo quando la Finale c'è (gara conclusa).
 4. SPEED (decisione A del 2/12/2026): l'ELO si calcola SFIDA PER SFIDA nelle eliminatorie, come la scherma:
      - le sfide si ricostruiscono dal campo Dettaglio delle righe "Eliminatorie"
-       ("1/8 4.78 V #71029 · 1/4 4.81 V #71037 · ..."): due atleti con lo stesso codice # si sono sfidati;
+       ("1/8 4.78 V #71029 · 1/4 4.81 V #71037 · ..."): gli atleti con lo stesso codice # hanno corso
+       nella stessa batteria (due atleti, o quattro nel formato 2026);
      - esiti speciali (decisioni del 2/12/2026): WILDCARD esclusa (nessuna sfida vera); FALL (caduta) e
        FALSE START (falsa partenza) contano come sconfitta; DNS (non partito) e "-" (non corsa) esclusi;
      - K = 32 × coefficiente della gara × 1,5 nelle prime 8 sfide dell'atleta.
@@ -59,7 +75,7 @@ import urllib.request
 from collections import Counter, defaultdict
 from pathlib import Path
 
-VERSIONE = "0.1"
+VERSIONE = "0.2.1"
 AVVIO = time.monotonic()
 CARTELLA = Path(__file__).resolve().parent
 
@@ -93,7 +109,7 @@ ELO_PARTENZA = 1500
 COEFF_GARA = {"Campionati del Mondo": 1.25, "World Climbing Series": 1.0,
               "Campionati Europei": 0.9, "Europe Series": 0.75}
 # Boulder e Lead (classifiche, come il tiro)
-K_CLASSIFICA = 96
+K_CLASSIFICA = 128             # 96 nella 0.1-0.2; 128 deciso il 2/12/2026 dopo la Solo prova
 MOLT_NUOVO_CL = 1.5
 PRIME_GARE = 3
 SOGLIE_CL = (3, 6)            # gare per "provvisorio" e per "stabile"
@@ -109,6 +125,7 @@ ESITI_SCONFITTA = {"FALL", "FALSE START"}           # la sfida conta: chi li ha,
 # Inattività
 MESI_SENZA_EFFETTO = 6
 CALO = 0.02
+GIORNI_GARA_FINITA = 7     # categoria senza Finale: si calcola se la gara è finita da più di 7 giorni
 DATA_VERIFICA = "2026-03-01"  # da qui si misura la bontà delle previsioni (il 2025 serve a "scaldare" l'ELO)
 
 FASI = ["1/16", "1/8", "1/4", "1/2", "Finale 3° posto", "Finale"]          # ordine delle fasi Speed
@@ -368,18 +385,23 @@ def prepara_righe(grezze):
     return righe, scarti
 
 
-def costruisci_classifiche(righe):
+def costruisci_classifiche(righe, oggi):
     """Boulder e Lead: una classifica per gara e categoria, ordinata per Piazzamento finale.
-    Una categoria senza nessuna riga 'Finale' (gara non conclusa) non si calcola."""
+    Una categoria senza nessuna riga 'Finale' si calcola solo se la gara è finita da più di
+    GIORNI_GARA_FINITA giorni (finale non disputata); altrimenti è ancora in corso e si aspetta."""
     gruppi = defaultdict(list)
     for r in righe:
         if r["disciplina"] in ("Boulder", "Lead"):
             gruppi[r["cat"]].append(r)
     classifiche, senza_finale, senza_piazz = [], [], 0
+    limite = (oggi - dt.timedelta(days=GIORNI_GARA_FINITA)).isoformat()
     for cat, rr in gruppi.items():
         if not any(r.get("turno") == "Finale" for r in rr):
-            senza_finale.append(f"{rr[0].get('torneo')} · {rr[0]['disciplina']} {rr[0]['genere']}")
-            continue
+            etichetta = f"{rr[0].get('torneo')} · {rr[0]['disciplina']} {rr[0]['genere']}"
+            if max(r["data"] for r in rr) > limite:
+                senza_finale.append(f"{etichetta}: gara in corso, non calcolata")
+                continue
+            senza_finale.append(f"{etichetta}: finale non disputata, calcolata con il Piazzamento")
         atleti = {}
         for r in rr:
             p = persona(r)
@@ -403,10 +425,11 @@ def costruisci_classifiche(righe):
 
 
 def costruisci_sfide(righe):
-    """Speed: ricostruisce le sfide dal campo Dettaglio delle righe 'Eliminatorie'.
-    Restituisce (sfide valide in ordine, conteggi degli esclusi)."""
-    pezzi = defaultdict(list)            # codice della sfida -> partecipanti
-    esclusi = Counter()
+    """Speed: ricostruisce le batterie dal campo Dettaglio delle righe 'Eliminatorie'.
+    Una batteria = tutti gli atleti con lo stesso codice # nella stessa gara e categoria
+    (due atleti, oppure quattro nel formato 2026). Restituisce (batterie valide, esclusi, esempi)."""
+    pezzi = defaultdict(dict)            # (categoria, codice) -> {persona: dati} (un atleta una volta sola)
+    esclusi, esempi = Counter(), defaultdict(list)
     for r in righe:
         if r["disciplina"] != "Speed" or r.get("turno") != "Eliminatorie":
             continue
@@ -414,38 +437,50 @@ def costruisci_sfide(righe):
             m = RE_FASE.match(testo.strip())
             if not m:
                 esclusi["pezzo del Dettaglio illeggibile"] += 1
+                esempi["pezzo del Dettaglio illeggibile"].append(f"{r['player']}: {testo}")
                 continue
             if not m.group("heat"):
                 esclusi["sfida senza codice # (righe scritte prima dell'agente 0.3)"] += 1
                 continue
             punteggio = re.sub(r"\s*\(.*\)$", "", m.group("score")).strip().upper()   # toglie "(WR, PaR)"
-            pezzi[(r["cat"], m.group("heat"))].append({
-                "chiave": persona(r), "nome": r["player"], "noc": r["noc"], "id": r["id"],
+            chiave = persona(r)
+            if chiave in pezzi[(r["cat"], m.group("heat"))]:
+                esclusi["atleta ripetuto nella stessa batteria (contato una volta)"] += 1
+                continue
+            pezzi[(r["cat"], m.group("heat"))][chiave] = {
+                "chiave": chiave, "nome": r["player"], "noc": r["noc"], "id": r["id"],
                 "esito": m.group("esito"), "score": punteggio, "fase": m.group("fase"),
                 "gara": r["gara"], "torneo": r.get("torneo"), "livello": r["livello"], "genere": r["genere"],
-                "data": r["data"]})
-    sfide = []
-    for (cat, heat), p in pezzi.items():
-        if len(p) != 2:
-            esclusi[f"sfida con {len(p)} atleti in Notion (manca l'avversario)"] += 1
+                "data": r["data"]}
+    batterie = []
+    for (cat, heat), dd in pezzi.items():
+        p = list(dd.values())
+        descr = f"{p[0]['torneo']} {p[0]['genere']} {p[0]['fase']} #{heat}: " + ", ".join(
+            f"{x['nome']} {x['score']} {x['esito']}" for x in p)
+        if any(x["score"] == "WILDCARD" for x in p):
+            esclusi["esclusa: WILDCARD"] += 1
             continue
-        vinc = [x for x in p if x["esito"] == "V"]
-        if len(vinc) != 1:
-            esclusi["sfida senza un vincitore unico"] += 1
+        corsi = [x for x in p if x["score"] not in ("DNS", "-", "")]
+        tolti = len(p) - len(corsi)
+        if tolti:
+            esclusi["atleta tolto dalla batteria: DNS o '-' (non ha corso)"] += tolti
+        vinc = [x for x in corsi if x["esito"] == "V"]
+        pers = [x for x in corsi if x["esito"] == "P"]
+        if not vinc or not pers:
+            motivo = ("esclusa: l'avversario non è partito (DNS o '-')" if tolti else
+                      "batteria con un solo atleta in Notion (manca l'avversario)" if len(p) == 1 else
+                      "batteria senza vincitori o senza sconfitti")
+            esclusi[motivo] += 1
+            esempi[motivo].append(descr)
             continue
-        v, s = vinc[0], next(x for x in p if x is not vinc[0])
-        speciali = {v["score"], s["score"]}
-        if speciali & ESITI_ESCLUSI or any(x["score"] in ("", "-") for x in p):
-            motivo = next((e for e in ("WILDCARD", "DNS", "-") if e in speciali), "senza tempo")
-            esclusi[f"esclusa: {motivo}"] += 1
-            continue
-        tipo = next((e for e in ESITI_SCONFITTA if e in speciali), "tempo")
-        sfide.append({"heat": heat, "cat": cat, "gara": v["gara"], "torneo": v["torneo"], "livello": v["livello"],
-                      "genere": v["genere"], "data": v["data"], "fase": v["fase"], "tipo": tipo,
-                      "vincitore": v, "sconfitto": s})
+        tipo = next((e for e in ("FALL", "FALSE START") if any(x["score"] == e for x in pers)), "tempo")
+        x0 = vinc[0]
+        batterie.append({"heat": heat, "cat": cat, "gara": x0["gara"], "torneo": x0["torneo"],
+                         "livello": x0["livello"], "genere": x0["genere"], "data": x0["data"], "fase": x0["fase"],
+                         "tipo": tipo, "atleti": len(corsi), "vincitori": vinc, "sconfitti": pers})
     ordine_fase = {f: i for i, f in enumerate(FASI)}
-    sfide.sort(key=lambda x: (x["data"], x["gara"], ordine_fase[x["fase"]], int(x["heat"])))
-    return sfide, esclusi
+    batterie.sort(key=lambda x: (x["data"], x["gara"], ordine_fase[x["fase"]], int(x["heat"])))
+    return batterie, esclusi, esempi
 
 
 # ====================================================================== CALCOLO ELO
@@ -533,40 +568,54 @@ def calcola_classifiche(classifiche, oggi, k_base=K_CLASSIFICA, usa_coeff=True, 
     return E, prev
 
 
-def calcola_sfide(sfide, oggi, k_base=K_SFIDA, usa_coeff=True, molt_nuovo=MOLT_NUOVO_SF,
+def calcola_sfide(batterie, oggi, k_base=K_SFIDA, usa_coeff=True, molt_nuovo=MOLT_NUOVO_SF,
                   conta_cadute=True, verifica_da=None):
-    """ELO della Speed, sfida dopo sfida (come la scherma)."""
+    """ELO della Speed, batteria dopo batteria (come la scherma).
+
+    Ogni atleta che passa (V) "batte" ogni atleta eliminato (P) della stessa batteria.
+    Peso di ogni confronto per un atleta = 1 / numero di avversari dall'altra parte: così una batteria
+    vale sempre come UNA sfida (con due atleti è l'ELO classico). Tutti i rating si aggiornano insieme,
+    partendo dai valori di prima della batteria."""
     E = {}
     prev = {"n": 0, "giuste": 0.0, "brier": 0.0, "logloss": 0.0}
-    for sf in sfide:
-        if not conta_cadute and sf["tipo"] != "tempo":
+
+    def scheda(x, genere, data):
+        k = ("Speed", genere, x["chiave"])
+        e = E.setdefault(k, nuova_scheda(k, "Speed", genere))
+        e["rating"] = con_inattivita(e["rating"], e["ultima"], data)
+        e["nome"], e["noc"], e["id"] = x["nome"], x["noc"] or e["noc"], x["id"] or e["id"]
+        return e
+
+    for b in batterie:
+        if not conta_cadute and b["tipo"] != "tempo":
             continue
-        coeff = COEFF_GARA[sf["livello"]] if usa_coeff else 1.0
-        sch = []
-        for x in (sf["vincitore"], sf["sconfitto"]):
-            k = ("Speed", sf["genere"], x["chiave"])
-            e = E.setdefault(k, nuova_scheda(k, "Speed", sf["genere"]))
-            e["rating"] = con_inattivita(e["rating"], e["ultima"], sf["data"])
-            e["nome"], e["noc"], e["id"] = x["nome"], x["noc"] or e["noc"], x["id"] or e["id"]
-            sch.append(e)
-        v, s = sch
-        p = atteso(v["rating"], s["rating"])                   # probabilità che vinca chi ha vinto
-        if verifica_da and sf["data"] >= verifica_da and v["n"] >= SOGLIE_SF[0] and s["n"] >= SOGLIE_SF[0]:
-            prev["n"] += 1
-            prev["giuste"] += 1 if p > 0.5 else (0.5 if p == 0.5 else 0)
-            prev["brier"] += (1 - p) ** 2
-            prev["logloss"] += -math.log(max(p, 1e-9))
-        kv = k_base * coeff * (molt_nuovo if v["n"] < PRIME_SFIDE else 1.0)
-        ks = k_base * coeff * (molt_nuovo if s["n"] < PRIME_SFIDE else 1.0)
-        v["rating"] += kv * (1 - p)
-        s["rating"] -= ks * (1 - p)
-        for e, vinta in ((v, True), (s, False)):
+        coeff = COEFF_GARA[b["livello"]] if usa_coeff else 1.0
+        V = [scheda(x, b["genere"], b["data"]) for x in b["vincitori"]]
+        P = [scheda(x, b["genere"], b["data"]) for x in b["sconfitti"]]
+        prima = {id(e): e["rating"] for e in V + P}             # rating PRIMA della batteria
+        if verifica_da and b["data"] >= verifica_da:
+            for v in V:
+                for s_ in P:
+                    if v["n"] >= SOGLIE_SF[0] and s_["n"] >= SOGLIE_SF[0]:
+                        p = atteso(prima[id(v)], prima[id(s_)])
+                        prev["n"] += 1
+                        prev["giuste"] += 1 if p > 0.5 else (0.5 if p == 0.5 else 0)
+                        prev["brier"] += (1 - p) ** 2
+                        prev["logloss"] += -math.log(max(p, 1e-9))
+        delta = {}
+        for gruppo, avversari, risultato in ((V, P, 1.0), (P, V, 0.0)):
+            for e in gruppo:
+                k = k_base * coeff * (molt_nuovo if e["n"] < PRIME_SFIDE else 1.0)
+                somma = sum(risultato - atteso(prima[id(e)], prima[id(a)]) for a in avversari)
+                delta[id(e)] = k * somma / len(avversari)
+        for e, vinta in [(e, True) for e in V] + [(e, False) for e in P]:
+            e["rating"] = prima[id(e)] + delta[id(e)]
             e["n"] += 1
-            e["gare"].add(sf["gara"])
-            e["ultima"] = sf["data"]
+            e["gare"].add(b["gara"])
+            e["ultima"] = b["data"]
             e["max"] = max(e["max"], e["rating"])
             e["vittorie" if vinta else "sconfitte"] += 1
-            e["storico"].append([sf["data"], round(e["rating"]), sf["cat"], sf["fase"], "V" if vinta else "P"])
+            e["storico"].append([b["data"], round(e["rating"]), b["cat"], b["fase"], "V" if vinta else "P"])
     for e in E.values():
         e["elo"] = con_inattivita(e["rating"], e["ultima"], oggi.isoformat())
         e["livello"] = ("nascosto" if e["n"] < SOGLIE_SF[0] or len(e["gare"]) < GARE_MINIME_SF else
@@ -808,16 +857,19 @@ def main():
     log(f"Righe usate: {len(righe)}")
     for motivo, n in scarti.most_common():
         log(f"  escluse {n}: {motivo}")
-    classifiche, senza_finale, senza_piazz = costruisci_classifiche(righe)
+    classifiche, senza_finale, senza_piazz = costruisci_classifiche(righe, oggi)
     log(f"\nBoulder e Lead: {len(classifiche)} classifiche (gara × disciplina × genere), "
         f"{sum(len(c['atleti']) for c in classifiche)} piazzamenti; righe senza Piazzamento: {senza_piazz}")
     for s in senza_finale[:20]:
-        log(f"  · senza Finale (gara non conclusa, non calcolata): {s}")
-    sfide, esclusi = costruisci_sfide(righe)
-    log(f"Speed: {len(sfide)} sfide valide · per tipo: "
-        + ", ".join(f"{k} {v}" for k, v in Counter(s['tipo'] for s in sfide).most_common()))
+        log(f"  · senza Finale: {s}")
+    sfide, esclusi, esempi = costruisci_sfide(righe)
+    log(f"Speed: {len(sfide)} batterie valide · per numero di atleti: "
+        + ", ".join(f"{k} atleti {v}" for k, v in sorted(Counter(s['atleti'] for s in sfide).items()))
+        + " · per esito: " + ", ".join(f"{k} {v}" for k, v in Counter(s['tipo'] for s in sfide).most_common()))
     for motivo, n in esclusi.most_common():
         log(f"  non usate {n}: {motivo}")
+        for es in esempi.get(motivo, [])[:5]:
+            log(f"      es. {es}")
 
     # 3. calcolo
     E_cl, prev_cl = calcola_classifiche(classifiche, oggi, verifica_da=DATA_VERIFICA)
@@ -833,7 +885,7 @@ def main():
     log(f"BONTÀ DELLE PREVISIONI (gare dal {DATA_VERIFICA}, atleti già con un ELO mostrabile)")
     log("=" * 78)
     log(f"  Boulder e Lead, regole decise (K {K_CLASSIFICA}): {testo_previsioni(prev_cl)}")
-    for nome, opz in [("K 64", dict(k_base=64)), ("K 128", dict(k_base=128)),
+    for nome, opz in [("K 96", dict(k_base=96)), ("K 160", dict(k_base=160)),
                       ("senza coefficienti gara", dict(usa_coeff=False)),
                       ("senza moltiplicatore nuovi", dict(molt_nuovo=1.0))]:
         _, p = calcola_classifiche(classifiche, oggi, verifica_da=DATA_VERIFICA, **opz)
@@ -868,7 +920,7 @@ def main():
 
     stampa_classifiche(E)
     salva_json(E, P, esiti, classifiche, sfide, oggi)
-    log(f"\n{FILE_JSON.name}: {len(E)} voci, {len(classifiche)} classifiche, {len(sfide)} sfide")
+    log(f"\n{FILE_JSON.name}: {len(E)} voci, {len(classifiche)} classifiche, {len(sfide)} batterie Speed")
 
     if solo_prova:
         log("\nProva terminata: non è stato scritto nulla su Notion.")

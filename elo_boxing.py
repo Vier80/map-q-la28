@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """ELO Boxing (scheda 66) – repo map-q-la28
 
+Versione 0.3 (02/12/2026): legge da Athletes anche "🥊WB" (formula, solo lettura) e lo mette nel
+json della pagina (chiave "wb"), per il grafico «ELO e WB a confronto» di boxing-performance.html.
 Versione 0.2 (02/12/2026): riconoscimento dei pugili migliorato dopo la prima prova su GitHub
 (nomi contenuti risolti in ordine, ENG/SCO/WAL = GBR, lettere con spazi diversi, iniziali).
 Versione 0.1 (02/12/2026): regole decise da Gualtiero il 02/12/2026.
@@ -26,7 +28,7 @@ Che cosa fa
    statistiche, salva i CSV e boxing-performance.json negli Artifacts.
 7. Nel lancio vero scrive in Athletes SOLO "ELO Box" (e solo per gli abbinati) e salva
    boxing-performance.json per la pagina (il workflow lo mette nel repository).
-8. Per la pagina legge da Athletes anche "WON 🔺" (formula), "🎟️Pass LA28" e "DOB" (solo lettura).
+8. Per la pagina legge da Athletes anche "🥊WB" e "WON 🔺" (formule), "🎟️Pass LA28" e "DOB" (solo lettura).
 
 REGOLA FONDAMENTALE (README regola 10): nessuna operazione su Athletes elimina dati.
 La funzione `aggiorna_riga` blocca qualsiasi colonna diversa da "ELO Box".
@@ -57,7 +59,7 @@ from pathlib import Path
 
 AVVIO = time.monotonic()
 CARTELLA = Path(__file__).resolve().parent
-VERSIONE = "0.2"
+VERSIONE = "0.3"
 
 # ====================================================================== IMPOSTAZIONI
 NOTION_VERSION = "2025-09-03"   # stessa versione degli altri script del repo map-q-la28
@@ -72,8 +74,8 @@ COL_B = {"uid": "ID univoco", "p1": "Player 1", "p2": "Player 2", "noc1": "NOC 1
 # Proprietà di Athletes (nomi ESATTI). "ELO Box" creata da Claude il 02/12/2026 (scheda 66).
 COL_A = {"nome": "Cognome e Nome", "sport": "Sport", "noc": "NOC", "disc": "Disciplina",
          "elo": "ELO Box",
-         # solo lettura, per la pagina: indice WON, qualificazione certa, data di nascita
-         "won": "WON 🔺", "pass": "🎟️Pass LA28", "dob": "DOB"}
+         # solo lettura, per la pagina: punti World Boxing, indice WON, qualificazione certa, data di nascita
+         "wb": "🥊WB", "won": "WON 🔺", "pass": "🎟️Pass LA28", "dob": "DOB"}
 COLONNE_NUOVE_A = {"ELO Box"}                # se manca: in prova solo un avviso, nel lancio vero stop
 SPORT_ATHLETES = "Boxing"                    # valore di Sport in Athletes (verificato il 02/12/2026: 793 righe)
 SCRIVIBILI_SEMPRE = {"ELO Box"}              # valore calcolato, appartiene allo script
@@ -298,7 +300,7 @@ def leggi_athletes():
         atleti.append({"page": pg["id"].replace("-", ""), "nome": valore(p.get(COL_A["nome"])) or "",
                        "noc": valore(p.get(COL_A["noc"])) or "", "disc": valore(p.get(COL_A["disc"])) or [],
                        "elo": valore(p.get(COL_A["elo"])) if COL_A["elo"] in props else None,
-                       "won": valore(p.get(COL_A["won"])), "q": valore(p.get(COL_A["pass"])) == "Q",
+                       "wb": valore(p.get(COL_A["wb"])), "won": valore(p.get(COL_A["won"])), "q": valore(p.get(COL_A["pass"])) == "Q",
                        "dob": valore(p.get(COL_A["dob"])) or ""})
     return atleti, nuove_mancanti, bandiere
 
@@ -934,6 +936,8 @@ def salva_performance(A, info, esiti, incontri, chiave_persona, per_page, bandie
             riga = per_page[e["page"]]
             if isinstance(riga.get("won"), (int, float)):
                 x["won"] = round(riga["won"], 2)
+            if isinstance(riga.get("wb"), (int, float)):   # 0.3: punti World Boxing (formula 🥊WB)
+                x["wb"] = round(riga["wb"], 2)
             if riga.get("q"):
                 x["q"] = 1
             anni = eta(riga.get("dob"), oggi)

@@ -13,7 +13,10 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&family=Lora:ital,wght@0,700;1,500&display=swap">
 <style>
 /* =====================================================================================
-   home.html · versione 1.9 (30/11/2026) · homepage del progetto LA28
+   home.html · versione 2.0 (02/12/2026) · homepage del progetto LA28
+   2.0: aggiunta la pagina delle performance del pugilato (boxing-performance.html, scheda 66),
+        sezione «Performance»: ELO Boxing, ELO e WB a confronto, mappa dei piazzamenti e testa a testa.
+        Nella vista «Per sport» compare la riga «Boxing».
    1.9: aggiunta la pagina dei risultati della lotta (wrestling-risultati.html, scheda 63),
    1.8: aggiunta la pagina delle performance del taekwondo (taekwondo-performance.html, scheda 62),
         sezione «Performance»: ELO World Taekwondo, mappa dei piazzamenti e testa a testa.
@@ -266,7 +269,7 @@ footer { color: var(--testo-3); font-size: 13px; margin-top: 16px; padding: 0 6p
   <div><span class="pillola risultati">Risultati</span><br>Tornei incontro per incontro, con il tabellone ufficiale ad albero.</div>
   <div><span class="pillola performance">Performance</span><br>Indici personali (WON, ELO, PTS, FEN) calcolati dai risultati in Notion.</div>
 </section>
-<footer>Sito <a href="https://vier80.github.io/map-q-la28/">vier80.github.io/map-q-la28</a> · elenco delle pagine aggiornato al 30/11/2026 ·
+<footer>Sito <a href="https://vier80.github.io/map-q-la28/">vier80.github.io/map-q-la28</a> · elenco delle pagine aggiornato al 02/12/2026 ·
   il pallino verde vuol dire che la pagina risponde online in questo momento.</footer>
 </div>
 <div class="avviso" id="avviso"></div>
@@ -334,6 +337,8 @@ const PAGINE = [
 
   // ---- performance
   { file: "badminton-performance.html",    titolo: "Badminton · performance",    descr: "Indice WON ed ELO, 5 specialità",                    sezione: "performance", sport: "Badminton",    icona: "🏸" },
+  // NOVITÀ 2.0 (02/12/2026, scheda 66): performance del pugilato (ELO Boxing)
+  { file: "boxing-performance.html",       titolo: "Boxing · performance",       descr: "ELO, punti WB, piazzamenti e testa a testa",         sezione: "performance", sport: "Boxing",       icona: "🥊" },
   { file: "judo-performance.html",         titolo: "Judo · performance",         descr: "Indice WON ed ELO",                                  sezione: "performance", sport: "Judo",         icona: "🥋" },
   { file: "wrestling-performance.html",    titolo: "Lotta · performance",        descr: "Statistiche incontro per incontro e testa a testa",  sezione: "performance", sport: "Lotta",        icona: "🤼" },
   { file: "pentathlon-performance.html",   titolo: "Pentathlon · performance",   descr: "Indice PTS",                                         sezione: "performance", sport: "Pentathlon",   icona: "🏅" },

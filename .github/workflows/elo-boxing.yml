@@ -1,0 +1,94 @@
+name: ELO Boxing
+
+# Repo map-q-la28, file .github/workflows/elo-boxing.yml
+# Versione 1 del 02/12/2026 (scheda 66).
+# Parte in due modi:
+#   - a mano: Actions -> ELO Boxing -> Run workflow (con la spunta "Solo prova" = nessuna scrittura);
+#   - dall'agente boxing (repo agente-boxing, workflow boxing.yml 3) dopo ogni caricamento del CSV,
+#     con solo_prova = false.
+# Nel lancio vero scrive "ELO Box" in Athletes, salva boxing-performance.json nel repository
+# (servirà alla pagina boxing-performance.html) e avvia «Aggiorna mappa LA28».
+on:
+  workflow_dispatch:
+    inputs:
+      solo_prova:
+        description: "Solo prova: calcola l'ELO e prepara gli elenchi, senza scrivere su Notion"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write          # serve per salvare boxing-performance.json nel repository (solo nel lancio vero)
+  actions: write           # serve per avviare «Aggiorna mappa LA28» alla fine
+
+# due calcoli contemporanei scriverebbero due volte in Athletes: il secondo aspetta il primo
+concurrency:
+  group: elo-boxing
+  cancel-in-progress: false
+
+jobs:
+  elo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Calcola l'ELO (e, se non è una prova, scrive in Athletes)
+        env:
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+          DRY_RUN: ${{ inputs.solo_prova }}
+          TEMPO_MAX_MINUTI: "50"
+        # lo script scrive da solo il rapporto in rapporto_elo_boxing.txt
+        run: python -u elo_boxing.py
+
+      - name: Conserva rapporto, elenchi e dati della pagina (Artifacts in fondo alla pagina del lancio)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: elo-boxing
+          path: |
+            rapporto_elo_boxing.txt
+            boxing_elo_abbinati.csv
+            boxing_elo_da_creare.csv
+            boxing_elo_incerti.csv
+            boxing_elo_identita.csv
+            boxing-performance.json
+          if-no-files-found: ignore
+
+      - name: Salva boxing-performance.json nel repository (solo nel lancio vero)
+        id: salva
+        # "always()" = anche se lo script ha avuto qualche errore di scrittura in Notion: il json è comunque valido
+        if: always() && format('{0}', inputs.solo_prova) == 'false'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add boxing-performance.json 2>/dev/null || true
+          if git diff --cached --quiet; then
+            echo "boxing-performance.json invariato"
+            echo "salvato=0" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git commit -m "Aggiorna l'ELO del pugilato"
+          # il workflow della mappa salva file ogni 15 minuti: prima di salvare prendo le sue modifiche
+          for tentativo in 1 2 3; do
+            if git pull --rebase && git push; then
+              echo "salvato=1" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "Non sono riuscito a salvare boxing-performance.json"
+          exit 1
+
+      - name: Ripubblica subito il sito (avvia «Aggiorna mappa LA28»)
+        if: steps.salva.outputs.salvato == '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh workflow run aggiorna.yml --repo "${{ github.repository }}"; then
+            echo "Ho avviato «Aggiorna mappa LA28»: il sito si aggiorna in pochi minuti."
+          else
+            echo "ATTENZIONE: non sono riuscito ad avviare «Aggiorna mappa LA28»: lancialo a mano da Actions."
+          fi

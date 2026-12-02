@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """ELO Boxing (scheda 66) – repo map-q-la28
 
+Versione 0.2 (02/12/2026): riconoscimento dei pugili migliorato dopo la prima prova su GitHub
+(nomi contenuti risolti in ordine, ENG/SCO/WAL = GBR, lettere con spazi diversi, iniziali).
 Versione 0.1 (02/12/2026): regole decise da Gualtiero il 02/12/2026.
 
 Che cosa fa
@@ -55,7 +57,7 @@ from pathlib import Path
 
 AVVIO = time.monotonic()
 CARTELLA = Path(__file__).resolve().parent
-VERSIONE = "0.1"
+VERSIONE = "0.2"
 
 # ====================================================================== IMPOSTAZIONI
 NOTION_VERSION = "2025-09-03"   # stessa versione degli altri script del repo map-q-la28
@@ -365,6 +367,19 @@ def codice_noc(valore_noc):
     return m.group(1) if m else ""
 
 
+def nazione_base(noc):
+    """Nazione «di confronto»: IBN-IND -> IND, ENG/SCO/WAL/NIR/GGY… -> GBR, il resto com'è."""
+    p = paese_iba(noc)
+    if p:
+        return p
+    return "GBR" if noc in NAZIONI_BRITANNICHE else noc
+
+
+def lettere(chiave):
+    """'CHOL MI PANG' e 'CHOLMI PANG' -> stesse lettere (in ordine alfabetico, senza spazi)."""
+    return "".join(sorted(chiave.replace(" ", "")))
+
+
 def paese_iba(noc):
     """Squadre neutrali IBA: 'IBN-IND' -> 'IND', 'IBA-MGL' -> 'MGL'. Per i codici senza paese
     ('IBA-PRO', 'IBA-PRO-2') o tagliati nel PDF ('IBA-M', 'IBN-I') restituisce None."""
@@ -379,9 +394,18 @@ def simile(x, y):
 def contenuto(corte, lunghe):
     """Tutte le parole del nome più corto (almeno 2) stanno in quello più lungo; l'ultima può essere
     troncata ('ANDR' dentro 'ANDRES'). Es. 'ROSENOV Radoslav' dentro 'ROSENOV Radoslav Simeonov'."""
-    if len(corte) < 2 or len(corte) >= len(lunghe):
+    if len(corte) < 2 or len(corte) > len(lunghe) or corte == lunghe:
         return False
-    return all(any(x == y or (len(x) >= 4 and y.startswith(x)) for y in lunghe) for x in corte)
+    # ogni parola del nome corto: uguale, inizio di una parola lunga (almeno 4 lettere, 'SEWON' in
+    # 'SEWONRETS'), oppure un'iniziale ('Q' per 'QUINCY'); due parole non possono usare la stessa
+    usate = set()
+    for x in sorted(corte, key=len, reverse=True):
+        trovata = next((j for j, y in enumerate(lunghe) if j not in usate and
+                        (x == y or (len(x) >= 4 and y.startswith(x)) or (len(x) == 1 and y.startswith(x)))), None)
+        if trovata is None:
+            return False
+        usate.add(trovata)
+    return any(len(x) > 1 for x in corte)
 
 
 # ====================================================================== RICONOSCIMENTO PUGILI
@@ -413,8 +437,11 @@ def riconosci_atleti(incontri):
       3. i rifugiati (EOR, BRT…), le nazioni britanniche (ENG, SCO, WAL, NIR…) e i codici IBA
          senza paese (IBA-PRO, IBA-M…) con l'UNICO altro NOC di quel nome;
     e, con la STESSA nazione:
-      4. il nome più corto (almeno 2 parole) contenuto nel più lungo ('ROSENOV Radoslav' dentro
-         'ROSENOV Radoslav Simeonov'), se quel nome corto ha una sola possibilità.
+      4. le stesse lettere con spazi diversi ('PANG Chol Mi' / 'PANG Cholmi');
+      5. il nome più corto (almeno 2 parole) contenuto nel più lungo ('ROSENOV Radoslav' dentro
+         'ROSENOV Radoslav Simeonov', 'OKAZAWA Sewonrets Q. M.' dentro 'OKAZAWA Sewonrets Quincy
+         Mensah'), se quel nome corto ha una sola possibilità.
+    Per le regole 4 e 5 la nazione si confronta «di base»: IBN-IND = IND, ENG/SCO/WAL/NIR = GBR.
     Tutti gli altri cambi di NOC restano separati (cambi di nazionalità o omonimi) e finiscono nel
     rapporto. Restituisce (persona per pezzo, info per persona).
     """
@@ -444,17 +471,34 @@ def riconosci_atleti(incontri):
             for s in speciali:
                 g.unisci((gen, nome, next(iter(altri))), (gen, nome, s))
 
-    # regola 4: nomi contenuti uno nell'altro, stessa nazione (dopo le regole 1-3)
+    # regole 4 e 5, nella stessa nazione «di confronto» (IBN-IND = IND, ENG/SCO/WAL = GBR):
+    #   4. stesse lettere con spazi diversi ('PANG Chol Mi' / 'PANG Cholmi'), almeno 8 lettere;
+    #   5. nome contenuto nel più lungo, se c'è UNA sola persona possibile. Si parte dai nomi più
+    #      lunghi e si ripete finché si trova qualcosa: così prima si uniscono tra loro le scritture
+    #      lunghe ('DELGADO Scarlett Savannah' e '... Savannah Rene') e poi quella corta
+    #      ('SCARLETT DELGADO').
     per_nazione = defaultdict(list)
     for pezzo in list(g.padre):
         gen, nome, noc = pezzo
-        per_nazione[(gen, paese_iba(noc) or noc)].append(pezzo)
+        per_nazione[(gen, nazione_base(noc))].append(pezzo)
     for pezzi in per_nazione.values():
-        for corto in pezzi:
-            pc = corto[1].split()
-            lunghi = {g.trova(p) for p in pezzi if p != corto and contenuto(pc, p[1].split())}
-            if len(lunghi) == 1:
-                g.unisci(next(iter(lunghi)), corto)
+        per_lettere = defaultdict(list)
+        for p in pezzi:
+            if len(p[1].replace(" ", "")) >= 8:
+                per_lettere[lettere(p[1])].append(p)
+        for gruppo in per_lettere.values():
+            for p in gruppo[1:]:
+                g.unisci(gruppo[0], p)
+        pezzi.sort(key=lambda p: (-len(p[1].split()), p))
+        cambiato = True
+        while cambiato:
+            cambiato = False
+            for corto in pezzi:
+                pc = corto[1].split()
+                lunghi = {g.trova(p) for p in pezzi if g.trova(p) != g.trova(corto) and contenuto(pc, p[1].split())}
+                if len(lunghi) == 1:
+                    g.unisci(next(iter(lunghi)), corto)
+                    cambiato = True
 
     persone = defaultdict(lambda: {"pezzi": set(), "nomi": Counter()})
     for pezzo in list(g.padre):

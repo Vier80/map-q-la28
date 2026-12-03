@@ -1,10 +1,13 @@
 name: ELO Sport Climbing
 
 # Repo map-q-la28, file .github/workflows/elo-sportclimbing.yml
-# Versione 1 del 2/12/2026 (scheda 64 §10).
+# Versione 2 del 2/12/2026 (scheda 64 §10 e §11).
 # Parte a mano: Actions -> ELO Sport Climbing -> Run workflow.
-# Per ora NON salva json nel repository e NON ripubblica il sito: la pagina
-# sportclimbing-performance.html arriverà nella sessione 4.
+# NOVITÀ della versione 2 (come il taekwondo):
+#   - salva nel repository sportclimbing-performance.json, il file della pagina sportclimbing-performance.html
+#     (solo nel lancio vero);
+#   - alla fine avvia «Aggiorna mappa LA28», così il sito si ripubblica subito con i dati nuovi;
+#   - negli Artifacts c'è anche sportclimbing_raw.json (i dati letti da Notion, utili a Claude per i collaudi).
 on:
   workflow_dispatch:
     inputs:
@@ -12,6 +15,10 @@ on:
         description: "Solo prova: calcola l'ELO e prepara gli elenchi, senza scrivere su Notion"
         type: boolean
         default: true
+
+permissions:
+  contents: write          # serve per salvare sportclimbing-performance.json nel repository (solo nel lancio vero)
+  actions: write           # serve per avviare «Aggiorna mappa LA28» alla fine
 
 # due calcoli contemporanei scriverebbero due volte in Athletes: il secondo aspetta il primo
 concurrency:
@@ -47,4 +54,43 @@ jobs:
             sportclimbing_elo_da_creare.csv
             sportclimbing_elo_incerti.csv
             sportclimbing-elo.json
+            sportclimbing-performance.json
+            sportclimbing_raw.json
           if-no-files-found: ignore
+
+      - name: Salva sportclimbing-performance.json nel repository (solo nel lancio vero)
+        id: salva
+        # "always()" = anche se lo script ha avuto qualche errore di scrittura in Notion: il json è comunque valido
+        if: always() && format('{0}', inputs.solo_prova) == 'false'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add sportclimbing-performance.json 2>/dev/null || true
+          if git diff --cached --quiet; then
+            echo "sportclimbing-performance.json invariato"
+            echo "salvato=0" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git commit -m "Aggiorna l'ELO e la pagina dell'arrampicata"
+          # il workflow della mappa salva file ogni 15 minuti: prima di salvare prendo le sue modifiche
+          for tentativo in 1 2 3; do
+            if git pull --rebase && git push; then
+              echo "salvato=1" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "Non sono riuscito a salvare sportclimbing-performance.json"
+          exit 1
+
+      - name: Ripubblica subito il sito (avvia «Aggiorna mappa LA28»)
+        # solo se il json è stato davvero salvato; un workflow_dispatch si può avviare con il token del workflow stesso
+        if: steps.salva.outputs.salvato == '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh workflow run aggiorna.yml --repo "${{ github.repository }}"; then
+            echo "Ho avviato «Aggiorna mappa LA28»: la pagina si aggiorna in pochi minuti."
+          else
+            echo "ATTENZIONE: non sono riuscito ad avviare «Aggiorna mappa LA28»: lancialo a mano da Actions."
+          fi

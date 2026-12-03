@@ -1,5 +1,11 @@
 #!/usr/bin/env python3
-"""ELO Sport Climbing (scheda 64, sessione 3) – repo map-q-la28 · versione 0.2.1 del 2/12/2026
+"""ELO Sport Climbing (scheda 64, sessioni 3 e 4) – repo map-q-la28 · versione 0.3 del 2/12/2026
+
+Novità della 0.3 (sessione 4, pagina sportclimbing-performance.html): scrive anche
+sportclimbing-performance.json, il file COMPATTO letto dalla pagina (atleti con l'ELO di ogni disciplina,
+piazzamenti in tutte le gare, batterie Speed, miglior tempo Speed, WON, Q LA28 ed età dal db Athletes,
+bandiere dalle opzioni di NOC). Da Athletes legge in più, SOLO IN LETTURA, «WON 🔺», «🎟️Pass LA28» e «DOB».
+Il calcolo dell'ELO non cambia.
 
 Novità della 0.2.1: K di Boulder e Lead 128 invece di 96 (decisione di Gualtiero del 2/12/2026, dopo la
 Solo prova: favorito davanti 81,2% contro 81,0%, Brier 0,149 contro 0,158). Varianti di confronto K 96 e K 160.
@@ -75,7 +81,7 @@ import urllib.request
 from collections import Counter, defaultdict
 from pathlib import Path
 
-VERSIONE = "0.2.1"
+VERSIONE = "0.3"
 AVVIO = time.monotonic()
 CARTELLA = Path(__file__).resolve().parent
 
@@ -138,6 +144,7 @@ LIMITE_NOTION = 10000
 TEMPO_MAX_MINUTI = float(os.getenv("TEMPO_MAX_MINUTI", "").strip() or 165)
 
 FILE_JSON = CARTELLA / "sportclimbing-elo.json"
+FILE_PAGINA = CARTELLA / "sportclimbing-performance.json"   # 0.3: per sportclimbing-performance.html
 FILE_RAW = CARTELLA / "sportclimbing_raw.json"
 FILE_RAPPORTO = CARTELLA / "rapporto_elo_sportclimbing.txt"
 CSV_ABBINATI = CARTELLA / "sportclimbing_elo_abbinati.csv"
@@ -206,6 +213,9 @@ def valore(p):
         return [x["name"] for x in p["multi_select"]]
     if t == "date":
         return ((p["date"] or {}).get("start") or "")[:10]
+    if t == "formula":                       # 0.3: es. «WON 🔺» di Athletes
+        f = p.get("formula") or {}
+        return f.get(f.get("type"))
     return None
 
 
@@ -261,6 +271,12 @@ def leggi_athletes():
     if mancanti:
         sys.exit(f'ERRORE: nel db Athletes non trovo le colonne: {", ".join(mancanti)}')
     presenti = [c for c in [COL_ID] + list(COL_ELO.values()) if c in props]
+    # 0.3: bandiere dalle opzioni del select NOC ("🇮🇹ITA" -> {"ITA": "🇮🇹"})
+    bandiere = {}
+    for o in (props[COL_A["noc"]].get("select") or {}).get("options", []):
+        m = re.match(r"^(\W+?)([A-Z]{3})$", o.get("name", "").strip())
+        if m:
+            bandiere.setdefault(m.group(2), m.group(1))
     atleti = []
     for pg in interroga(DS_ATHLETES, {"property": COL_A["sport"], "select": {"equals": SPORT_ATHLETES}},
                         f"Athletes, Sport = {SPORT_ATHLETES}"):
@@ -269,8 +285,10 @@ def leggi_athletes():
                        "noc": valore(p.get(COL_A["noc"])) or "", "disc": valore(p.get(COL_A["disc"])) or [],
                        "id": (valore(p.get(COL_ID)) or "").strip() if COL_ID in props else "",
                        "elo": {d: valore(p.get(c)) for d, c in COL_ELO.items() if c in props},
-                       "pass": valore(p.get("🎟️Pass LA28")) or ""})
-    return atleti, presenti
+                       "pass": valore(p.get("🎟️Pass LA28")) or "",
+                       # 0.3: solo lettura, per la pagina
+                       "won": valore(p.get("WON 🔺")), "dob": valore(p.get("DOB")) or ""})
+    return atleti, presenti, bandiere
 
 
 def aggiorna_riga(atleta, nuovi):
@@ -825,6 +843,132 @@ def salva_json(E, P, esiti, classifiche, sfide, oggi):
     FILE_JSON.write_text(json.dumps(dati, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
 
+def salva_pagina(righe, E, P, esiti, batterie, athletes, bandiere, oggi):
+    """sportclimbing-performance.json (0.3): il file COMPATTO di sportclimbing-performance.html.
+
+    Chiavi corte per tenerlo leggero sul telefono:
+      gare[i]  = [nome, livello, data]                       (una per gara, in ordine di data)
+      atleti[k]: n nome «COGNOME Nome», c NOC, g "U"/"D", won (WON 🔺), q 1 = Q LA28, e età,
+                 bt miglior tempo Speed (secondi), d = {"B"/"L"/"S": ELO della disciplina}
+                 ELO della disciplina: v ELO, x massimo, l "s"/"p"/"h" (stabile, provvisorio, non mostrato),
+                 n prove (gare per B e L, batterie per S), ng gare, w vittorie e s sconfitte (solo S),
+                 u ultima gara, st [[gara, ELO dopo la gara], ...]
+      pz[j]    = [atleta, gara, disciplina "B"/"L"/"S", piazzamento, turno raggiunto]
+                 turno: "Q" qualifica, "S" semifinale, "F" finale (B e L);
+                        Speed: "Q" o la fase raggiunta nelle eliminatorie ("1/16" … "1/2", "F3", "F")
+      bat[j]   = [gara, fase, [[atleta, 1 = passa / 0 = eliminato, tempo o esito], ...]]   (batterie Speed)
+    """
+    codice = {"Boulder": "B", "Lead": "L", "Speed": "S"}
+    fase_breve = {"Finale 3° posto": "F3", "Finale": "F"}
+    # --- gare (una per evento), in ordine di data
+    info_gara = {}
+    for r in righe:
+        g = info_gara.setdefault(r["gara"], [r.get("torneo") or r["gara"], r["livello"], r["data"]])
+        g[2] = max(g[2], r["data"])
+    ordine_gare = sorted(info_gara, key=lambda g: (info_gara[g][2], g))
+    idx_gara = {g: i for i, g in enumerate(ordine_gare)}
+    # --- persone: tutte quelle presenti nelle righe (anche senza ELO)
+    persone = {}
+    for r in righe:
+        k = persona(r)
+        p = persone.setdefault(k, {"nomi": Counter(), "noc": r["noc"], "ultima": "", "g": r["genere"]})
+        p["nomi"][r["player"]] += 1
+        if r["data"] >= p["ultima"]:
+            p["ultima"], p["noc"] = r["data"], r["noc"] or p["noc"]
+    chiavi = sorted(persone)
+    idx = {k: i for i, k in enumerate(chiavi)}
+    # --- dati di Athletes (solo per gli abbinati)
+    per_page = {a["page"]: a for a in athletes}
+    def eta(dob):
+        try:
+            d = dt.date.fromisoformat(dob[:10])
+        except (TypeError, ValueError):
+            return None
+        return oggi.year - d.year - ((oggi.month, oggi.day) < (d.month, d.day))
+    # --- piazzamenti: uno per atleta, gara e disciplina (turno più avanzato, piazzamento migliore)
+    rango = {"Qualifica": 0, "Semifinale": 1, "Finale": 2, "Eliminatorie": 1}
+    ordine_fase = {f: i for i, f in enumerate(FASI)}
+    pz, miglior_tempo = {}, {}
+    for r in righe:
+        k, d = persona(r), codice[r["disciplina"]]
+        chiave = (k, r["gara"], d)
+        x = pz.setdefault(chiave, {"pos": None, "rango": -1, "turno": "Q"})
+        if isinstance(r.get("piazzamento"), (int, float)):
+            x["pos"] = int(r["piazzamento"]) if x["pos"] is None else min(x["pos"], int(r["piazzamento"]))
+        t = r.get("turno") or ""
+        if rango.get(t, -1) > x["rango"]:
+            x["rango"] = rango[t]
+            x["turno"] = {"Semifinale": "S", "Finale": "F"}.get(t, "Q")
+        if d == "S":
+            # miglior tempo Speed: punteggio della qualifica e tempi delle batterie
+            tempi = [r.get("score") or ""]
+            if t == "Eliminatorie":
+                fasi = []
+                for testo in (r.get("dettaglio") or "").split(" · "):
+                    m = RE_FASE.match(testo.strip())
+                    if m:
+                        fasi.append(m.group("fase"))
+                        tempi.append(m.group("score"))
+                if fasi:
+                    ultima = max(fasi, key=lambda f: ordine_fase[f])
+                    x["turno"] = fase_breve.get(ultima, ultima)
+            for tm in tempi:
+                m = re.match(r"^\s*(\d+(?:[.,]\d+)?)", str(tm))
+                if m:
+                    v = float(m.group(1).replace(",", "."))
+                    if 3 < v < 30 and (k not in miglior_tempo or v < miglior_tempo[k]):
+                        miglior_tempo[k] = v
+    righe_pz = sorted(([idx[k], idx_gara[g], d, x["pos"], x["turno"]] for (k, g, d), x in pz.items()),
+                      key=lambda z: (z[1], z[2], z[3] or 999))
+    # --- batterie Speed
+    bat = [[idx_gara[b["gara"]], fase_breve.get(b["fase"], b["fase"]),
+            [[idx[x["chiave"]], 1, x["score"]] for x in b["vincitori"]] +
+            [[idx[x["chiave"]], 0, x["score"]] for x in b["sconfitti"]]] for b in batterie]
+    # --- atleti
+    livelli = {"stabile": "s", "provvisorio": "p", "nascosto": "h"}
+    voci = []
+    for k in chiavi:
+        p = persone[k]
+        v = {"n": p["nomi"].most_common(1)[0][0], "c": p["noc"], "g": "U" if p["g"] == "Men" else "D", "d": {}}
+        for disc in DISCIPLINE:
+            e = E.get((disc, p["g"], k))
+            if not e:
+                continue
+            st = {}
+            for passo in e["storico"]:                    # un punto per gara: il valore dopo l'ultima prova
+                gara = passo[2].split("|")[0]
+                st[idx_gara[gara]] = passo[1]
+            dd = {"v": round(e["elo"]), "x": round(e["max"]), "l": livelli[e["livello"]], "n": e["n"],
+                  "ng": len(e["gare"]), "u": e["ultima"], "st": sorted([g, val] for g, val in st.items())}
+            if disc == "Speed":
+                dd["w"], dd["s"] = e["vittorie"], e["sconfitte"]
+            v["d"][codice[disc]] = dd
+        if k in miglior_tempo:
+            v["bt"] = miglior_tempo[k]
+        pagina = per_page.get(esiti.get(k, {}).get("page") or "")
+        if pagina:
+            if isinstance(pagina.get("won"), (int, float)):
+                v["won"] = round(pagina["won"], 2)
+            if pagina.get("pass") == "Q":
+                v["q"] = 1
+            if eta(pagina.get("dob")) is not None:
+                v["e"] = eta(pagina.get("dob"))
+        voci.append(v)
+    dati = {"aggiornato": oggi.isoformat(), "versione": VERSIONE,
+            "regole": {"partenza": ELO_PARTENZA, "coeff_gara": COEFF_GARA,
+                       "k_classifiche": K_CLASSIFICA, "k_speed": K_SFIDA,
+                       "nuovi_classifiche": [MOLT_NUOVO_CL, PRIME_GARE], "nuovi_speed": [MOLT_NUOVO_SF, PRIME_SFIDE],
+                       "soglie_classifiche": list(SOGLIE_CL), "soglie_speed": list(SOGLIE_SF),
+                       "gare_minime_speed": GARE_MINIME_SF,
+                       "inattivita": [MESI_SENZA_EFFETTO, CALO]},
+            "bandiere": bandiere,
+            "gare": [info_gara[g] for g in ordine_gare],
+            "atleti": voci, "pz": righe_pz, "bat": bat}
+    testo = json.dumps(dati, ensure_ascii=False, separators=(",", ":"))
+    FILE_PAGINA.write_text(testo, encoding="utf-8")
+    return len(voci), round(len(testo.encode("utf-8")) / 1024)
+
+
 # ====================================================================== MAIN
 def main():
     ap = argparse.ArgumentParser()
@@ -840,11 +984,12 @@ def main():
     if args.da_raw:
         raw = json.load(open(args.da_raw, encoding="utf-8"))
         grezze, athletes, presenti = raw["righe"], raw["athletes"], raw.get("presenti", [])
+        bandiere = raw.get("bandiere", {})
     else:
         grezze = leggi_righe()
-        athletes, presenti = leggi_athletes()
-        FILE_RAW.write_text(json.dumps({"righe": grezze, "athletes": athletes, "presenti": presenti},
-                                       ensure_ascii=False), encoding="utf-8")
+        athletes, presenti, bandiere = leggi_athletes()
+        FILE_RAW.write_text(json.dumps({"righe": grezze, "athletes": athletes, "presenti": presenti,
+                                        "bandiere": bandiere}, ensure_ascii=False), encoding="utf-8")
     log(f"Righe lette dal db Agente Sport Climbing: {len(grezze)}")
     log(f"Pagine di Athletes con Sport = {SPORT_ATHLETES}: {len(athletes)}")
     nuove = [COL_ID] + list(COL_ELO.values())
@@ -920,6 +1065,8 @@ def main():
 
     stampa_classifiche(E)
     salva_json(E, P, esiti, classifiche, sfide, oggi)
+    n_pag, kb = salva_pagina(righe, E, P, esiti, sfide, athletes, bandiere, oggi)
+    log(f"{FILE_PAGINA.name}: {n_pag} atleti per la pagina, {kb} KB")
     log(f"\n{FILE_JSON.name}: {len(E)} voci, {len(classifiche)} classifiche, {len(sfide)} batterie Speed")
 
     if solo_prova:

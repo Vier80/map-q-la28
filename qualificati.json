@@ -1,13 +1,13 @@
 {
  "aggiornato": "2026-12-06",
  "totali": {
-  "posti_qualificati": 932,
-  "noc": 52,
-  "rimanenti": 10266,
+  "posti_qualificati": 948,
+  "noc": 58,
+  "rimanenti": 10250,
   "posti_totali": 11198,
-  "righe": 190,
+  "righe": 206,
   "athlete_quota": 8,
-  "noc_quota": 78,
+  "noc_quota": 94,
   "team_quota": 104
  },
  "fonte_regole": "https://www.olympics.com/ioc/documents/olympic-games/los-angeles-2028-olympic-games",
@@ -336,6 +336,106 @@
    "notion": "https://app.notion.com/p/Haftu-STRINTZOS-416f48c9aad98058985fe516d3e95bfd"
   },
   {
+   "chiave": "42ef48c9aad98002b2eeef3334a03818",
+   "nome": "HE Jie",
+   "noc": "CHN",
+   "bandiera": "🇨🇳",
+   "paese": "Cina",
+   "sport": "Athletics",
+   "gare": [
+    "Men's Marathon"
+   ],
+   "tipo": "NOC Quota",
+   "via": "Other event",
+   "evento": "2026 Shanghai Marathon",
+   "posti": 1,
+   "nota": "",
+   "regola": "Regolamento LA28 non ancora pubblicato sul sito CIO: considerato posto NOC (da verificare).",
+   "documento": "https://www.olympics.com/ioc/documents/olympic-games/los-angeles-2028-olympic-games",
+   "verifica": true,
+   "notion": "https://app.notion.com/p/HE-Jie-42ef48c9aad98002b2eeef3334a03818"
+  },
+  {
+   "chiave": "2c5f48c9aad98076bc75eea88b45e9bf",
+   "nome": "Samsom AMARE",
+   "noc": "ERI",
+   "bandiera": "🇪🇷",
+   "paese": "Eritrea",
+   "sport": "Athletics",
+   "gare": [
+    "Men's Marathon"
+   ],
+   "tipo": "NOC Quota",
+   "via": "Other event",
+   "evento": "2026 Shanghai Marathon",
+   "posti": 1,
+   "nota": "",
+   "regola": "Regolamento LA28 non ancora pubblicato sul sito CIO: considerato posto NOC (da verificare).",
+   "documento": "https://www.olympics.com/ioc/documents/olympic-games/los-angeles-2028-olympic-games",
+   "verifica": true,
+   "notion": "https://app.notion.com/p/Samsom-AMARE-2c5f48c9aad98076bc75eea88b45e9bf"
+  },
+  {
+   "chiave": "42ef48c9aad980dd8b1dc034b49edcf8",
+   "nome": "Feyisa MULU",
+   "noc": "ETH",
+   "bandiera": "🇪🇹",
+   "paese": "Etiopia",
+   "sport": "Athletics",
+   "gare": [
+    "Men's Marathon"
+   ],
+   "tipo": "NOC Quota",
+   "via": "Other event",
+   "evento": "2026 Valencia Marathon",
+   "posti": 1,
+   "nota": "",
+   "regola": "Regolamento LA28 non ancora pubblicato sul sito CIO: considerato posto NOC (da verificare).",
+   "documento": "https://www.olympics.com/ioc/documents/olympic-games/los-angeles-2028-olympic-games",
+   "verifica": true,
+   "notion": "https://app.notion.com/p/Feyisa-MULU-42ef48c9aad980dd8b1dc034b49edcf8"
+  },
+  {
+   "chiave": "42ef48c9aad98051b416d4c61d4eddc8",
+   "nome": "Nibret MELAK",
+   "noc": "ETH",
+   "bandiera": "🇪🇹",
+   "paese": "Etiopia",
+   "sport": "Athletics",
+   "gare": [
+    "Men's Marathon"
+   ],
+   "tipo": "NOC Quota",
+   "via": "Other event",
+   "evento": "2026 Valencia Marathon",
+   "posti": 1,
+   "nota": "",
+   "regola": "Regolamento LA28 non ancora pubblicato sul sito CIO: considerato posto NOC (da verificare).",
+   "documento": "https://www.olympics.com/ioc/documents/olympic-games/los-angeles-2028-olympic-games",
+   "verifica": true,
+   "notion": "https://app.notion.com/p/Nibret-MELAK-42ef48c9aad98051b416d4c61d4eddc8"
+  },
+  {
+   "chiave": "2c5f48c9aad980369283e87c46c95755",
+   "nome": "Tesfaye DERIBA",
+   "noc": "ETH",
+   "bandiera": "🇪🇹",
+   "paese": "Etiopia",
+   "sport": "Athletics",
+   "gare": [
+    "Men's Marathon"
+   ],
+   "tipo": "NOC Quota",
+   "via": "Other event",
+   "evento": "2026 Valencia Marathon",
+   "posti": 1,
+   "nota": "",
+   "regola": "Regolamento LA28 non ancora pubblicato sul sito CIO: considerato posto NOC (da verificare).",
+   "documento": "https://www.olympics.com/ioc/documents/olympic-games/los-angeles-2028-olympic-games",
+   "verifica": true,
+   "notion": "https://app.notion.com/p/Tesfaye-DERIBA-2c5f48c9aad980369283e87c46c95755"
+  },
+  {
    "chiave": "2c5f48c9aad98097a2afc4ae9c4bf39e",
    "nome": "Benson KIPRUTO",
    "noc": "KEN",
@@ -356,6 +456,46 @@
    "notion": "https://app.notion.com/p/Benson-KIPRUTO-2c5f48c9aad98097a2afc4ae9c4bf39e"
   },
   {
+   "chiave": "42ef48c9aad980a99e24fdebc30534d5",
+   "nome": "Felix KIRWA",
+   "noc": "KEN",
+   "bandiera": "🇰🇪",
+   "paese": "Kenya",
+   "sport": "Athletics",
+   "gare": [
+    "Men's Marathon"
+   ],
+   "tipo": "NOC Quota",
+   "via": "Other event",
+   "evento": "2026 Shanghai Marathon",
+   "posti": 1,
+   "nota": "",
+   "regola": "Regolamento LA28 non ancora pubblicato sul sito CIO: considerato posto NOC (da verificare).",
+   "documento": "https://www.olympics.com/ioc/documents/olympic-games/los-angeles-2028-olympic-games",
+   "verifica": true,
+   "notion": "https://app.notion.com/p/Felix-KIRWA-42ef48c9aad980a99e24fdebc30534d5"
+  },
+  {
+   "chiave": "42ef48c9aad980168a85e52259514f61",
+   "nome": "Geofry Toroitich KIPCHUMBA",
+   "noc": "KEN",
+   "bandiera": "🇰🇪",
+   "paese": "Kenya",
+   "sport": "Athletics",
+   "gare": [
+    "Men's Marathon"
+   ],
+   "tipo": "NOC Quota",
+   "via": "Other event",
+   "evento": "2026 Valencia Marathon",
+   "posti": 1,
+   "nota": "",
+   "regola": "Regolamento LA28 non ancora pubblicato sul sito CIO: considerato posto NOC (da verificare).",
+   "documento": "https://www.olympics.com/ioc/documents/olympic-games/los-angeles-2028-olympic-games",
+   "verifica": true,
+   "notion": "https://app.notion.com/p/Geofry-Toroitich-KIPCHUMBA-42ef48c9aad980168a85e52259514f61"
+  },
+  {
    "chiave": "416f48c9aad980c9834de314ecac94fe",
    "nome": "Kamohelo MOFOLO",
    "noc": "LES",
@@ -374,6 +514,167 @@
    "documento": "https://www.olympics.com/ioc/documents/olympic-games/los-angeles-2028-olympic-games",
    "verifica": true,
    "notion": "https://app.notion.com/p/Kamohelo-MOFOLO-416f48c9aad980c9834de314ecac94fe"
+  },
+  {
+   "chiave": "42ef48c9aad98025b424e4915ce9284e",
+   "nome": "Yaseen ABDALLA",
+   "noc": "SUD",
+   "bandiera": "🇸🇸",
+   "paese": "Sudan",
+   "sport": "Athletics",
+   "gare": [
+    "Men's Marathon"
+   ],
+   "tipo": "NOC Quota",
+   "via": "Other event",
+   "evento": "2026 Valencia Marathon",
+   "posti": 1,
+   "nota": "",
+   "regola": "Regolamento LA28 non ancora pubblicato sul sito CIO: considerato posto NOC (da verificare).",
+   "documento": "https://www.olympics.com/ioc/documents/olympic-games/los-angeles-2028-olympic-games",
+   "verifica": true,
+   "notion": "https://app.notion.com/p/Yaseen-ABDALLA-42ef48c9aad98025b424e4915ce9284e"
+  },
+  {
+   "chiave": "42ef48c9aad9805abb29f8d89bff12be",
+   "nome": "Abel CHELANGAT",
+   "noc": "UGA",
+   "bandiera": "🇺🇬",
+   "paese": "Uganda",
+   "sport": "Athletics",
+   "gare": [
+    "Men's Marathon"
+   ],
+   "tipo": "NOC Quota",
+   "via": "Other event",
+   "evento": "2026 Shanghai Marathon",
+   "posti": 1,
+   "nota": "",
+   "regola": "Regolamento LA28 non ancora pubblicato sul sito CIO: considerato posto NOC (da verificare).",
+   "documento": "https://www.olympics.com/ioc/documents/olympic-games/los-angeles-2028-olympic-games",
+   "verifica": true,
+   "notion": "https://app.notion.com/p/Abel-CHELANGAT-42ef48c9aad9805abb29f8d89bff12be"
+  },
+  {
+   "chiave": "2c5f48c9aad980d2b74ef245f0750438",
+   "nome": "Joshua CHEPTEGEI",
+   "noc": "UGA",
+   "bandiera": "🇺🇬",
+   "paese": "Uganda",
+   "sport": "Athletics",
+   "gare": [
+    "Men's Marathon"
+   ],
+   "tipo": "NOC Quota",
+   "via": "Other event",
+   "evento": "2026 Shanghai Marathon",
+   "posti": 1,
+   "nota": "",
+   "regola": "Regolamento LA28 non ancora pubblicato sul sito CIO: considerato posto NOC (da verificare).",
+   "documento": "https://www.olympics.com/ioc/documents/olympic-games/los-angeles-2028-olympic-games",
+   "verifica": true,
+   "notion": "https://app.notion.com/p/Joshua-CHEPTEGEI-2c5f48c9aad980d2b74ef245f0750438"
+  },
+  {
+   "chiave": "2c5f48c9aad98052877fe7f2f2e1232b",
+   "nome": "Fotyen TESFAY",
+   "noc": "ETH",
+   "bandiera": "🇪🇹",
+   "paese": "Etiopia",
+   "sport": "Athletics",
+   "gare": [
+    "Women's 10000m",
+    "Women's Marathon"
+   ],
+   "tipo": "NOC Quota",
+   "via": "Other event",
+   "evento": "2026 Valencia Marathon",
+   "posti": 1,
+   "nota": "",
+   "regola": "Regolamento LA28 non ancora pubblicato sul sito CIO: considerato posto NOC (da verificare).",
+   "documento": "https://www.olympics.com/ioc/documents/olympic-games/los-angeles-2028-olympic-games",
+   "verifica": true,
+   "notion": "https://app.notion.com/p/Fotyen-TESFAY-2c5f48c9aad98052877fe7f2f2e1232b"
+  },
+  {
+   "chiave": "42ef48c9aad980bfb77ce87acc1dfe3e",
+   "nome": "Rose CHELIMO",
+   "noc": "BRN",
+   "bandiera": "🇧🇭",
+   "paese": "Bahrein",
+   "sport": "Athletics",
+   "gare": [
+    "Women's Marathon"
+   ],
+   "tipo": "NOC Quota",
+   "via": "Other event",
+   "evento": "2026 Shanghai Marathon",
+   "posti": 1,
+   "nota": "",
+   "regola": "Regolamento LA28 non ancora pubblicato sul sito CIO: considerato posto NOC (da verificare).",
+   "documento": "https://www.olympics.com/ioc/documents/olympic-games/los-angeles-2028-olympic-games",
+   "verifica": true,
+   "notion": "https://app.notion.com/p/Rose-CHELIMO-42ef48c9aad980bfb77ce87acc1dfe3e"
+  },
+  {
+   "chiave": "42ef48c9aad9802a8b74ca7227de308e",
+   "nome": "CIREN Cuomu",
+   "noc": "CHN",
+   "bandiera": "🇨🇳",
+   "paese": "Cina",
+   "sport": "Athletics",
+   "gare": [
+    "Women's Marathon"
+   ],
+   "tipo": "NOC Quota",
+   "via": "Other event",
+   "evento": "2026 Shanghai Marathon",
+   "posti": 1,
+   "nota": "",
+   "regola": "Regolamento LA28 non ancora pubblicato sul sito CIO: considerato posto NOC (da verificare).",
+   "documento": "https://www.olympics.com/ioc/documents/olympic-games/los-angeles-2028-olympic-games",
+   "verifica": true,
+   "notion": "https://app.notion.com/p/CIREN-Cuomu-42ef48c9aad9802a8b74ca7227de308e"
+  },
+  {
+   "chiave": "42ef48c9aad980b99bd7c35e2b2bdee0",
+   "nome": "HE Wuga",
+   "noc": "CHN",
+   "bandiera": "🇨🇳",
+   "paese": "Cina",
+   "sport": "Athletics",
+   "gare": [
+    "Women's Marathon"
+   ],
+   "tipo": "NOC Quota",
+   "via": "Other event",
+   "evento": "2026 Shanghai Marathon",
+   "posti": 1,
+   "nota": "",
+   "regola": "Regolamento LA28 non ancora pubblicato sul sito CIO: considerato posto NOC (da verificare).",
+   "documento": "https://www.olympics.com/ioc/documents/olympic-games/los-angeles-2028-olympic-games",
+   "verifica": true,
+   "notion": "https://app.notion.com/p/HE-Wuga-42ef48c9aad980b99bd7c35e2b2bdee0"
+  },
+  {
+   "chiave": "2c5f48c9aad98092b99ee133cb4a677d",
+   "nome": "Sutume Asefa KEBEDE",
+   "noc": "ETH",
+   "bandiera": "🇪🇹",
+   "paese": "Etiopia",
+   "sport": "Athletics",
+   "gare": [
+    "Women's Marathon"
+   ],
+   "tipo": "NOC Quota",
+   "via": "Other event",
+   "evento": "2026 Valencia Marathon",
+   "posti": 1,
+   "nota": "",
+   "regola": "Regolamento LA28 non ancora pubblicato sul sito CIO: considerato posto NOC (da verificare).",
+   "documento": "https://www.olympics.com/ioc/documents/olympic-games/los-angeles-2028-olympic-games",
+   "verifica": true,
+   "notion": "https://app.notion.com/p/Sutume-Asefa-KEBEDE-2c5f48c9aad98092b99ee133cb4a677d"
   },
   {
    "chiave": "416f48c9aad98002abf6d1a79a922574",
@@ -434,6 +735,26 @@
    "documento": "https://www.olympics.com/ioc/documents/olympic-games/los-angeles-2028-olympic-games",
    "verifica": true,
    "notion": "https://app.notion.com/p/Sheila-CHEPKIRUI-416f48c9aad98086a544c61541eb1a85"
+  },
+  {
+   "chiave": "42ef48c9aad9800abb95cbba9bb97562",
+   "nome": "Magdalena SHAURI",
+   "noc": "TAN",
+   "bandiera": "🇹🇿",
+   "paese": "Tanzania",
+   "sport": "Athletics",
+   "gare": [
+    "Women's Marathon"
+   ],
+   "tipo": "NOC Quota",
+   "via": "Other event",
+   "evento": "2026 Valencia Marathon",
+   "posti": 1,
+   "nota": "",
+   "regola": "Regolamento LA28 non ancora pubblicato sul sito CIO: considerato posto NOC (da verificare).",
+   "documento": "https://www.olympics.com/ioc/documents/olympic-games/los-angeles-2028-olympic-games",
+   "verifica": true,
+   "notion": "https://app.notion.com/p/Magdalena-SHAURI-42ef48c9aad9800abb95cbba9bb97562"
   },
   {
    "chiave": "416f48c9aad9805d9e9acc589668508e",

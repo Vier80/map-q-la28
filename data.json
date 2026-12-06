@@ -10,9 +10,9 @@
    "O": 0,
    "pass": 13,
    "noc": {
+    "CHN": 2,
     "USA": 8,
     "IND": 3,
-    "CHN": 2,
     "JPN": 1,
     "KOR": 2
    }
@@ -28,18 +28,25 @@
   },
   "Athletics": {
    "quota": 1810,
-   "atleti": 9,
-   "M": 5,
-   "W": 4,
+   "atleti": 25,
+   "M": 15,
+   "W": 10,
    "O": 0,
-   "pass": 9,
+   "pass": 25,
    "noc": {
+    "TAN": 1,
+    "KEN": 6,
+    "ETH": 5,
+    "SUD": 1,
+    "CHN": 3,
+    "BRN": 1,
+    "UGA": 2,
     "USA": 1,
     "AUS": 1,
-    "KEN": 4,
     "LES": 1,
     "ITA": 1,
-    "SWE": 1
+    "SWE": 1,
+    "ERI": 1
    }
   },
   "Badminton": {
@@ -252,9 +259,9 @@
    "O": 0,
    "pass": 6,
    "noc": {
+    "CHN": 10,
     "USA": 5,
     "RUS": 5,
-    "CHN": 10,
     "JPN": 10
    }
   },
@@ -388,6 +395,7 @@
    "O": 0,
    "pass": 48,
    "noc": {
+    "CHN": 7,
     "USA": 8,
     "CUB": 1,
     "MEX": 1,
@@ -396,7 +404,6 @@
     "CZE": 2,
     "SRB": 1,
     "RUS": 2,
-    "CHN": 7,
     "JPN": 1,
     "ARG": 1,
     "KUW": 2,
@@ -530,8 +537,8 @@
    "O": 0,
    "pass": 4,
    "noc": {
-    "USA": 4,
     "CHN": 1,
+    "USA": 4,
     "JPN": 1,
     "FRA": 4
    }
@@ -587,9 +594,9 @@
   }
  },
  "totali": {
-  "atleti": 932,
-  "pass": 190,
-  "noc": 52
+  "atleti": 948,
+  "pass": 206,
+  "noc": 58
  },
  "noc": {
   "USA": {
@@ -2496,151 +2503,10 @@
     }
    ]
   },
-  "DOM": {
-   "nome": "Repubblica Dominicana",
-   "atleti": 24,
-   "pass": 1,
-   "righe": [
-    {
-     "nome": "DOM Baseball",
-     "sport": "Baseball",
-     "card": "Baseball",
-     "discipline": [
-      "Baseball"
-     ],
-     "genere": {
-      "M": 24,
-      "W": 0,
-      "O": 0
-     },
-     "gare": {
-      "Baseball": "M"
-     },
-     "atleti": 24,
-     "squadra": true,
-     "ospitante": false,
-     "nota": ""
-    }
-   ]
-  },
-  "GBR": {
-   "nome": "Regno Unito",
-   "atleti": 24,
-   "pass": 4,
-   "righe": [
-    {
-     "nome": "GBR Women's Cricket",
-     "sport": "Cricket",
-     "card": "Cricket",
-     "discipline": [
-      "Women's Cricket T20"
-     ],
-     "genere": {
-      "M": 0,
-      "W": 15,
-      "O": 0
-     },
-     "gare": {
-      "Women's Cricket T20": "W"
-     },
-     "atleti": 15,
-     "squadra": true,
-     "ospitante": false,
-     "nota": ""
-    },
-    {
-     "nome": "GBR Dressage Team",
-     "sport": "Equestrian",
-     "card": "Equestrian",
-     "discipline": [
-      "Dressage Team"
-     ],
-     "genere": {
-      "M": 0,
-      "W": 0,
-      "O": 3
-     },
-     "gare": {
-      "Dressage Team": "O"
-     },
-     "atleti": 3,
-     "squadra": true,
-     "ospitante": false,
-     "nota": ""
-    },
-    {
-     "nome": "GBR Eventing Team",
-     "sport": "Equestrian",
-     "card": "Equestrian",
-     "discipline": [
-      "Eventing Team"
-     ],
-     "genere": {
-      "M": 0,
-      "W": 0,
-      "O": 3
-     },
-     "gare": {
-      "Eventing Team": "O"
-     },
-     "atleti": 3,
-     "squadra": true,
-     "ospitante": false,
-     "nota": ""
-    },
-    {
-     "nome": "GBR Jumping Team",
-     "sport": "Equestrian",
-     "card": "Equestrian",
-     "discipline": [
-      "Jumping Team"
-     ],
-     "genere": {
-      "M": 0,
-      "W": 0,
-      "O": 3
-     },
-     "gare": {
-      "Jumping Team": "O"
-     },
-     "atleti": 3,
-     "squadra": true,
-     "ospitante": false,
-     "nota": ""
-    }
-   ]
-  },
-  "VEN": {
-   "nome": "Venezuela",
-   "atleti": 24,
-   "pass": 1,
-   "righe": [
-    {
-     "nome": "VEN Baseball",
-     "sport": "Baseball",
-     "card": "Baseball",
-     "discipline": [
-      "Baseball"
-     ],
-     "genere": {
-      "M": 24,
-      "W": 0,
-      "O": 0
-     },
-     "gare": {
-      "Baseball": "M"
-     },
-     "atleti": 24,
-     "squadra": true,
-     "ospitante": false,
-     "nota": ""
-    }
-   ]
-  },
   "CHN": {
    "nome": "Cina",
-   "atleti": 21,
-   "pass": 14,
+   "atleti": 24,
+   "pass": 17,
    "righe": [
     {
      "nome": "CHN Recurve Mixed",
@@ -2696,6 +2562,66 @@
      },
      "gare": {
       "Women's Recurve Individual": "W"
+     },
+     "atleti": 1,
+     "squadra": false,
+     "ospitante": false,
+     "nota": ""
+    },
+    {
+     "nome": "CIREN Cuomu",
+     "sport": "Athletics",
+     "card": "Athletics",
+     "discipline": [
+      "Women's Marathon"
+     ],
+     "genere": {
+      "M": 0,
+      "W": 1,
+      "O": 0
+     },
+     "gare": {
+      "Women's Marathon": "W"
+     },
+     "atleti": 1,
+     "squadra": false,
+     "ospitante": false,
+     "nota": ""
+    },
+    {
+     "nome": "HE Jie",
+     "sport": "Athletics",
+     "card": "Athletics",
+     "discipline": [
+      "Men's Marathon"
+     ],
+     "genere": {
+      "M": 1,
+      "W": 0,
+      "O": 0
+     },
+     "gare": {
+      "Men's Marathon": "M"
+     },
+     "atleti": 1,
+     "squadra": false,
+     "ospitante": false,
+     "nota": ""
+    },
+    {
+     "nome": "HE Wuga",
+     "sport": "Athletics",
+     "card": "Athletics",
+     "discipline": [
+      "Women's Marathon"
+     ],
+     "genere": {
+      "M": 0,
+      "W": 1,
+      "O": 0
+     },
+     "gare": {
+      "Women's Marathon": "W"
      },
      "atleti": 1,
      "squadra": false,
@@ -2921,6 +2847,147 @@
      },
      "atleti": 1,
      "squadra": false,
+     "ospitante": false,
+     "nota": ""
+    }
+   ]
+  },
+  "DOM": {
+   "nome": "Repubblica Dominicana",
+   "atleti": 24,
+   "pass": 1,
+   "righe": [
+    {
+     "nome": "DOM Baseball",
+     "sport": "Baseball",
+     "card": "Baseball",
+     "discipline": [
+      "Baseball"
+     ],
+     "genere": {
+      "M": 24,
+      "W": 0,
+      "O": 0
+     },
+     "gare": {
+      "Baseball": "M"
+     },
+     "atleti": 24,
+     "squadra": true,
+     "ospitante": false,
+     "nota": ""
+    }
+   ]
+  },
+  "GBR": {
+   "nome": "Regno Unito",
+   "atleti": 24,
+   "pass": 4,
+   "righe": [
+    {
+     "nome": "GBR Women's Cricket",
+     "sport": "Cricket",
+     "card": "Cricket",
+     "discipline": [
+      "Women's Cricket T20"
+     ],
+     "genere": {
+      "M": 0,
+      "W": 15,
+      "O": 0
+     },
+     "gare": {
+      "Women's Cricket T20": "W"
+     },
+     "atleti": 15,
+     "squadra": true,
+     "ospitante": false,
+     "nota": ""
+    },
+    {
+     "nome": "GBR Dressage Team",
+     "sport": "Equestrian",
+     "card": "Equestrian",
+     "discipline": [
+      "Dressage Team"
+     ],
+     "genere": {
+      "M": 0,
+      "W": 0,
+      "O": 3
+     },
+     "gare": {
+      "Dressage Team": "O"
+     },
+     "atleti": 3,
+     "squadra": true,
+     "ospitante": false,
+     "nota": ""
+    },
+    {
+     "nome": "GBR Eventing Team",
+     "sport": "Equestrian",
+     "card": "Equestrian",
+     "discipline": [
+      "Eventing Team"
+     ],
+     "genere": {
+      "M": 0,
+      "W": 0,
+      "O": 3
+     },
+     "gare": {
+      "Eventing Team": "O"
+     },
+     "atleti": 3,
+     "squadra": true,
+     "ospitante": false,
+     "nota": ""
+    },
+    {
+     "nome": "GBR Jumping Team",
+     "sport": "Equestrian",
+     "card": "Equestrian",
+     "discipline": [
+      "Jumping Team"
+     ],
+     "genere": {
+      "M": 0,
+      "W": 0,
+      "O": 3
+     },
+     "gare": {
+      "Jumping Team": "O"
+     },
+     "atleti": 3,
+     "squadra": true,
+     "ospitante": false,
+     "nota": ""
+    }
+   ]
+  },
+  "VEN": {
+   "nome": "Venezuela",
+   "atleti": 24,
+   "pass": 1,
+   "righe": [
+    {
+     "nome": "VEN Baseball",
+     "sport": "Baseball",
+     "card": "Baseball",
+     "discipline": [
+      "Baseball"
+     ],
+     "genere": {
+      "M": 24,
+      "W": 0,
+      "O": 0
+     },
+     "gare": {
+      "Baseball": "M"
+     },
+     "atleti": 24,
+     "squadra": true,
      "ospitante": false,
      "nota": ""
     }
@@ -3777,6 +3844,133 @@
     }
    ]
   },
+  "KEN": {
+   "nome": "Kenya",
+   "atleti": 6,
+   "pass": 6,
+   "righe": [
+    {
+     "nome": "Benson KIPRUTO",
+     "sport": "Athletics",
+     "card": "Athletics",
+     "discipline": [
+      "Men's Marathon"
+     ],
+     "genere": {
+      "M": 1,
+      "W": 0,
+      "O": 0
+     },
+     "gare": {
+      "Men's Marathon": "M"
+     },
+     "atleti": 1,
+     "squadra": false,
+     "ospitante": false,
+     "nota": ""
+    },
+    {
+     "nome": "Edna Ngeringwony KIPLAGAT",
+     "sport": "Athletics",
+     "card": "Athletics",
+     "discipline": [
+      "Women's Marathon"
+     ],
+     "genere": {
+      "M": 0,
+      "W": 1,
+      "O": 0
+     },
+     "gare": {
+      "Women's Marathon": "W"
+     },
+     "atleti": 1,
+     "squadra": false,
+     "ospitante": false,
+     "nota": ""
+    },
+    {
+     "nome": "Felix KIRWA",
+     "sport": "Athletics",
+     "card": "Athletics",
+     "discipline": [
+      "Men's Marathon"
+     ],
+     "genere": {
+      "M": 1,
+      "W": 0,
+      "O": 0
+     },
+     "gare": {
+      "Men's Marathon": "M"
+     },
+     "atleti": 1,
+     "squadra": false,
+     "ospitante": false,
+     "nota": ""
+    },
+    {
+     "nome": "Geofry Toroitich KIPCHUMBA",
+     "sport": "Athletics",
+     "card": "Athletics",
+     "discipline": [
+      "Men's Marathon"
+     ],
+     "genere": {
+      "M": 1,
+      "W": 0,
+      "O": 0
+     },
+     "gare": {
+      "Men's Marathon": "M"
+     },
+     "atleti": 1,
+     "squadra": false,
+     "ospitante": false,
+     "nota": ""
+    },
+    {
+     "nome": "Hellen OBIRI",
+     "sport": "Athletics",
+     "card": "Athletics",
+     "discipline": [
+      "Women's Marathon"
+     ],
+     "genere": {
+      "M": 0,
+      "W": 1,
+      "O": 0
+     },
+     "gare": {
+      "Women's Marathon": "W"
+     },
+     "atleti": 1,
+     "squadra": false,
+     "ospitante": false,
+     "nota": ""
+    },
+    {
+     "nome": "Sheila CHEPKIRUI",
+     "sport": "Athletics",
+     "card": "Athletics",
+     "discipline": [
+      "Women's Marathon"
+     ],
+     "genere": {
+      "M": 0,
+      "W": 1,
+      "O": 0
+     },
+     "gare": {
+      "Women's Marathon": "W"
+     },
+     "atleti": 1,
+     "squadra": false,
+     "ospitante": false,
+     "nota": ""
+    }
+   ]
+  },
   "KOR": {
    "nome": "Corea del Sud",
    "atleti": 6,
@@ -3998,6 +4192,115 @@
     }
    ]
   },
+  "ETH": {
+   "nome": "Etiopia",
+   "atleti": 5,
+   "pass": 5,
+   "righe": [
+    {
+     "nome": "Feyisa MULU",
+     "sport": "Athletics",
+     "card": "Athletics",
+     "discipline": [
+      "Men's Marathon"
+     ],
+     "genere": {
+      "M": 1,
+      "W": 0,
+      "O": 0
+     },
+     "gare": {
+      "Men's Marathon": "M"
+     },
+     "atleti": 1,
+     "squadra": false,
+     "ospitante": false,
+     "nota": ""
+    },
+    {
+     "nome": "Fotyen TESFAY",
+     "sport": "Athletics",
+     "card": "Athletics",
+     "discipline": [
+      "Women's 10000m",
+      "Women's Marathon"
+     ],
+     "genere": {
+      "M": 0,
+      "W": 1,
+      "O": 0
+     },
+     "gare": {
+      "Women's 10000m": "W",
+      "Women's Marathon": "W"
+     },
+     "atleti": 1,
+     "squadra": false,
+     "ospitante": false,
+     "nota": ""
+    },
+    {
+     "nome": "Nibret MELAK",
+     "sport": "Athletics",
+     "card": "Athletics",
+     "discipline": [
+      "Men's Marathon"
+     ],
+     "genere": {
+      "M": 1,
+      "W": 0,
+      "O": 0
+     },
+     "gare": {
+      "Men's Marathon": "M"
+     },
+     "atleti": 1,
+     "squadra": false,
+     "ospitante": false,
+     "nota": ""
+    },
+    {
+     "nome": "Sutume Asefa KEBEDE",
+     "sport": "Athletics",
+     "card": "Athletics",
+     "discipline": [
+      "Women's Marathon"
+     ],
+     "genere": {
+      "M": 0,
+      "W": 1,
+      "O": 0
+     },
+     "gare": {
+      "Women's Marathon": "W"
+     },
+     "atleti": 1,
+     "squadra": false,
+     "ospitante": false,
+     "nota": ""
+    },
+    {
+     "nome": "Tesfaye DERIBA",
+     "sport": "Athletics",
+     "card": "Athletics",
+     "discipline": [
+      "Men's Marathon"
+     ],
+     "genere": {
+      "M": 1,
+      "W": 0,
+      "O": 0
+     },
+     "gare": {
+      "Men's Marathon": "M"
+     },
+     "atleti": 1,
+     "squadra": false,
+     "ospitante": false,
+     "nota": ""
+    }
+   ]
+  },
   "DEN": {
    "nome": "Danimarca",
    "atleti": 4,
@@ -4037,93 +4340,6 @@
      },
      "gare": {
       "Men's Skeet": "M"
-     },
-     "atleti": 1,
-     "squadra": false,
-     "ospitante": false,
-     "nota": ""
-    }
-   ]
-  },
-  "KEN": {
-   "nome": "Kenya",
-   "atleti": 4,
-   "pass": 4,
-   "righe": [
-    {
-     "nome": "Benson KIPRUTO",
-     "sport": "Athletics",
-     "card": "Athletics",
-     "discipline": [
-      "Men's Marathon"
-     ],
-     "genere": {
-      "M": 1,
-      "W": 0,
-      "O": 0
-     },
-     "gare": {
-      "Men's Marathon": "M"
-     },
-     "atleti": 1,
-     "squadra": false,
-     "ospitante": false,
-     "nota": ""
-    },
-    {
-     "nome": "Edna Ngeringwony KIPLAGAT",
-     "sport": "Athletics",
-     "card": "Athletics",
-     "discipline": [
-      "Women's Marathon"
-     ],
-     "genere": {
-      "M": 0,
-      "W": 1,
-      "O": 0
-     },
-     "gare": {
-      "Women's Marathon": "W"
-     },
-     "atleti": 1,
-     "squadra": false,
-     "ospitante": false,
-     "nota": ""
-    },
-    {
-     "nome": "Hellen OBIRI",
-     "sport": "Athletics",
-     "card": "Athletics",
-     "discipline": [
-      "Women's Marathon"
-     ],
-     "genere": {
-      "M": 0,
-      "W": 1,
-      "O": 0
-     },
-     "gare": {
-      "Women's Marathon": "W"
-     },
-     "atleti": 1,
-     "squadra": false,
-     "ospitante": false,
-     "nota": ""
-    },
-    {
-     "nome": "Sheila CHEPKIRUI",
-     "sport": "Athletics",
-     "card": "Athletics",
-     "discipline": [
-      "Women's Marathon"
-     ],
-     "genere": {
-      "M": 0,
-      "W": 1,
-      "O": 0
-     },
-     "gare": {
-      "Women's Marathon": "W"
      },
      "atleti": 1,
      "squadra": false,
@@ -4450,6 +4666,53 @@
     }
    ]
   },
+  "UGA": {
+   "nome": "Uganda",
+   "atleti": 2,
+   "pass": 2,
+   "righe": [
+    {
+     "nome": "Abel CHELANGAT",
+     "sport": "Athletics",
+     "card": "Athletics",
+     "discipline": [
+      "Men's Marathon"
+     ],
+     "genere": {
+      "M": 1,
+      "W": 0,
+      "O": 0
+     },
+     "gare": {
+      "Men's Marathon": "M"
+     },
+     "atleti": 1,
+     "squadra": false,
+     "ospitante": false,
+     "nota": ""
+    },
+    {
+     "nome": "Joshua CHEPTEGEI",
+     "sport": "Athletics",
+     "card": "Athletics",
+     "discipline": [
+      "Men's Marathon"
+     ],
+     "genere": {
+      "M": 1,
+      "W": 0,
+      "O": 0
+     },
+     "gare": {
+      "Men's Marathon": "M"
+     },
+     "atleti": 1,
+     "squadra": false,
+     "ospitante": false,
+     "nota": ""
+    }
+   ]
+  },
   "ARG": {
    "nome": "Argentina",
    "atleti": 1,
@@ -4471,6 +4734,33 @@
      "gare": {
       "Men's 50m Rifle 3 Positions": "M",
       "Men's 10m Air Rifle": "M"
+     },
+     "atleti": 1,
+     "squadra": false,
+     "ospitante": false,
+     "nota": ""
+    }
+   ]
+  },
+  "BRN": {
+   "nome": "Bahrein",
+   "atleti": 1,
+   "pass": 1,
+   "righe": [
+    {
+     "nome": "Rose CHELIMO",
+     "sport": "Athletics",
+     "card": "Athletics",
+     "discipline": [
+      "Women's Marathon"
+     ],
+     "genere": {
+      "M": 0,
+      "W": 1,
+      "O": 0
+     },
+     "gare": {
+      "Women's Marathon": "W"
      },
      "atleti": 1,
      "squadra": false,
@@ -4525,6 +4815,33 @@
      },
      "gare": {
       "Men's 10m Air Rifle": "M"
+     },
+     "atleti": 1,
+     "squadra": false,
+     "ospitante": false,
+     "nota": ""
+    }
+   ]
+  },
+  "ERI": {
+   "nome": "Eritrea",
+   "atleti": 1,
+   "pass": 1,
+   "righe": [
+    {
+     "nome": "Samsom AMARE",
+     "sport": "Athletics",
+     "card": "Athletics",
+     "discipline": [
+      "Men's Marathon"
+     ],
+     "genere": {
+      "M": 1,
+      "W": 0,
+      "O": 0
+     },
+     "gare": {
+      "Men's Marathon": "M"
      },
      "atleti": 1,
      "squadra": false,
@@ -4749,6 +5066,60 @@
      "gare": {
       "Women's 10m Air Rifle": "W",
       "Women's 50m Rifle 3 Positions": "W"
+     },
+     "atleti": 1,
+     "squadra": false,
+     "ospitante": false,
+     "nota": ""
+    }
+   ]
+  },
+  "SUD": {
+   "nome": "Sudan",
+   "atleti": 1,
+   "pass": 1,
+   "righe": [
+    {
+     "nome": "Yaseen ABDALLA",
+     "sport": "Athletics",
+     "card": "Athletics",
+     "discipline": [
+      "Men's Marathon"
+     ],
+     "genere": {
+      "M": 1,
+      "W": 0,
+      "O": 0
+     },
+     "gare": {
+      "Men's Marathon": "M"
+     },
+     "atleti": 1,
+     "squadra": false,
+     "ospitante": false,
+     "nota": ""
+    }
+   ]
+  },
+  "TAN": {
+   "nome": "Tanzania",
+   "atleti": 1,
+   "pass": 1,
+   "righe": [
+    {
+     "nome": "Magdalena SHAURI",
+     "sport": "Athletics",
+     "card": "Athletics",
+     "discipline": [
+      "Women's Marathon"
+     ],
+     "genere": {
+      "M": 0,
+      "W": 1,
+      "O": 0
+     },
+     "gare": {
+      "Women's Marathon": "W"
      },
      "atleti": 1,
      "squadra": false,

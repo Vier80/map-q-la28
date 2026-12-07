@@ -7,7 +7,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&display=swap">
 <style>
-/* badminton-performance.html · versione 2.0 del 07/12/2026 (scheda 14 §5.9). Repo map-q-la28, cartella principale.
+/* badminton-performance.html · versione 2.1 del 07/12/2026 (scheda 14 §5.9). Repo map-q-la28, cartella principale.
+   2.1: ai Mondiali la semifinale persa vale il bronzo 🥉 (decisione B5 di Gualtiero); negli altri tornei resta «SF».
    2.0: pagina ordinata per ELO come quella del taekwondo (scheda 62 §10) e del judo 2.0 (scheda 13):
         N° 1 e top 10 per ELO, ELO e WON a confronto, andamento dei primi 5, mappa dei piazzamenti,
         classifica ELO con il WON (la classifica WON resta con un interruttore), testa a testa,
@@ -188,24 +189,26 @@ dialog table { width: 100%; border-collapse: collapse; margin-top: 8px; font-siz
 dialog td, dialog th { padding: 6px 6px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top } dialog th { font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted) }
 dialog .num { text-align: right } dialog td small { display: block; color: var(--muted); font-size: .78rem }
 dialog .chiudi { float: right; background: none; border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; cursor: pointer }
-dialog tr.r-oro td { background: var(--oro-bg) } dialog tr.r-arg td { background: var(--arg-bg) }
+dialog tr.r-oro td { background: var(--oro-bg) } dialog tr.r-arg td { background: var(--arg-bg) } dialog tr.r-bro td { background: var(--bro-bg) }
 dialog tr.r-oro td:nth-child(3), dialog tr.r-arg td:nth-child(3) { white-space: nowrap }
 .elo-box { margin-top: 10px; padding: 10px 12px; background: var(--soft); border: 1px solid var(--line); border-radius: 14px }
 .elo-box p { color: var(--muted); font-size: .9rem } .elo-box b { color: var(--fg) }
 .palmares { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px }
 .chip.oro { background: var(--oro-bg); border-color: var(--gold); color: var(--fg); font-weight: 600 }
+.chip.bro { background: var(--bro-bg); border-color: var(--bro); color: var(--fg); font-weight: 600 }
 .chip.arg, .chip.fin { background: var(--arg-bg); border-color: var(--arg); color: var(--fg); font-weight: 600 }
 .inc-filtri { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 3px; margin: 6px 0 4px; background: var(--soft); border: 1px solid var(--line); border-radius: 999px }
 .inc-filtri button { padding: 4px 12px; background: none; border: 0; border-radius: 999px; cursor: pointer; font-weight: 600; font-size: .86rem; color: var(--muted) }
 .inc-filtri button[aria-pressed="true"] { background: var(--ink-t); color: var(--bg) }
 .inc-torneo { margin-top: 10px; border: 1px solid var(--line); border-radius: 14px; overflow: hidden }
 .inc-torneo.oro { border-color: var(--gold); box-shadow: inset 4px 0 0 var(--gold) }
+.inc-torneo.bro { border-color: var(--bro); box-shadow: inset 4px 0 0 var(--bro) } .inc-torneo.bro .inc-testa { background: var(--bro-bg) }
 .inc-torneo.arg, .inc-torneo.fin { border-color: var(--arg); box-shadow: inset 4px 0 0 var(--arg) }
 .inc-testa { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 10px; padding: 8px 12px; background: var(--soft) }
 .inc-torneo.oro .inc-testa { background: var(--oro-bg) } .inc-torneo.arg .inc-testa, .inc-torneo.fin .inc-testa { background: var(--arg-bg) }
 .inc-testa b { font-weight: 600 } .inc-testa small { display: block; color: var(--muted); font-size: .8rem }
 .esito { font-size: .84rem; font-weight: 700; color: var(--muted); text-align: right }
-.esito.oro { color: var(--gold) } .esito.arg, .esito.fin { color: var(--arg) }
+.esito.oro { color: var(--gold) } .esito.bro { color: var(--bro) } .esito.arg, .esito.fin { color: var(--arg) }
 dialog table.inc { margin-top: 0; font-size: .86rem }
 dialog table.inc td { padding: 5px 8px; vertical-align: top }
 dialog table.inc tr:last-child td { border-bottom: 0 }
@@ -299,7 +302,7 @@ button.avv:hover { color: var(--ink-t); border-bottom-color: var(--ink-t) }
       <div class="gruppo" id="mappa-gare" role="group" aria-label="Tornei da mostrare"></div>
     </div>
     <p class="sotto" id="sotto-mappa">I primi 10 della specialità (più il miglior italiano) torneo per torneo.</p>
-    <div class="leg-mappa"><span><i class="c1"></i>1°</span><span><i class="c2"></i>2°</span><span><i class="c3"></i>semifinale (3°)</span><span><i class="c5"></i>quarti o gironi (5°)</span><span><i class="c9"></i>ottavi (9°)</span><span><i class="cx"></i>17° e oltre</span><span><i class="cc"></i>in corso</span><span>· non presente</span><span>* = turno dopo non registrato</span></div>
+    <div class="leg-mappa"><span><i class="c1"></i>1°</span><span><i class="c2"></i>2°</span><span><i class="c3"></i>semifinale (3°; 🥉 ai Mondiali)</span><span><i class="c5"></i>quarti o gironi (5°)</span><span><i class="c9"></i>ottavi (9°)</span><span><i class="cx"></i>17° e oltre</span><span><i class="cc"></i>in corso</span><span>· non presente</span><span>* = turno dopo non registrato</span></div>
     <div style="overflow-x:auto" id="g-mappa"></div>
   </section>
 
@@ -476,12 +479,13 @@ button.avv:hover { color: var(--ink-t); border-bottom-color: var(--ink-t) }
   const TURNO = { F: "Finale", SF: "Semifinale", QF: "Quarti", R16: "Ottavi", R32: "Sedicesimi", R64: "Trentaduesimi", G: "Gironi" };
   const ORD_T = { G: 0, R64: 1, R32: 2, R16: 3, QF: 4, SF: 5, F: 6 };
   const DOPO = { G: "SF", R64: "R32", R32: "R16", R16: "QF", QF: "SF", SF: "F" };           // turno successivo
-  // piazzamento di chi perde in quel turno; nei tornei BWF non si gioca per il bronzo: i due semifinalisti sono 3° a pari merito
+  // piazzamento di chi perde in quel turno; nei tornei BWF non si gioca per il bronzo: i due semifinalisti sono 3° a pari merito.
+  // Ai Mondiali i due semifinalisti sconfitti ricevono la medaglia di bronzo (decisione B5): esito «bro»; negli altri tornei «sf».
   const POSTO_SCONFITTA = { F: 2, SF: 3, QF: 5, R16: 9, R32: 17, R64: 33 };
   const FUORI = { SF: "Fuori in semifinale", QF: "Fuori ai quarti", R16: "Fuori agli ottavi", R32: "Fuori ai sedicesimi", R64: "Fuori ai trentaduesimi", G: "Fuori ai gironi" };
   const cachePiazz = new Map();
   // per ogni giocatore o coppia: un risultato per torneo, il più recente in alto.
-  // esito: "oro" (vince il torneo), "arg" (finale persa), "sf" (semifinale persa), "fin" (finalista, finale non registrata),
+  // esito: "oro" (vince il torneo), "arg" (finale persa), "bro" (semifinale persa ai Mondiali = bronzo), "sf" (semifinale persa negli altri tornei), "fin" (finalista, finale non registrata),
   //        "corso" (torneo in corso), "fuori" (il resto). incerto = turno dopo non registrato (posizione minima sicura).
   function piazzamenti(a) {
     if (cachePiazz.has(a.id)) return cachePiazz.get(a.id);
@@ -495,7 +499,7 @@ button.avv:hover { color: var(--ink-t); border-bottom-color: var(--ink-t) }
       const persa = [...js].reverse().find((j) => !vince(j) && INC[j][2] !== "G");   // nei gironi una sconfitta non elimina
       let pos = null, esito = "fuori", testo, incerto = false;
       if (fin != null) { [pos, esito, testo] = vince(fin) ? [1, "oro", "🏆 Vince il torneo"] : [2, "arg", "🥈 Finale persa"]; }
-      else if (persa != null) { const tp = INC[persa][2]; pos = POSTO_SCONFITTA[tp] || null; esito = tp === "SF" ? "sf" : "fuori"; testo = FUORI[tp] || "Eliminato"; }
+      else if (persa != null) { const tp = INC[persa][2]; pos = POSTO_SCONFITTA[tp] || null; esito = tp !== "SF" ? "fuori" : t[1] === "Mondiali" ? "bro" : "sf"; testo = esito === "bro" ? "🥉 Bronzo · semifinale persa" : FUORI[tp] || "Eliminato"; }
       else if (t[4] !== "concluso") { esito = "corso"; testo = "In corso · " + (TURNO[tu] || tu); }
       else if (tu === "G") { pos = 5; testo = FUORI.G; }       // World Tour Finals: fuori nel girone = dal 5° all'8° posto
       else {
@@ -511,8 +515,8 @@ button.avv:hover { color: var(--ink-t); border-bottom-color: var(--ink-t) }
     cachePiazz.set(a.id, out);
     return out;
   }
-  // titoli, finali perse e semifinali nei tornei BWF (niente bronzo: non si gioca la finale per il 3° posto)
-  const medaglie = (a) => { const p = piazzamenti(a); return { o: p.filter((x) => x.esito === "oro").length, a: p.filter((x) => x.esito === "arg").length, s: p.filter((x) => x.esito === "sf").length }; };
+  // titoli, finali perse, bronzi (solo Mondiali) e semifinali perse negli altri tornei BWF
+  const medaglie = (a) => { const p = piazzamenti(a), n = (e) => p.filter((x) => x.esito === e).length; return { o: n("oro"), a: n("arg"), b: n("bro"), s: n("sf") }; };
   // vittorie e sconfitte in tutti gli incontri BWF, walkover compresi (come nell'elenco della scheda)
   const record = (a) => { const v = a.inc.filter((j) => daK[INC[j][3]] === a).length; return { v, p: a.inc.length - v }; };
 
@@ -573,7 +577,7 @@ button.avv:hover { color: var(--ink-t); border-bottom-color: var(--ink-t) }
   const nascondi = () => (tip.style.opacity = 0);
   const righeTip = (a) => { const r = record(a), md = medaglie(a);
     return [`${a.c} · ${NOME[a.spec] || a.spec}`, a.mostrato ? `ELO ${nf(a.v)} (${livello(a)}) · massimo ${nf(a.x)}` : "ELO non mostrato",
-      `WON ${a.won != null ? fmt(a.won, 2) : "—"} · ${r.v} vinti, ${r.p} persi`, `🏆${md.o} 🥈${md.a} · ${md.s} semifinali in ${piazzamenti(a).length} tornei BWF`]; };
+      `WON ${a.won != null ? fmt(a.won, 2) : "—"} · ${r.v} vinti, ${r.p} persi`, `🏆${md.o} 🥈${md.a} 🥉${md.b} · ${md.s} semifinali in ${piazzamenti(a).length} tornei BWF`]; };
   const aggancia = (nodo, a) => { nodo.addEventListener("mousemove", (e) => mostraTip(e, `${a.f} ${a.n}`, righeTip(a))); nodo.addEventListener("mouseleave", nascondi); nodo.addEventListener("click", () => scheda(a)); };
 
   // ================================================================ scheda del giocatore o della coppia (finestra)
@@ -620,7 +624,7 @@ button.avv:hover { color: var(--ink-t); border-bottom-color: var(--ink-t) }
     dlg.scrollTop = 0;
   }
   function palmares(dlg, pz) {
-    const voci = [["oro", "🏆", "Vince"], ["arg", "🥈", "Finale persa:"], ["fin", "🏅", "Finalista, finale non registrata:"]];
+    const voci = [["oro", "🏆", "Vince"], ["arg", "🥈", "Finale persa:"], ["fin", "🏅", "Finalista, finale non registrata:"], ["bro", "🥉", "Bronzo:"]];
     const pal = el("div", "palmares");
     voci.forEach(([cls, ico, prima]) => pz.filter((x) => x.esito === cls).forEach((x) => {
       const c = el("span", "chip " + cls, `${ico} ${corto(nomeCorto(x.t[0]), 34)}`); c.title = `${prima} ${x.t[0]}`; pal.append(c);
@@ -631,20 +635,20 @@ button.avv:hover { color: var(--ink-t); border-bottom-color: var(--ink-t) }
   function tabellaPiazzamenti(a, pz, dlg) {
     const box = el("div"), md = medaglie(a), r = record(a);
     box.append(el("h4", null, "Piazzamenti nei tornei BWF"));
-    box.append(el("p", "nota", `${pz.length} ${pz.length === 1 ? "torneo" : "tornei"} dal 2026 · 🏆 ${md.o} · 🥈 ${md.a} · ${md.s} ${md.s === 1 ? "semifinale persa" : "semifinali perse"} · ${r.v} ${r.v === 1 ? "incontro vinto" : "incontri vinti"} e ${r.p} ${r.p === 1 ? "perso" : "persi"}`));
+    box.append(el("p", "nota", `${pz.length} ${pz.length === 1 ? "torneo" : "tornei"} dal 2026 · 🏆 ${md.o} · 🥈 ${md.a} · 🥉 ${md.b} · ${md.s} ${md.s === 1 ? "semifinale persa" : "semifinali perse"} · ${r.v} ${r.v === 1 ? "incontro vinto" : "incontri vinti"} e ${r.p} ${r.p === 1 ? "perso" : "persi"}`));
     const t = el("table"); t.innerHTML = "<thead><tr><th>Data</th><th>Torneo</th><th class='num'>Pos.</th><th class='num'>V-P</th></tr></thead>";
     const tb = el("tbody");
     pz.forEach((x) => {
-      const tr = el("tr", x.esito === "oro" ? "r-oro" : x.esito === "arg" ? "r-arg" : null);
+      const tr = el("tr", x.esito === "oro" ? "r-oro" : x.esito === "arg" ? "r-arg" : x.esito === "bro" ? "r-bro" : null);
       const tdG = el("td", null, nomeCorto(x.t[0])); tdG.title = x.t[0]; tdG.append(el("small", null, x.t[1]));
-      const ico = x.esito === "oro" ? "🏆 " : x.esito === "arg" ? "🥈 " : x.esito === "fin" ? "🏅 " : "";
+      const ico = x.esito === "oro" ? "🏆 " : x.esito === "arg" ? "🥈 " : x.esito === "bro" ? "🥉 " : x.esito === "fin" ? "🏅 " : "";
       const tdP = el("td", "num", x.esito === "corso" ? "in corso" : ico + (x.pos ? x.pos + "°" + (x.incerto ? "*" : "") : "—")); tdP.title = x.testo;
       tr.append(el("td", null, giorno(x.t[3] || x.data, "2-digit")), tdG, tdP, el("td", "num", `${x.v}-${x.p}`));
       tr.style.cursor = "pointer"; tr.onclick = () => { const b = dlg.querySelector(`[data-t="${x.ti}"]`); if (b) b.scrollIntoView({ behavior: "smooth", block: "start" }); };
       tb.append(tr);
     });
     t.append(tb); box.append(t);
-    box.append(el("p", "nota", "Piazzamento ricavato dagli incontri: finale vinta 1°, finale persa 2°, semifinale persa 3° (nei tornei BWF non si gioca per il bronzo), quarti 5°, ottavi 9°, sedicesimi 17°; World Tour Finals: fuori nel girone 5°. * = il turno dopo non è registrato: è la posizione minima sicura. Clicca una riga per i suoi incontri."));
+    box.append(el("p", "nota", "Piazzamento ricavato dagli incontri: finale vinta 1°, finale persa 2°, semifinale persa 3° (nei tornei BWF non si gioca per il bronzo; ai Mondiali i due semifinalisti sconfitti hanno il 🥉), quarti 5°, ottavi 9°, sedicesimi 17°; World Tour Finals: fuori nel girone 5°. * = il turno dopo non è registrato: è la posizione minima sicura. Clicca una riga per i suoi incontri."));
     return box;
   }
   // punteggio dal lato di chi perde: "2-1 (18-21, 21-12)" → "1-2 (21-18, 12-21)"; "walkover" resta uguale
@@ -830,7 +834,7 @@ button.avv:hover { color: var(--ink-t); border-bottom-color: var(--ink-t) }
     const g = el("div", "grande", nf(a.v)); g.append(el("small", null, "ELO")); L.append(g);
     if (b) { const d = a.v - b.v; L.append(el("p", null, `${d} ${d === 1 ? "punto" : "punti"} su ${b.n} (${b.c}). ${d >= 60 ? "Specialità con un dominatore." : d >= 20 ? "Leader con un margine discreto." : "Vetta apertissima."}`)); }
     const bd = el("div", "badge");
-    bd.append(el("span", "chip", `${r.v} vinti · ${r.p} persi`), el("span", "chip", `🏆${md.o} 🥈${md.a}`), el("span", "chip", `WON ${a.won != null ? fmt(a.won, 1) : "—"}`));
+    bd.append(el("span", "chip", `${r.v} vinti · ${r.p} persi`), el("span", "chip", `🏆${md.o} 🥈${md.a} 🥉${md.b}`), el("span", "chip", `WON ${a.won != null ? fmt(a.won, 1) : "—"}`));
     if (a.x != null) bd.append(el("span", "chip", `max ${nf(a.x)}`));
     if (a.l === "p") bd.append(el("span", "chip", "provvisorio"));
     if (a.q) bd.append(el("span", "chip q", "Q LA28"));
@@ -965,15 +969,15 @@ button.avv:hover { color: var(--ink-t); border-bottom-color: var(--ink-t) }
       lista = classifica(stato.spec); quanti = 25;
       const doppio = lista.some((a) => a.coppia);         // le coppie non hanno data di nascita: niente colonna Età
       $("titolo-classifica").textContent = `Classifica ELO · ${etiq}`;
-      $("sotto-classifica").textContent = "Ordinata per ELO (tornei BWF dal 2026), anche chi non è in Athletes; il WON viene dai db Risultati A e B; vinti, persi, 🏆 titoli, 🥈 finali perse e SF semifinali dagli incontri BWF. Clicca un nome per andamento, piazzamenti e incontri.";
-      tab.innerHTML = `<thead><tr><th>#</th><th>${doppio ? "Coppia" : "Giocatore"}</th><th>NOC</th><th class='num'>ELO</th><th class='num'>WON</th><th class='num'>V-P</th><th class='num nasc-m'>% vinti</th><th class='num' title='titoli · finali perse · semifinali perse'>🏆·🥈·SF</th><th class='num nasc-m'>Tornei</th><th class='nasc-m'>Ultimo torneo</th>${doppio ? "" : "<th class='num nasc-m'>Età</th>"}<th>LA28</th></tr></thead>`;
+      $("sotto-classifica").textContent = "Ordinata per ELO (tornei BWF dal 2026), anche chi non è in Athletes; il WON viene dai db Risultati A e B; vinti, persi, 🏆 titoli, 🥈 finali perse, 🥉 bronzi ai Mondiali e SF semifinali perse negli altri tornei dagli incontri BWF. Clicca un nome per andamento, piazzamenti e incontri.";
+      tab.innerHTML = `<thead><tr><th>#</th><th>${doppio ? "Coppia" : "Giocatore"}</th><th>NOC</th><th class='num'>ELO</th><th class='num'>WON</th><th class='num'>V-P</th><th class='num nasc-m'>% vinti</th><th class='num' title='titoli · finali perse · bronzi (Mondiali) · semifinali perse negli altri tornei'>🏆·🥈·🥉·SF</th><th class='num nasc-m'>Tornei</th><th class='nasc-m'>Ultimo torneo</th>${doppio ? "" : "<th class='num nasc-m'>Età</th>"}<th>LA28</th></tr></thead>`;
       lista.slice(0, stato.tutti ? lista.length : quanti).forEach((a, i) => {
         const tr = el("tr", (a.ita ? "ita " : "") + (a.id === stato.sel ? "sel" : "")), r = record(a), md = medaglie(a);
         const tdN = el("td"); tdN.append(el("b", null, a.n)); if (!a.p) tdN.append(el("small", null, a.k != null && SQ[a.k][4] === 1 ? "in Athletes, senza WON" : "non in Athletes"));
         const tdE = el("td", "num", nf(a.v)); if (a.l === "p") tdE.append(el("span", "prov", "provvisorio")); tdE.title = eloSpiega(a);
         const tdW = el("td", "num", a.won != null ? fmt(a.won, 2) : "—"); if (a.won == null) tdW.title = "Nessun punto WON: non in Athletes, oppure senza risultati nei db Risultati A e B";
         tr.append(el("td", "pos", String(i + 1)), tdN, el("td", null, `${a.f} ${a.c}`), tdE, tdW, el("td", "num", `${r.v}-${r.p}`),
-          el("td", "num nasc-m", r.v + r.p ? Math.round(r.v / (r.v + r.p) * 100) + "%" : "—"), el("td", "num", `${md.o}·${md.a}·${md.s}`),
+          el("td", "num nasc-m", r.v + r.p ? Math.round(r.v / (r.v + r.p) * 100) + "%" : "—"), el("td", "num", `${md.o}·${md.a}·${md.b}·${md.s}`),
           el("td", "num nasc-m", a.t || piazzamenti(a).length), el("td", "nasc-m", a.u ? giorno(a.u, "2-digit") : "—"));
         if (!doppio) tr.append(el("td", "num nasc-m", a.e ?? "—"));
         tr.append(el("td", null, a.q ? "Q" : ""));
@@ -1031,7 +1035,7 @@ button.avv:hover { color: var(--ink-t); border-bottom-color: var(--ink-t) }
       const r = record(a), md = medaglie(a), d = el("div", "h2h-carta" + (a.ita ? " ita" : ""));
       d.append(el("b", null, `${a.f} ${a.n}`), el("div", "grande", a.mostrato ? nf(a.v) : "—"),
         el("small", null, `${posizione(a) ? posizione(a) + "° per ELO" : "ELO non ancora mostrato"} · WON ${a.won != null ? fmt(a.won, 1) : "—"}`),
-        el("small", null, `${r.v} vinti · ${r.p} persi · 🏆${md.o} 🥈${md.a}`));
+        el("small", null, `${r.v} vinti · ${r.p} persi · 🏆${md.o} 🥈${md.a} 🥉${md.b}`));
       d.onclick = () => scheda(a); carte.append(d);
     });
     box.append(carte);
@@ -1073,7 +1077,7 @@ button.avv:hover { color: var(--ink-t); border-bottom-color: var(--ink-t) }
       const card = el("div", "card-ita"), pos = posizione(a), md = medaglie(a), r = record(a);
       const p = el("div", "pos", pos ? pos + "°" : "–"); p.append(el("small", null, pos ? `su ${l.length}` : "senza ELO"));
       card.append(p, el("b", null, a.n), el("small", null, `${NOME[k]} · ${a.mostrato ? "ELO " + nf(a.v) + (a.l === "p" ? " provv." : "") : a.i ? `ELO non mostrato (${pl(a.i, "incontro", "incontri")})` : "ELO non mostrato"}`),
-        el("small", null, `${r.v}-${r.p} nei tornei BWF${md.o ? " · 🏆" + md.o : ""} · WON ${a.won != null ? fmt(a.won, 1) : "—"}${a.q ? " · Q" : ""}`));
+        el("small", null, `${r.v}-${r.p} nei tornei BWF${md.o ? " · 🏆" + md.o : ""}${md.b ? " · 🥉" + md.b : ""} · WON ${a.won != null ? fmt(a.won, 1) : "—"}${a.q ? " · Q" : ""}`));
       card.onclick = () => { stato.spec = k; stato.sel = a.id; stato.tutti = true; disegna(); scheda(a); };
       I.append(card);
     });
@@ -1117,7 +1121,7 @@ button.avv:hover { color: var(--ink-t); border-bottom-color: var(--ink-t) }
   function nota() {
     const agg = (EF && EF.aggiornato) || (ER && ER.aggiornato);
     const testoElo = HA_ELO ? `ELO: calcolato su ogni incontro del tabellone principale dei tornei BWF Super 300, 500, 750 e 1000, delle World Tour Finals (gironi compresi) e dei Mondiali, dal 2026; nei doppi l'ELO è della coppia. Tutti partono da ${PARTENZA} e ogni incontro sposta il punteggio secondo la forza dell'avversario, il livello del torneo (dai Super 300 ai Mondiali) e il turno (dal 92% dei primi turni al 100% della finale). Walkover: cambia solo chi rinuncia, di poco; ritiro: conta il 20, 40 o 60% secondo il set. Dopo 70 giorni senza incontri il valore torna piano piano verso ${PARTENZA}. È mostrato da ${S_PROV} incontri in almeno ${S_TORNEI} tornei («provvisorio» fino a ${S_STAB}). La classifica ELO comprende anche chi non è ancora in Athletes (senza WON). ELO aggiornato al ${giorno(agg)}: ${mostrati.length.toLocaleString("it-IT")} ELO mostrati su ${ATL.filter((a) => a.codice).length.toLocaleString("it-IT")} tra giocatori e coppie. ` : "";
-    const testoBwf = BWF ? `Mappa dei piazzamenti, vinti e persi, 🏆 titoli, 🥈 finali perse, semifinali (SF) e testa a testa vengono dagli incontri dell'agente badminton (db Notion «🏸 Agente Badminton», walkover compresi): il piazzamento è ricavato dall'ultimo incontro di ogni torneo; nei tornei BWF non si gioca per il bronzo, quindi chi perde in semifinale è 3° a pari merito (* = turno dopo non registrato, posizione minima sicura). ` : "";
+    const testoBwf = BWF ? `Mappa dei piazzamenti, vinti e persi, 🏆 titoli, 🥈 finali perse, 🥉 bronzi, semifinali (SF) e testa a testa vengono dagli incontri dell'agente badminton (db Notion «🏸 Agente Badminton», walkover compresi): il piazzamento è ricavato dall'ultimo incontro di ogni torneo; nei tornei BWF non si gioca per il bronzo, quindi chi perde in semifinale è 3° a pari merito, con il bronzo 🥉 solo ai Mondiali (* = turno dopo non registrato, posizione minima sicura). ` : "";
     $("nota").textContent = testoElo + testoBwf + `Indice WON calcolato con le formule dei db Risultati A e B: rating del torneo (🏟️) × peso del piazzamento (dal 18% per l'oro all'1% oltre il 16° posto; SF vale come 3° e QF come 5°) × prestigio (Mondiali 1,5; continentali 1,25; Risultati B 0,55) × peso dell'anno (2025: 0,4; 2026: 0,6; 2027: 0,8; 2028: 1). Solo categoria senior. Nei doppi la coppia conta come un unico atleta. Nel database sono registrati di norma i giocatori arrivati almeno ai quarti: per questo quadrante e qualità del field usano solo i risultati dai quarti in su. Tornei dell'indice WON: ${PERF.eventi.join(", ")}.`;
   }
 

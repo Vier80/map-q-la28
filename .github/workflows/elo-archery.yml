@@ -1,0 +1,95 @@
+name: ELO Archery
+
+# Repo map-q-la28, file .github/workflows/elo-archery.yml
+# Versione 1 del 07/12/2026 (scheda 69).
+# Parte in due modi:
+#   - a mano: Actions -> ELO Archery -> Run workflow;
+#   - alla fine di ogni lancio vero dell'agente archery (repo agente-archery, workflow «Agente Archery» v2).
+# Nel lancio vero (solo_prova = false):
+#   - scrive "ELO Arc" (e "ID WA" se vuoto) in Athletes per gli arcieri abbinati;
+#   - salva nel repository archery-performance.json e archery-risultati.json (le due pagine HTML);
+#   - avvia «Aggiorna mappa LA28», così il sito si ripubblica subito con i dati nuovi.
+on:
+  workflow_dispatch:
+    inputs:
+      solo_prova:
+        description: "Solo prova: calcola l'ELO e prepara gli elenchi, senza scrivere su Notion"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write          # serve per salvare i due json nel repository (solo nel lancio vero)
+  actions: write           # serve per avviare «Aggiorna mappa LA28» alla fine
+
+# due calcoli contemporanei scriverebbero due volte in Athletes: il secondo aspetta il primo
+concurrency:
+  group: elo-archery
+  cancel-in-progress: false
+
+jobs:
+  elo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Calcola l'ELO (e, se non è una prova, scrive in Athletes)
+        env:
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+          DRY_RUN: ${{ inputs.solo_prova }}
+          TEMPO_MAX_MINUTI: "165"
+        # lo script scrive da solo il rapporto in rapporto_elo_archery.txt
+        run: python -u elo_archery.py
+
+      - name: Conserva rapporto, elenchi e dati delle pagine (Artifacts in fondo alla pagina del lancio)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: elo-archery
+          path: |
+            rapporto_elo_archery.txt
+            archery_elo_abbinati.csv
+            archery_elo_da_creare.csv
+            archery_elo_incerti.csv
+            archery-performance.json
+            archery-risultati.json
+          if-no-files-found: ignore
+
+      - name: Salva i due json nel repository (solo nel lancio vero)
+        id: salva
+        # "always()" = anche se lo script ha avuto qualche errore di scrittura in Notion: i json sono comunque validi
+        if: always() && format('{0}', inputs.solo_prova) == 'false'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add archery-performance.json archery-risultati.json 2>/dev/null || true
+          if git diff --cached --quiet; then
+            echo "json invariati"
+            echo "salvato=0" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git commit -m "Aggiorna l'ELO e le pagine del tiro con l'arco"
+          # il workflow della mappa salva file ogni 15 minuti: prima di salvare prendo le sue modifiche
+          for tentativo in 1 2 3; do
+            if git pull --rebase && git push; then
+              echo "salvato=1" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "Non sono riuscito a salvare i json"
+          exit 1
+
+      - name: Ripubblica subito il sito (avvia «Aggiorna mappa LA28»)
+        if: steps.salva.outputs.salvato == '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh workflow run aggiorna.yml --repo "${{ github.repository }}"; then
+            echo "Ho avviato «Aggiorna mappa LA28»: le pagine si aggiornano in pochi minuti."
+          else
+            echo "ATTENZIONE: non sono riuscito ad avviare «Aggiorna mappa LA28»: lancialo a mano da Actions."
+          fi

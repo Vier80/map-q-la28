@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """ELO Boxing (scheda 66) – repo map-q-la28
 
+Versione 0.4 (07/12/2026): codici nazione IBP-XXX (IBA President Cup 2026) trattati come IBA-XXX
+e IBN-XXX: IBP-RUS = RUS; IBP-NEUTRAL come i codici IBA senza paese.
 Versione 0.3 (02/12/2026): legge da Athletes anche "🥊WB" (formula, solo lettura) e lo mette nel
 json della pagina (chiave "wb"), per il grafico «ELO e WB a confronto» di boxing-performance.html.
 Versione 0.2 (02/12/2026): riconoscimento dei pugili migliorato dopo la prima prova su GitHub
@@ -59,7 +61,7 @@ from pathlib import Path
 
 AVVIO = time.monotonic()
 CARTELLA = Path(__file__).resolve().parent
-VERSIONE = "0.3"
+VERSIONE = "0.4"
 
 # ====================================================================== IMPOSTAZIONI
 NOTION_VERSION = "2025-09-03"   # stessa versione degli altri script del repo map-q-la28
@@ -385,7 +387,7 @@ def lettere(chiave):
 def paese_iba(noc):
     """Squadre neutrali IBA: 'IBN-IND' -> 'IND', 'IBA-MGL' -> 'MGL'. Per i codici senza paese
     ('IBA-PRO', 'IBA-PRO-2') o tagliati nel PDF ('IBA-M', 'IBN-I') restituisce None."""
-    m = re.fullmatch(r"(?:IBA|IBN)-([A-Z]{3})", noc or "")
+    m = re.fullmatch(r"(?:IBA|IBN|IBP)-([A-Z]{3})", noc or "")      # IBP dalla 0.4
     return m.group(1) if m and m.group(1) != "PRO" else None
 
 
@@ -467,7 +469,7 @@ def riconosci_atleti(incontri):
                 for paese in nocs & paesi:
                     g.unisci((gen, nome, paese), (gen, nome, neutro))
         speciali = {n for n in nocs if n in RIFUGIATI or n in NAZIONI_BRITANNICHE
-                    or (n[:4] in ("IBA-", "IBN-") and not paese_iba(n))}
+                    or (n[:4] in ("IBA-", "IBN-", "IBP-") and not paese_iba(n))}
         altri = {n for n in nocs - speciali - set(NEUTRALI) if not paese_iba(n)}
         if speciali and len(altri) == 1:                   # regola 3
             for s in speciali:

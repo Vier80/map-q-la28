@@ -3,34 +3,42 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Performance Scherma · indice FEN</title>
+<title>Performance Scherma · ELO FIE e indice FEN</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&display=swap">
 <style>
-/* Stessa veste delle altre pagine performance, in azzurro carta da zucchero.
-   Dati: carta da zucchero; Italia: arancio (sulla pagina azzurra l'azzurro non si distinguerebbe).
-   Coppia verificata per il daltonismo in tema chiaro e scuro. */
+/* scherma-performance.html · versione 2.0 del 07/12/2026 (scheda 16). Repo map-q-la28, cartella principale.
+   2.0: stesso impianto della pagina del taekwondo (scheda 62 §10): classifica ordinata per ELO con il FEN accanto,
+   «ELO e FEN a confronto», andamento dei primi 5, mappa dei piazzamenti, testa a testa.
+   Legge tre file, tutti scritti dagli script del repo (nessun file nuovo):
+     - scherma-elo.json         (elo_scherma.py, ogni lunedì): ELO e andamento di TUTTI gli schermidori;
+     - scherma-performance.json (aggiorna_scherma_performance.py, ogni 15 minuti): FEN, età, Q LA28, bandiere;
+     - scherma-incontri.json    (elo_scherma.py, ogni lunedì): assalti, da cui si ricavano piazzamenti, mappa e testa a testa.
+   Colori: azzurro carta da zucchero; Italia in arancio (sulla pagina azzurra l'azzurro non si distinguerebbe).
+   Il tasto «🏠 Home» lo aggiunge aggiungi_home.py quando il sito viene pubblicato. */
 :root {
   --bg: #ffffff; --fg: #1f2d3a; --muted: #5c6f80; --line: #d8e3ec; --card: #f9fbfd; --soft: #eef4f9; --track: #dde8f1;
   --ink: #6f95b8; --ink-2: #b7cde0; --ink-t: #3d6283; --gold: #a8782a; --ita: #d9702a; --grid: #e6eef5;
   --oro-bg: #fbf2dd; --arg: #6f7d86; --arg-bg: #eef2f4; --bro: #8f5a35; --bro-bg: #f2e3d7;
   --shadow: rgba(40, 70, 100, .10);
+  /* colori delle linee dell'andamento (l'arancio è riservato all'Italia) */
+  --l1: #3d6283; --l2: #2a9d8f; --l3: #b5487a; --l4: #7a62c4; --l5: #6b7a8f;
   --font: "Quicksand", "Nunito Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
   --bg: #141b23; --fg: #e3ecf4; --muted: #9aaaba; --line: #2e3b48; --card: #18202a; --soft: #1c2631; --track: #2a3744;
   --ink: #6f96bb; --ink-2: #b5cde2; --ink-t: #a9c6df; --gold: #e3c15c; --ita: #d9742e; --grid: #222d38;
   --oro-bg: #3a3221; --arg: #b9c5cc; --arg-bg: #263039; --bro: #d9a27a; --bro-bg: #3a2c22;
-  --shadow: rgba(0, 0, 0, .4); color-scheme: dark } }
+  --shadow: rgba(0, 0, 0, .4); --l1: #a9c6df; --l2: #5ccbd0; --l3: #e48ab0; --l4: #a891f0; --l5: #9aa8bb; color-scheme: dark } }
 :root[data-theme="dark"] {
   --bg: #141b23; --fg: #e3ecf4; --muted: #9aaaba; --line: #2e3b48; --card: #18202a; --soft: #1c2631; --track: #2a3744;
   --ink: #6f96bb; --ink-2: #b5cde2; --ink-t: #a9c6df; --gold: #e3c15c; --ita: #d9742e; --grid: #222d38;
   --oro-bg: #3a3221; --arg: #b9c5cc; --arg-bg: #263039; --bro: #d9a27a; --bro-bg: #3a2c22;
-  --shadow: rgba(0, 0, 0, .4); color-scheme: dark }
+  --shadow: rgba(0, 0, 0, .4); --l1: #a9c6df; --l2: #5ccbd0; --l3: #e48ab0; --l4: #a891f0; --l5: #9aa8bb; color-scheme: dark }
 * { box-sizing: border-box }
 body { margin: 0; background: var(--bg); color: var(--fg); font: 500 16px/1.4 var(--font) }
-h1, h2, h3, p { margin: 0 }
-button { font: inherit; color: inherit }
+h1, h2, h3, h4, p { margin: 0 }
+button, select { font: inherit; color: inherit }
 .guscio { max-width: 1320px; margin: 0 auto; display: grid; gap: 16px; padding-block: 18px 28px;
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)) }
 .testa { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px }
@@ -60,6 +68,7 @@ h1 { font: 600 2.1rem/1.2 var(--font); text-wrap: balance }
 .leader { padding: 22px 26px; display: grid; align-content: start; gap: 10px }
 .etichetta { font-size: .78rem; font-weight: 600; letter-spacing: .09em; text-transform: uppercase; color: var(--ink-t) }
 .leader h2 { font: 600 1.6rem/1.2 var(--font); overflow-wrap: anywhere }
+.leader h2 small { display: block; font-size: .95rem; font-weight: 500; color: var(--muted) }
 .leader .grande { font: 700 2.6rem/1 var(--font); color: var(--ink-t); font-variant-numeric: tabular-nums }
 .leader .grande small { font: 600 .9rem var(--font); color: var(--muted); margin-left: 6px }
 .leader p { color: var(--muted) }
@@ -71,10 +80,12 @@ h1 { font: 600 2.1rem/1.2 var(--font); text-wrap: balance }
 .pannelli { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px }
 .pannello { background: var(--card); border: 1.5px solid var(--line); border-radius: 22px; padding: 18px 20px; min-width: 0 }
 .pannello h3 { font: 600 1.2rem/1.25 var(--font) }
-.pannello > p.sotto { color: var(--muted); font-size: .9rem; margin: 2px 0 8px }
+.pannello > p.sotto, .sotto { color: var(--muted); font-size: .9rem; margin: 2px 0 8px }
 .legenda { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: .84rem; color: var(--muted); margin-bottom: 4px }
 .legenda i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: -1px }
 .l-dati { background: var(--ink) } .l-ita { background: var(--ita) }
+.legenda i.l-prov { background: var(--card); border: 2px solid var(--ink) }
+.legenda i.l-provb { background: var(--ink-2) }
 svg.grafico { width: 100%; height: auto; display: block; overflow: visible; font-family: var(--font) }
 svg .asse { stroke: var(--line) } svg .griglia { stroke: var(--grid) } svg .mediana { stroke: var(--muted); stroke-dasharray: 4 4; opacity: .6 }
 svg text { fill: var(--muted); font-size: 11px }
@@ -83,53 +94,95 @@ svg text.val { fill: var(--fg); font-size: 12px; font-weight: 700; font-variant-
 svg text.angolo { fill: var(--muted); font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; opacity: .8 }
 svg text.alone { paint-order: stroke; stroke: var(--card); stroke-width: 4px; stroke-linejoin: round }
 svg .barra { fill: var(--ink) } svg .barra.ita { fill: var(--ita) } svg .barra.capo { fill: var(--ink-t) }
+svg .barra.prov { fill: var(--ink-2) } svg .barra.prov.ita { fill: var(--ita); opacity: .55 }
 svg .punto { fill: var(--ink); stroke: var(--card); stroke-width: 2 } svg .punto.ita { fill: var(--ita) }
+svg .punto.prov { fill: var(--card); stroke: var(--ink); stroke-width: 2.2 } svg .punto.prov.ita { stroke: var(--ita) }
 svg .punto.sel, svg .barra.sel { stroke: var(--fg); stroke-width: 2.5 }
 svg .bersaglio { fill: transparent; cursor: pointer }
 svg .riga-hover:hover .barra { opacity: .8 }
-/* ELO (scheda 26, sessione 3): provvisorio = cerchio vuoto o barra chiara; linea dello storico nella scheda */
-svg .punto.prov { fill: var(--card); stroke: var(--ink); stroke-width: 2.2 } svg .punto.prov.ita { stroke: var(--ita) }
-svg .punto.prov.sel { stroke: var(--fg); stroke-width: 2.5 }
-svg .barra.prov { fill: var(--ink-2) } svg .barra.prov.ita { fill: var(--ita); opacity: .55 }
 svg .linea { fill: none; stroke: var(--ink); stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round }
 svg .rif { stroke: var(--muted); stroke-dasharray: 3 4; opacity: .6 }
 svg .punto-st { fill: var(--ink); stroke: var(--bg); stroke-width: 1.5 }
-.legenda i.l-prov { background: var(--card); border: 2px solid var(--ink); box-sizing: border-box }
-.classifica .elo { white-space: nowrap }
-.classifica .prov, .prov { display: block; font-size: .7rem; font-weight: 600; letter-spacing: .03em; color: var(--muted) }
-.elo-box { margin-top: 10px; padding: 10px 12px; background: var(--soft); border: 1px solid var(--line); border-radius: 14px }
-.elo-box p { color: var(--muted); font-size: .9rem } .elo-box b { color: var(--fg) }
 
 .classifica { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums }
 .classifica th { text-align: left; font-size: .76rem; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); font-weight: 600; padding: 6px 8px; border-bottom: 1.5px solid var(--line); white-space: nowrap }
 .classifica td { padding: 7px 8px; border-bottom: 1px solid var(--line) }
-.classifica tr { cursor: pointer } .classifica tbody tr:hover { background: var(--soft) }
+.classifica tbody tr { cursor: pointer } .classifica tbody tr:hover { background: var(--soft) }
 .classifica tr.ita td:first-child { box-shadow: inset 4px 0 0 var(--ita) }
 .classifica tr.sel { background: var(--soft) }
 .classifica .num { text-align: right }
 .classifica .pos { color: var(--muted); font-weight: 700; width: 34px }
 .classifica b { font-weight: 600 }
+.prov { display: block; font-size: .7rem; font-weight: 600; letter-spacing: .03em; color: var(--muted) }
 .altri { margin-top: 10px; background: none; border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; cursor: pointer; color: var(--muted) }
+.vuoto { color: var(--muted); font-size: .92rem; padding: 10px 0 }
 
-.italia { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; margin-top: 8px }
+/* ---- mappa dei piazzamenti (come nel taekwondo): una casella per schermidore e gara ---- */
+.mappa { border-collapse: separate; border-spacing: 3px; font-variant-numeric: tabular-nums; font-size: .82rem }
+.mappa th { font-weight: 600; color: var(--muted); font-size: .68rem; text-align: center; vertical-align: bottom; padding: 0 2px 4px; min-width: 40px; line-height: 1.2 }
+.mappa th b { display: block; color: var(--fg); font-size: .72rem }
+.mappa th.nome-col { text-align: left; min-width: 150px }
+.mappa td { text-align: center; height: 30px; min-width: 40px; border-radius: 7px; cursor: pointer }
+.mappa td.nome { text-align: left; white-space: nowrap; padding-right: 8px; font-weight: 600 }
+.mappa td.nome small { color: var(--muted); font-weight: 500; margin-left: 4px }
+.mappa tr.ita td.nome { color: var(--ita) }
+.mappa tr.sel td.nome { text-decoration: underline }
+.mappa td.tot { color: var(--muted); font-size: .76rem; padding-left: 6px; white-space: nowrap; cursor: default; text-align: left }
+.c1 { background: #e7c35a; color: #3b2a00; font-weight: 700 }
+.c2 { background: #c9ced8; color: #262b36; font-weight: 700 }
+.c3 { background: #d99a6c; color: #3a1d06; font-weight: 700 }
+.c5 { background: var(--ink-t); color: var(--bg); font-weight: 600 }
+.c9 { background: var(--ink-2); color: #1f2d3a }
+.cx { background: var(--track); color: var(--muted) }
+.c0 { background: transparent; color: var(--line); cursor: default }
+.leg-mappa { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: .8rem; color: var(--muted); margin: 2px 0 8px }
+.leg-mappa span { display: inline-flex; align-items: center; gap: 5px }
+.leg-mappa i { display: inline-block; width: 16px; height: 12px; border-radius: 4px }
+
+/* ---- testa a testa ---- */
+.h2h-scelta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 6px 0 12px }
+.h2h-scelta select { flex: 1 1 180px; min-width: 0; height: 38px; padding: 0 10px; font-size: .9rem; background: var(--bg); border: 1.5px solid var(--line); border-radius: 12px }
+.h2h-scelta span { font-weight: 700; color: var(--muted) }
+.h2h-carte { display: grid; grid-template-columns: 1fr 1fr; gap: 10px }
+.h2h-carta { padding: 10px 12px; background: var(--bg); border: 1px solid var(--line); border-radius: 14px; cursor: pointer; min-width: 0 }
+.h2h-carta.ita { box-shadow: inset 4px 0 0 var(--ita) }
+.h2h-carta b { display: block; font-weight: 600; overflow-wrap: anywhere }
+.h2h-carta .grande { font: 700 1.6rem/1.1 var(--font); color: var(--ink-t); font-variant-numeric: tabular-nums }
+.h2h-carta small { display: block; color: var(--muted); font-size: .8rem }
+.prob { display: flex; height: 26px; border-radius: 999px; overflow: hidden; margin: 12px 0 4px; font-size: .8rem; font-weight: 700 }
+.prob div { display: flex; align-items: center; padding: 0 10px; white-space: nowrap; min-width: 0 }
+.prob .pa { background: var(--ink-t); color: var(--bg) } .prob .pb { background: var(--ink-2); color: #1f2d3a; justify-content: flex-end }
+.prob-nota { color: var(--muted); font-size: .82rem; margin-top: 4px }
+.h2h-tab { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: .86rem; font-variant-numeric: tabular-nums }
+.h2h-tab th { text-align: left; font-size: .7rem; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); font-weight: 600; padding: 4px 6px; border-bottom: 1.5px solid var(--line) }
+.h2h-tab td { padding: 5px 6px; border-bottom: 1px solid var(--line); vertical-align: top }
+.h2h-tab td small { display: block; color: var(--muted); font-size: .76rem }
+.h2h-tab .num { text-align: right; white-space: nowrap } .h2h-tab .meglio { font-weight: 700; color: var(--ink-t) }
+
+.italia { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; margin-top: 8px }
 .card-ita { padding: 12px 14px; background: var(--bg); border: 1px solid var(--line); border-radius: 16px; box-shadow: inset 4px 0 0 var(--ita); cursor: pointer }
 .card-ita:hover { border-color: var(--ita) }
 .card-ita b { font-weight: 600 } .card-ita small { display: block; color: var(--muted); font-size: .82rem }
-.card-ita .pos { font: 700 1.4rem/1 var(--font); color: var(--fg); float: right; text-align: right }
+.card-ita .pos { font: 700 1.4rem/1 var(--font); color: var(--ita); float: right; text-align: right; margin-left: 8px }
 .card-ita .pos small { font-size: .72rem }
 
-#tip { position: fixed; z-index: 10; pointer-events: none; max-width: 260px; padding: 9px 12px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 6px 20px var(--shadow); font-size: .86rem; opacity: 0; transition: opacity .1s }
-#tip b { display: block; font-weight: 600 } #tip span { color: var(--muted) }
-dialog { max-width: 680px; width: calc(100% - 32px); border: 1.5px solid var(--line); border-radius: 22px; background: var(--bg); color: var(--fg); padding: 20px 22px }
+#tip { position: fixed; z-index: 10; pointer-events: none; max-width: 280px; padding: 9px 12px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 6px 20px var(--shadow); font-size: .86rem; opacity: 0; transition: opacity .1s }
+#tip b { display: block; font-weight: 600 } #tip span { display: block; color: var(--muted) }
+
+/* ---- scheda dello schermidore (finestra) ---- */
+dialog { max-width: 700px; width: calc(100% - 32px); max-height: calc(100% - 32px); border: 1.5px solid var(--line); border-radius: 22px; background: var(--bg); color: var(--fg); padding: 20px 22px }
 dialog::backdrop { background: rgba(15, 30, 45, .35) }
-dialog h3 { font: 600 1.35rem/1.25 var(--font) }
-dialog table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: .9rem; font-variant-numeric: tabular-nums }
-dialog td, dialog th { padding: 6px 6px; border-bottom: 1px solid var(--line); text-align: left } dialog th { font-size: .74rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted) }
-dialog .num { text-align: right }
-dialog .chiudi { float: right; background: none; border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; cursor: pointer }
-/* ---- Assalti FIE nella scheda (scheda 16, 26/11/2026): stessa impostazione di judo e badminton ---- */
+dialog h3 { font: 600 1.35rem/1.25 var(--font); overflow-wrap: anywhere }
+dialog h3 small { display: block; font-size: .9rem; font-weight: 500; color: var(--muted) }
 dialog h4 { margin: 18px 0 4px; font: 600 1.05rem/1.25 var(--font) }
+dialog table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: .88rem; font-variant-numeric: tabular-nums }
+dialog td, dialog th { padding: 6px 6px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top } dialog th { font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted) }
+dialog .num { text-align: right } dialog td small { display: block; color: var(--muted); font-size: .78rem }
+dialog .chiudi { float: right; background: none; border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; cursor: pointer }
 dialog tr.r-oro td { background: var(--oro-bg) } dialog tr.r-arg td { background: var(--arg-bg) } dialog tr.r-bro td { background: var(--bro-bg) }
+dialog table.clic tbody tr { cursor: pointer }
+.riquadro { margin-top: 10px; padding: 10px 12px; background: var(--soft); border: 1px solid var(--line); border-radius: 14px }
+.riquadro p { color: var(--muted); font-size: .9rem } .riquadro b { color: var(--fg) }
 .palmares { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px }
 .chip.oro { background: var(--oro-bg); border-color: var(--gold); color: var(--fg); font-weight: 600 }
 .chip.arg, .chip.fin { background: var(--arg-bg); border-color: var(--arg); color: var(--fg); font-weight: 600 }
@@ -147,22 +200,21 @@ dialog tr.r-oro td { background: var(--oro-bg) } dialog tr.r-arg td { background
 .esito { font-size: .84rem; font-weight: 700; color: var(--muted); text-align: right }
 .esito.oro { color: var(--gold) } .esito.arg, .esito.fin { color: var(--arg) } .esito.bro { color: var(--bro) }
 dialog table.inc { margin-top: 0; font-size: .86rem }
-dialog table.inc td { padding: 5px 8px; vertical-align: top }
+dialog table.inc td { padding: 5px 8px }
 dialog table.inc tr:last-child td { border-bottom: 0 }
 dialog table.inc td.turno { width: 48px; color: var(--muted); font-weight: 700; white-space: nowrap }
 dialog table.inc tr.fin td.turno { color: var(--fg) }
-.vs { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 7px; font-size: .78rem; font-weight: 700 }
-.vs.V { background: var(--ink-t); color: var(--bg) } .vs.S { background: none; color: var(--muted); border: 1.5px solid var(--muted) }
-dialog table.inc small { color: var(--muted) }
-button.avv { padding: 0; font: inherit; font-weight: 600; color: inherit; background: none; border: 0; border-bottom: 1px dotted var(--muted); cursor: pointer; text-align: left }
-button.avv:hover { color: var(--ink-t); border-bottom-color: var(--ink-t) }
+dialog table.inc td.vs-c { width: 34px; padding-left: 0; padding-right: 0 }
 dialog table.inc td.punti { text-align: right; white-space: nowrap }
 dialog table.inc td.punti b { font-weight: 700 }
-dialog tr.r-oro td:nth-child(3), dialog tr.r-arg td:nth-child(3), dialog tr.r-bro td:nth-child(3) { white-space: nowrap }
-dialog table.inc td.vs-c { width: 34px; padding-left: 0; padding-right: 0 }
-@media (max-width: 560px) { dialog { padding: 16px 14px } dialog td, dialog th { padding: 6px 4px } dialog td:first-child { overflow-wrap: anywhere } dialog table.inc td { padding: 5px 5px } dialog table.inc td.turno { width: 40px } }
+dialog table.inc small { display: inline; color: var(--muted) }
+.vs { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 7px; font-size: .78rem; font-weight: 700 }
+.vs.V { background: var(--ink-t); color: var(--bg) } .vs.S { background: none; color: var(--muted); border: 1.5px solid var(--muted) }
+button.avv { padding: 0; font: inherit; font-weight: 600; color: inherit; background: none; border: 0; border-bottom: 1px dotted var(--muted); cursor: pointer; text-align: left }
+button.avv:hover { color: var(--ink-t); border-bottom-color: var(--ink-t) }
 .nota { color: var(--muted); font-size: .86rem; line-height: 1.55 }
 .firma { display: flex; justify-content: flex-end; align-items: center; gap: 10px; font-size: .78rem; letter-spacing: .08em; color: var(--muted) }
+/* logo VIERSTATICS: si vede la versione chiara o quella scura secondo il tema del telefono o del computer */
 .firma img { height: 36px; width: auto; display: block }
 .firma .logo-scuro { display: none }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .firma .logo-chiaro { display: none } :root:not([data-theme="light"]) .firma .logo-scuro { display: block } }
@@ -173,9 +225,12 @@ dialog table.inc td.vs-c { width: 34px; padding-left: 0; padding-right: 0 }
   .distacco { border-left: 0; border-top: 1.5px solid var(--line) }
   .totali { grid-template-columns: repeat(2, minmax(0, 1fr)) } .totale:nth-child(2) { border-right: 0 } .totale:nth-child(-n+2) { border-bottom: 1px solid var(--line) }
   h1 { font-size: 1.6rem }
+  .classifica .nasc-m { display: none }
+  .h2h-carte { grid-template-columns: 1fr }
 }
+@media (max-width: 560px) { dialog { padding: 16px 14px } dialog td, dialog th { padding: 6px 4px } dialog td:nth-child(2) { overflow-wrap: anywhere } dialog table.inc td { padding: 5px 5px } dialog table.inc td.turno { width: 40px } }
 @media print {
-  .filtri, .cat, .vai, .altri, #tip { display: none !important }
+  .filtri, .cat, .vai, .altri, #tip, .h2h-scelta { display: none !important }
   .pannello, .fascia { break-inside: avoid }
 }
 </style>
@@ -184,10 +239,9 @@ dialog table.inc td.vs-c { width: 34px; padding-left: 0; padding-right: 0 }
 <div class="guscio">
   <header class="testa">
     <div class="titolo">
-      <p class="occhiello" id="data">Road to LA28 · indice FEN</p>
+      <p class="occhiello" id="data">Road to LA28 · ELO FIE e indice FEN</p>
       <h1>🤺 Performance Scherma</h1>
     </div>
-    <!-- NOVITÀ 23/11/2026 (scheda 55): collegamento alla pagina dei risultati FIE -->
     <a class="vai" href="scherma-risultati.html"><b>Risultati FIE</b><span>Tabelloni delle gare</span><i>›</i></a>
     <a class="vai" href="index.html"><b>Mappa</b><span>Qualificati nel mondo</span><i>›</i></a>
     <button class="vai" id="pdf" type="button" title="Si apre la stampa: scegli «Salva come PDF»"><b>Scarica PDF</b><span>La gara selezionata</span><i>↓</i></button>
@@ -205,61 +259,59 @@ dialog table.inc td.vs-c { width: 34px; padding-left: 0; padding-right: 0 }
   <section class="fascia">
     <div class="leader" id="leader"></div>
     <div class="distacco">
-      <p class="etichetta">Distacco in vetta · top 10 per FEN</p>
-      <div class="legenda"><span><i class="l-dati"></i>Schermidori</span><span><i class="l-ita"></i>Italia</span></div>
-      <div id="g-barre"></div>
+      <p class="etichetta" id="titolo-top">Classifica ELO · top 10</p>
+      <div class="legenda"><span><i class="l-dati"></i>ELO stabile</span><span><i class="l-provb"></i>ELO provvisorio</span><span><i class="l-ita"></i>Italia</span></div>
+      <div id="g-top"></div>
     </div>
   </section>
 
   <section class="pannelli">
     <div class="pannello">
-      <h3>Quadrante della performance</h3>
-      <p class="sotto">Quante volte lo schermidore è arrivato almeno ai quarti (asse orizzontale) contro quanto pesa in media ognuno di quei risultati in punti FEN (asse verticale). Le linee tratteggiate sono le mediane della gara.</p>
-      <div class="legenda"><span><i class="l-dati"></i>Schermidori</span><span><i class="l-ita"></i>Italia</span></div>
-      <div id="g-quadrante"></div>
-    </div>
-    <div class="pannello">
-      <h3>Qualità del field</h3>
-      <p class="sotto">Solo i risultati dai quarti in su: forza media di quelle gare (🏟️ Rating) contro piazzamento medio. In alto a destra chi vince nelle gare più forti.</p>
-      <div class="legenda"><span><i class="l-dati"></i>Schermidori</span><span><i class="l-ita"></i>Italia</span></div>
-      <div id="g-field"></div>
-    </div>
-  </section>
-
-  <!-- ELO (scheda 26, sessione 3): nascosto se scherma-elo.json non è ancora disponibile -->
-  <section class="pannelli" id="sezione-elo">
-    <div class="pannello">
       <h3>ELO e FEN a confronto</h3>
-      <p class="sotto">Schermidori della gara con ELO mostrato. A destra chi vince più assalti, contando la forza degli avversari (ELO, stagioni FIE 2026 e 2027); in alto chi ha i piazzamenti più pesanti (FEN). Le linee tratteggiate sono le mediane.</p>
+      <p class="sotto">Schermidori della gara con ELO mostrato e punti FEN. A destra chi vince più assalti contando la forza degli avversari (ELO); in alto chi ha i piazzamenti più pesanti (FEN). Le linee tratteggiate sono le mediane.</p>
       <div class="legenda"><span><i class="l-dati"></i>ELO stabile</span><span><i class="l-prov"></i>ELO provvisorio</span><span><i class="l-ita"></i>Italia</span></div>
       <div id="g-elo-fen"></div>
     </div>
     <div class="pannello">
-      <h3>Classifica ELO · top 10</h3>
-      <p class="sotto" id="sotto-elo">I dieci ELO più alti della gara.</p>
-      <div class="legenda"><span><i class="l-dati"></i>ELO stabile</span><span><i class="l-prov" style="background:var(--ink-2);border:0"></i>ELO provvisorio</span><span><i class="l-ita"></i>Italia</span></div>
-      <div id="g-elo-top"></div>
+      <h3>Andamento dei primi 5</h3>
+      <p class="sotto">L'ELO gara dopo gara dei primi cinque della classifica e del miglior italiano. La linea tratteggiata è la partenza (1500).</p>
+      <div class="legenda" id="leg-andamento"></div>
+      <div id="g-andamento"></div>
     </div>
   </section>
 
   <section class="pannello">
-    <h3 id="titolo-classifica">Classifica FEN</h3>
-    <p class="sotto">Clicca uno schermidore per vedere le gare che compongono il suo punteggio e i suoi assalti FIE.</p>
+    <h3>Mappa dei piazzamenti</h3>
+    <p class="sotto" id="sotto-mappa">I primi 10 della classifica ELO (più il miglior italiano) gara per gara.</p>
+    <div class="leg-mappa"><span><i class="c1"></i>1°</span><span><i class="c2"></i>2°</span><span><i class="c3"></i>3° (semifinale)</span><span><i class="c5"></i>5° (quarti)</span><span><i class="c9"></i>9° (ottavi)</span><span><i class="cx"></i>17° e oltre · P = tabellone preliminare</span><span>· = nessun assalto di eliminazione diretta (assente o fuori nei gironi)</span></div>
+    <div style="overflow-x:auto" id="g-mappa"></div>
+  </section>
+
+  <section class="pannello">
+    <h3 id="titolo-classifica">Classifica ELO</h3>
+    <p class="sotto">Ordinata per ELO; il FEN viene dai db Risultati A e B. Clicca uno schermidore per vedere andamento, piazzamenti e assalti.</p>
     <div style="overflow-x:auto"><table class="classifica" id="classifica"></table></div>
     <button class="altri" id="altri" type="button"></button>
   </section>
 
   <section class="pannelli">
     <div class="pannello">
-      <h3>Forza delle nazioni</h3>
-      <p class="sotto" id="sotto-noc">Somma dei punti FEN degli schermidori di ogni NOC.</p>
-      <div id="g-noc"></div>
+      <h3>Testa a testa</h3>
+      <p class="sotto">Scegli due schermidori della gara: probabilità di vittoria secondo l'ELO e tutti gli assalti diretti nelle gare FIE.</p>
+      <div class="h2h-scelta"><select id="h2h-a" aria-label="Primo schermidore"></select><span>vs</span><select id="h2h-b" aria-label="Secondo schermidore"></select></div>
+      <div id="h2h"></div>
     </div>
     <div class="pannello">
       <h3>🇮🇹 Focus Italia</h3>
-      <p class="sotto">Il miglior azzurro di ogni gara e la sua posizione nella classifica FEN.</p>
+      <p class="sotto">Il miglior azzurro di ognuna delle 6 gare e la sua posizione nella classifica ELO.</p>
       <div class="italia" id="italia"></div>
     </div>
+  </section>
+
+  <section class="pannello">
+    <h3>Forza delle nazioni</h3>
+    <p class="sotto" id="sotto-noc">Quanti schermidori ogni NOC ha nei primi 10 dell'ELO.</p>
+    <div id="g-noc"></div>
   </section>
 
   <p class="nota" id="nota"></p>
@@ -268,240 +320,258 @@ dialog table.inc td.vs-c { width: 34px; padding-left: 0; padding-right: 0 }
 <div id="tip" role="tooltip"></div>
 <dialog id="scheda"></dialog>
 
+<!-- Per le prove senza server: qui si può incollare il contenuto dei tre file JSON al posto di null -->
+<script id="elo-inline" type="application/json">null</script>
 <script id="dati-inline" type="application/json">null</script>
-<!-- come dati-inline, ma per gli assalti (scherma-incontri.json): serve solo alle anteprime senza rete -->
 <script id="incontri-inline" type="application/json">null</script>
 <script>
 (async function () {
+  // ---------------------------------------------------------------- piccoli attrezzi
   const $ = (id) => document.getElementById(id);
   const NS = "http://www.w3.org/2000/svg";
-  const fmt = (n, d = 1) => n == null ? "—" : n.toLocaleString("it-IT", { minimumFractionDigits: d, maximumFractionDigits: d });
+  // crea un elemento HTML con classe e testo (il testo è sempre messo come testo, mai come codice HTML)
   const el = (tag, cls, testo) => { const e = document.createElement(tag); if (cls) e.className = cls; if (testo != null) e.textContent = testo; return e; };
+  // crea un elemento SVG con i suoi attributi
   const sv = (tag, attrs = {}, testo) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (testo != null) e.textContent = testo; return e; };
+  const nf = (n) => String(Math.round(n));                                     // ELO senza punto delle migliaia
+  const fmt = (n, d = 1) => n == null ? "—" : n.toLocaleString("it-IT", { minimumFractionDigits: d, maximumFractionDigits: d });
+  const giorno = (d, anno = "numeric") => d ? new Date(d + "T12:00:00").toLocaleDateString("it-IT", { day: "numeric", month: "short", year: anno }) : "";
+  const corto = (t, max) => t.length > max ? t.slice(0, max - 1) + "…" : t;
+  // valori "tondi" per le linee della griglia
+  const tickLin = (a, b, n = 5) => { const step = Math.pow(10, Math.floor(Math.log10((b - a) / n || 1))); const k = [1, 2, 5, 10].map((f) => f * step).find((f) => (b - a) / f <= n) || step * 10; const t = []; for (let v = Math.ceil(a / k) * k; v <= b + 1e-9; v += k) t.push(+v.toFixed(6)); return t; };
   // Nomi in Athletes, es. "Koki KANO [R] ᵒᶜ⁺ʷᶜ": [R]/[L] = mano (destro/mancino), gli apici sono i titoli.
   // Nei grafici e in classifica il nome è "pulito" (senza mano e apici); la mano compare solo nella scheda.
-  const mano = (n) => { const m = n.match(/\[([RL])\]/); return m ? (m[1] === "L" ? "mancino" : "destro") : null; };
-  const pulito = (n) => n.replace(/\s*\[[RL]\]/g, "").replace(/\s*[⁰¹²³⁴⁵⁶⁷⁸⁹ˣᵒᶜʷ⁺]+.*$/, "").replace(/[⛔️🧪]/g, "").replace(/\s+/g, " ").trim();
-  // cognome = le parole tutte MAIUSCOLE (es. "Alexander CHOUPENITCH" -> "CHOUPENITCH", "DO Gyeongdong" -> "DO")
+  const mano = (n) => { const m = (n || "").match(/\[([RL])\]/); return m ? (m[1] === "L" ? "mancino" : "destro") : null; };
+  const pulito = (n) => (n || "").replace(/\s*\[[RL]\]/g, "").replace(/\s*[⁰¹²³⁴⁵⁶⁷⁸⁹ˣᵒᶜʷ⁺]+.*$/, "").replace(/[⛔️🧪]/g, "").replace(/\s+/g, " ").trim();
+  // cognome = le parole tutte MAIUSCOLE (vale sia per «Nome COGNOME» di Athletes sia per «COGNOME Nome» della FIE)
   const cognome = (n) => { const p = pulito(n).split(" "); const up = p.filter((w) => w.length > 1 && w.replace(/[^A-Za-zÀ-ÿ-]/g, "") === w.replace(/[^A-Za-zÀ-ÿ-]/g, "").toUpperCase() && /[A-Z]/.test(w)); return (up.length ? up.join(" ") : p[p.length - 1]); };
 
-  // Assalti FIE (scheda 16, 26/11/2026): scherma-incontri.json si comincia a scaricare subito, in parallelo,
-  // ma la pagina non lo aspetta: lo usa quando arriva (è più grande di scherma-performance.json).
-  const pFie = fetch("scherma-incontri.json?v=" + Date.now()).then((r) => (r.ok ? r.json() : Promise.reject()))
-    .catch(() => { try { return JSON.parse($("incontri-inline").textContent); } catch (e) { return null; } });
+  // ---------------------------------------------------------------- dati: tre file letti insieme
+  // Se un file non si carica (pagina aperta dal disco), si prova la copia incollata nei blocchi *-inline qui sopra.
+  const leggi = (file, inline) => fetch(file + "?v=" + Date.now()).then((r) => (r.ok ? r.json() : Promise.reject()))
+    .catch(() => { try { return JSON.parse($(inline).textContent); } catch (e) { return null; } });
+  const [E, P, F] = await Promise.all([leggi("scherma-elo.json", "elo-inline"), leggi("scherma-performance.json", "dati-inline"), leggi("scherma-incontri.json", "incontri-inline")]);
+  if (!E || !E.atleti) { $("nota").textContent = "ELO non ancora disponibile: lancia «ELO Scherma» da GitHub Actions (repo map-q-la28), senza la spunta su «solo_prova»."; return; }
 
-  let dati;
-  try { dati = await fetch("scherma-performance.json?v=" + Date.now()).then((r) => { if (!r.ok) throw 0; return r.json(); }); }
-  catch (e) { try { dati = JSON.parse($("dati-inline").textContent); } catch (e2) { dati = null; } }
-  if (!dati || !dati.atleti) { $("nota").textContent = "Dati non ancora disponibili: lancia «Aggiorna mappa LA28» da GitHub Actions."; return; }
+  // E = scherma-elo.json: E.atleti[] = una voce per schermidore e arma (id_fie, nome FIE, noc, notion, genere, arma,
+  //     principale, elo, elo_max, livello, incontri, vittorie, gare, ultimo, storico [[data, ELO, gara], ...]); E.tornei = nomi delle gare
+  // P = scherma-performance.json: P.atleti[] = schermidori con FEN (id della riga di Athletes, nome, flag, noc, fen, storia, età, q…)
+  // F = scherma-incontri.json: GA[i] = [stagione|competitionId, torneo, livello, arma, genere, primo giorno, ultimo giorno]
+  //     SC[k] = [ID FIE, nome FIE, NOC, id Athletes | null, genere, arma principale, ELO | null, livello]
+  //     IN[j] = [indice gara, data, turno, indice vincitore, indice sconfitto, Score dal lato del vincitore]
+  const A = (P && P.atleti) || [];
+  const FIE = F && F.incontri ? F : null;
+  const GA = FIE ? FIE.gare : [], SC = FIE ? FIE.schermidori : [], IN = FIE ? FIE.incontri : [];
+  const REG = E.regole || {}, TORNEI = E.tornei || {};
+  const PARTENZA = REG.partenza || 1500, S_PROV = REG.soglia_provvisorio || 10, S_STAB = REG.soglia_stabile || 20, S_GARE = REG.min_gare || 3;
+  // bandiere: dai NOC di Athletes (es. "ITA" -> "🇮🇹"); servono anche per chi non è in Athletes
+  const BAND = {}; A.forEach((a) => { if (a.flag && a.noc) BAND[a.noc] = a.flag; });
 
-  const A = dati.atleti;
-  // Nel db sono registrati di norma i primi 8 di ogni gara (1, 2, SF, QF); tutti i turni solo ai Mondiali.
-  // Per confrontare tutti sulla stessa base, quadrante e field usano solo i risultati dai quarti in su
-  // (SF vale come 3° posto, QF come 5°, come nella formula FEN).
-  const TRAD = { SF: 3, QF: 5, R16: 9, R32: 17, R64: 33, R128: 65 };
-  const posto = (r) => { const t = (r || "").trim(); const n = TRAD[t] ?? parseFloat(t); return Number.isFinite(n) ? n : null; };
-  A.forEach((a) => {
-    const el = a.storia.filter((s) => { const p = posto(s[2]); return p && p <= 5; });
-    const rat = el.map((s) => s[3]).filter(Boolean);
-    a.el = { n: el.length, fen: el.reduce((t, s) => t + s[4], 0),
-      field: rat.length ? Math.round(rat.reduce((t, v) => t + v, 0) / rat.length) : null,
-      piazz: el.length ? el.reduce((t, s) => t + posto(s[2]), 0) / el.length : null };
+  // ---------------------------------------------------------------- persone: un elemento per schermidore
+  // Ogni persona riunisce: la voce ELO dell'arma principale (e), la riga dei suoi assalti (k in SC), la riga FEN (fen).
+  // Il collegamento passa dall'ID FIE (ELO <-> assalti) e dall'id della riga di Athletes (ELO/assalti <-> FEN).
+  const PERS = [], perFie = new Map(), perNotion = new Map();
+  const nuova = (o) => { const p = Object.assign({ id: PERS.length, e: null, armi: {}, sc: null, k: null, fen: null, inc: [] }, o); PERS.push(p); return p; };
+  E.atleti.forEach((e) => {
+    let p = perFie.get(e.id_fie);
+    if (!p) { p = nuova({ fie: e.id_fie }); perFie.set(e.id_fie, p); }
+    p.armi[e.arma] = e;
+    if (e.principale || !p.e) p.e = e;             // l'ELO mostrato è quello dell'arma principale (regola della scheda 26)
   });
-  const GEN = { U: "Uomini", D: "Donne" };
-  const ARMI = ["Fioretto", "Spada", "Sciabola"];
-  const stato = { genere: "U", arma: "Fioretto", sel: null, tutti: false };
-  const perGara = (g, ar) => A.filter((a) => a.genere === g && a.arma === ar).sort((x, y) => y.fen - x.fen);
-  const isIta = (a) => a.noc === "ITA";
-  const nRis = (n) => n + (n === 1 ? " risultato" : " risultati");
-  const gara = (a) => `${a.arma} ${a.genere === "U" ? "maschile" : "femminile"}`;
-
-  // ---- ELO (scheda 26, sessione 3). dati.elo è null se scherma-elo.json non c'era.
-  // a.elo = { liv: "stabile" | "provvisorio" | "nascosto", n: incontri, t: gare, v: ELO (solo se mostrabile),
-  //           max, vit, ult, st: [[data, ELO, id gara], ...], arma (solo se diversa dall'arma FEN) }
-  const ELO = dati.elo || null;
-  const REG = (ELO && ELO.regole) || {};
-  const S_PROV = REG.soglia_provvisorio || 10, S_STAB = REG.soglia_stabile || 20, S_GARE = REG.min_gare || 3;
-  const nf = (n) => String(Math.round(n));                                  // ELO senza punto delle migliaia
-  const eloV = (a) => (a.elo && a.elo.v != null ? a.elo.v : null);          // valore da mostrare, o null → «—»
-  const eloProv = (a) => !!(a.elo && a.elo.liv === "provvisorio");
-  const eloArma = (a) => (a.elo && a.elo.arma ? ` (${a.elo.arma.toLowerCase()})` : "");   // caso raro: ELO di un'altra arma
-  const eloTesto = (a) => (eloV(a) == null ? "—" : nf(eloV(a)) + eloArma(a) + (eloProv(a) ? " (provvisorio)" : ""));
-  function eloSpiega(a) {
-    if (!ELO) return "ELO non ancora disponibile";
-    if (!a.elo) return "ELO non disponibile: nessun assalto FIE delle stagioni 2026-2027 collegato a questo schermidore";
-    const base = `${a.elo.n} assalti in ${a.elo.t} ${a.elo.t === 1 ? "gara" : "gare"} (stagioni FIE 2026-2027)`;
-    if (a.elo.liv === "nascosto") return base + `: l'ELO compare da ${S_PROV} assalti in almeno ${S_GARE} gare`;
-    if (a.elo.liv === "provvisorio") return base + `: ELO provvisorio fino a ${S_STAB} assalti`;
-    return base;
+  SC.forEach((sc, k) => { let p = perFie.get(sc[0]); if (!p) { p = nuova({ fie: sc[0] }); perFie.set(sc[0], p); } p.k = k; p.sc = sc; });
+  const perK = SC.map((sc) => perFie.get(sc[0]));   // indice di SC -> persona
+  IN.forEach((m, j) => { perK[m[3]].inc.push(j); perK[m[4]].inc.push(j); });
+  PERS.forEach((p) => { const nid = (p.e && p.e.notion) || (p.sc && p.sc[3]); if (nid && !perNotion.has(nid)) perNotion.set(nid, p); });
+  A.forEach((a) => { let p = perNotion.get(a.id); if (!p) { p = nuova({}); perNotion.set(a.id, p); } p.fen = a; });
+  PERS.forEach((p) => {
+    const e = p.e, sc = p.sc, a = p.fen;
+    p.nFie = (e && e.nome) || (sc && sc[1]) || "";
+    p.n = a ? pulito(a.nome) : ordineAthletes(pulito(p.nFie));       // nome di Athletes se c'è, altrimenti quello della FIE girato
+    p.c = (a && a.noc && a.noc !== "—" ? a.noc : "") || (e && e.noc) || (sc && sc[2]) || "—";
+    p.f = (a && a.flag) || BAND[p.c] || "";
+    p.g = (e && e.genere) || (sc && sc[4]) || (a && a.genere);
+    p.ar = (e && e.arma) || (sc && sc[5]) || (a && a.arma);
+    p.l = !e ? "-" : e.livello === "stabile" ? "s" : e.livello === "provvisorio" ? "p" : "h";   // s/p/h = stabile, provvisorio, nascosto
+    p.mostrato = p.l === "s" || p.l === "p";
+    p.v = p.mostrato ? e.elo : null;
+    p.ita = p.c === "ITA";
+    p.cognome = cognome(p.n);
+  });
+  // «EMMER Chase» (FIE) -> «Chase EMMER», come in Athletes: così in classifica tutti i nomi sono nello stesso ordine
+  function ordineAthletes(n) {
+    const parole = n.split(" "), maiusc = (w) => w.length > 1 && /[A-ZÀ-Ý]/.test(w) && w === w.toUpperCase();
+    const cogn = parole.filter(maiusc), altri = parole.filter((w) => !maiusc(w));
+    return cogn.length && altri.length ? [...altri, ...cogn].join(" ") : n;
   }
-  if (!ELO) $("sezione-elo").style.display = "none";
+  const fenDi = (p) => (p.fen ? p.fen.fen : null);
+  const garaDi = (g, ar) => `${ar} ${g === "U" ? "maschile" : "femminile"}`;
+  const livello = (p) => (p.l === "p" ? "provvisorio" : p.l === "s" ? "stabile" : "non ancora mostrato");
 
-  // intestazione e totali
-  const d = new Date(dati.aggiornato);
-  $("data").textContent = "Road to LA28 · indice FEN" + (ELO ? " ed ELO" : "") + " · aggiornato al " + d.toLocaleDateString("it-IT", { day: "numeric", month: "long", year: "numeric" });
-  const tot = [[A.length, "Schermidori"], [dati.n_risultati, "Risultati"], [dati.eventi.length, "Tornei"], [new Set(A.map((a) => a.noc)).size, "NOC"]];
-  tot.forEach(([n, t]) => { const b = el("div", "totale"); b.append(el("b", null, n.toLocaleString("it-IT")), el("span", null, t)); $("totali").append(b); });
-  A.forEach((a) => { const o = el("option"); o.value = pulito(a.nome); $("nomi").append(o); });
-
-  // tooltip
-  const tip = $("tip");
-  function mostra(ev, a) {
-    tip.innerHTML = "";
-    tip.append(el("b", null, `${a.flag} ${pulito(a.nome)}`), el("span", null, `${a.noc} · ${gara(a)}`));
-    const r = el("div"); r.innerHTML = `FEN <b style="display:inline">${fmt(a.fen, 2)}</b> · ${nRis(a.gare)}<br>` + (ELO ? `ELO <b style="display:inline">${eloTesto(a)}</b>${a.elo ? ` · ${a.elo.n} assalti` : ""}<br>` : "") + `Dai quarti in su: ${a.el.n} · field medio ${a.el.field ?? "—"}<br>🥇${a.ori} 🥈${a.arg} 🥉${a.bro}`;
-    tip.append(r); tip.style.opacity = 1; sposta(ev);
-  }
-  function sposta(ev) { const x = Math.min(ev.clientX + 14, innerWidth - 270), y = Math.min(ev.clientY + 14, innerHeight - 130); tip.style.left = x + "px"; tip.style.top = y + "px"; }
-  const nascondi = () => (tip.style.opacity = 0);
-  const aggancia = (nodo, a) => { nodo.addEventListener("mousemove", (e) => mostra(e, a)); nodo.addEventListener("mouseleave", nascondi); nodo.addEventListener("click", () => scheda(a)); };
-
-  // scheda schermidore: qui, e solo qui, compare la mano
-  function scheda(a) {
-    const dlg = $("scheda"); dlg.innerHTML = "";
-    riapri = () => scheda(a);              // per ridisegnarla quando arrivano gli assalti FIE
-    const ch = el("button", "chiudi", "Chiudi"); ch.onclick = () => dlg.close();
-    const lista = perGara(a.genere, a.arma), pos = lista.indexOf(a) + 1;
-    dlg.append(ch, el("p", "etichetta", `${gara(a)} · ${pos}° su ${lista.length}`), el("h3", null, `${a.flag} ${pulito(a.nome)}`));
-    const m = mano(a.nome);
-    const info = el("p", "nota"); info.textContent = `FEN ${fmt(a.fen, 2)} · ${nRis(a.gare)} · field medio ${a.field ?? "—"}${m ? " · " + m : ""}${a.eta ? " · " + a.eta + " anni" : ""}${a.q ? " · Q LA28" : ""}`; dlg.append(info);
-    // riquadro ELO: valore, livello e andamento gara per gara (solo se l'ELO è mostrabile)
-    if (ELO) {
-      const box = el("div", "elo-box"), p = el("p");
-      if (eloV(a) != null) {
-        p.append("ELO ", el("b", null, nf(eloV(a))), `${eloArma(a)}${eloProv(a) ? " provvisorio" : ""} · massimo ${nf(a.elo.max)} · ${a.elo.vit} vittorie su ${a.elo.n} assalti in ${a.elo.t} gare`);
-      } else p.textContent = eloSpiega(a);
-      box.append(p);
-      if (eloV(a) != null && a.elo.st && a.elo.st.length > 1) box.append(graficoElo(a.elo.st));
-      dlg.append(box);
-    }
-    // palmarès FIE in alto: gare vinte, finali perse e bronzi si vedono subito (scheda 16, 26/11/2026)
-    const k = scDiA.get(a.id), inc = FIE && k != null ? incDi(k) : null;
-    const gruppi = inc ? gareFie(inc) : [];
-    palmares(dlg, gruppi);
-    // gare dell'indice FEN (db Risultati A e B): 1° = 🏆 oro, 2° = 🥈 argento, semifinale = 🥉 bronzo
-    dlg.append(el("h4", null, "Gare dell'indice FEN"));
-    const t = el("table"); t.innerHTML = "<thead><tr><th>Torneo</th><th>Anno</th><th>Ris.</th><th class='num'>Rating</th><th class='num'>FEN</th></tr></thead>";
-    const tb = el("tbody");
-    [...a.storia].sort((x, y) => y[4] - x[4]).forEach(([ev, anno, ris, rat, w]) => {
-      const p = posto(ris), tr = el("tr", p === 1 ? "r-oro" : p === 2 ? "r-arg" : p === 3 ? "r-bro" : null);
-      [ev, anno, (p === 1 ? "🏆 " : p === 2 ? "🥈 " : p === 3 ? "🥉 " : "") + ris, rat ?? "—", fmt(w, 2)].forEach((v, i) => { const td = el("td", i > 2 ? "num" : null, v); tr.append(td); });
-      tb.append(tr);
-    });
-    t.append(tb); dlg.append(t);
-    // assalti vinti e persi dell'agente FIE (scherma-incontri.json); niente sezione se il file non c'è
-    if (FIE !== null) dlg.append(assaltiFie(inc, gruppi));
-    mostraScheda(dlg);
-  }
-  // la finestra può essere già aperta (clic sul nome di un avversario): in quel caso torna solo in cima
-  function mostraScheda(dlg) { if (!dlg.open) dlg.showModal(); dlg.scrollTop = 0; }
-  $("scheda").addEventListener("close", () => (riapri = null));
-
-  // ---- Assalti FIE (scheda 16, 26/11/2026). Vengono dal db Notion «🤺 Agente Scherma» attraverso
-  // scherma-incontri.json, che lo script ELO (elo_scherma.py 1.1) salva ogni lunedì. Ogni assalto è scritto una volta sola:
-  // GA[i] = [stagione|competitionId, nome del torneo, livello, arma, genere U/D, primo giorno, ultimo giorno]
-  // SC[k] = [ID FIE, nome FIE, NOC, id Athletes | null, genere, arma principale, ELO (solo se mostrabile) | null, livello]
-  // IN[j] = [indice gara, data, turno, indice vincitore, indice sconfitto, Score dal lato del vincitore]
-  // Lo Score può contenere un esito anomalo tra parentesi, es. "0-0 (MED)": l'assalto è mostrato ma non conta nell'ELO.
-  let FIE;                    // undefined = in caricamento · null = file mancante · oggetto = dati pronti
-  let riapri = null;          // funzione che ridisegna la scheda aperta (quando arrivano gli assalti)
-  let GA = [], SC = [], IN = [], perSc = [];
-  const daSc = new Map(), scDiA = new Map();   // schermidore FIE → schermidore della classifica FEN, e viceversa
-  function preparaFie(d) {
-    FIE = d && d.incontri ? d : null;
-    if (!FIE) return;
-    ({ gare: GA, schermidori: SC, incontri: IN } = FIE);
-    perSc = SC.map(() => []);                    // per ogni schermidore, i suoi assalti
-    IN.forEach((m, j) => { perSc[m[3]].push(j); perSc[m[4]].push(j); });
-    // collegamento con la classifica FEN: id della riga di Athletes (lo stesso dell'ELO)
-    const perId = new Map(A.map((a) => [a.id, a]));
-    SC.forEach((sc, k) => { const a = sc[3] && perId.get(sc[3]); if (a && !scDiA.has(a.id)) { daSc.set(k, a); scDiA.set(a.id, k); } });
-    // suggerimenti della ricerca: anche gli schermidori che non sono nella classifica FEN
-    SC.forEach((sc, k) => { if (daSc.has(k)) return; const o = el("option"); o.value = pulito(sc[1]); o.label = `${sc[2]} · ${sc[5]} ${sc[4] === "U" ? "maschile" : "femminile"} · solo FIE`; $("nomi").append(o); });
-  }
-  // esiti anomali scritti dalla FIE nello Score (scheda 26 §3.1)
+  // ---------------------------------------------------------------- piazzamenti ricavati dagli assalti
   const ANOMALO = { MED: "decisione medica", DNS: "forfait", DNF: "ritiro", A: "abbandono", E: "esclusione" };
   const anomalo = (s) => { const m = /\((\w+)\)/.exec(s || ""); return m ? (ANOMALO[m[1]] || "esito anomalo " + m[1]) : (/^\s*\d+\s*-\s*\d+\s*$/.test(s || "") ? null : "a tavolino"); };
-  // stoccate dal lato dello sconfitto: "15-11" → "11-15"; il codice tra parentesi resta
-  const giraPunti = (s) => (s || "").replace(/^\s*(\d+)\s*-\s*(\d+)/, "$2-$1");
-  // assalti di uno schermidore: [gara, data, turno, "V"|"S", avversario, stoccate dal suo lato, esito anomalo | null]
-  const incDi = (k) => perSc[k].map((j) => { const m = IN[j], v = m[3] === k;
-    return [m[0], m[1], m[2], v ? "V" : "S", v ? m[4] : m[3], v ? m[5] : giraPunti(m[5]), anomalo(m[5])]; });
-  // apre la scheda giusta: classifica FEN se c'è, altrimenti la scheda «solo gare FIE»
-  const apriSc = (k) => (daSc.has(k) ? scheda(daSc.get(k)) : schedaFie(k));
-  const nomeGara = (g) => `${g[3]} ${g[4] === "U" ? "maschile" : "femminile"}`;
-  // scheda di chi ha assalti FIE ma non è nella classifica FEN
-  function schedaFie(k) {
-    const sc = SC[k], dlg = $("scheda"); dlg.innerHTML = "";
-    riapri = () => schedaFie(k);
-    const ch = el("button", "chiudi", "Chiudi"); ch.onclick = () => dlg.close();
-    dlg.append(ch, el("p", "etichetta", `${sc[5]} ${sc[4] === "U" ? "maschile" : "femminile"} · solo gare FIE`), el("h3", null, `${pulito(sc[1])} (${sc[2] || "—"})`));
-    dlg.append(el("p", "nota", sc[3] ? "In Athletes, ma senza risultati individuali nei db Risultati A e B: per questo non ha l'indice FEN e non è nella classifica."
-      : "Nessuna riga di Athletes collegata a questo ID FIE (non ancora in Athletes, oppure da controllare negli elenchi dell'ELO): niente indice FEN."));
-    const inc = incDi(k), gruppi = gareFie(inc), nv = inc.filter((r) => r[3] === "V").length;
-    if (ELO) { const box = el("div", "elo-box"), p = el("p");
-      if (sc[6] != null) p.append("ELO ", el("b", null, nf(sc[6])), ` (${sc[5].toLowerCase()})${sc[7] === "provvisorio" ? " provvisorio" : ""} · ${nv} assalti vinti su ${inc.length} in ${gruppi.length} ${gruppi.length === 1 ? "gara" : "gare"}`);
-      else p.textContent = `${inc.length} assalti in ${gruppi.length} ${gruppi.length === 1 ? "gara" : "gare"} (stagioni FIE 2026-2027): l'ELO compare da ${S_PROV} assalti in almeno ${S_GARE} gare`;
-      box.append(p); dlg.append(box); }
-    palmares(dlg, gruppi);
-    dlg.append(assaltiFie(inc, gruppi));
-    mostraScheda(dlg);
-  }
-  const giornoCorto = (dt) => dt ? new Date(dt + "T12:00:00").toLocaleDateString("it-IT", { day: "numeric", month: "short", year: "numeric" }) : "";
+  const giraPunti = (s) => (s || "").replace(/^\s*(\d+)\s*-\s*(\d+)/, "$2-$1");   // "15-11" -> "11-15" (lato dello sconfitto)
   const TURNO = { P256: "Tabellone preliminare da 256", P128: "Tabellone preliminare da 128", P64: "Tabellone preliminare da 64",
     T128: "Tabellone da 128 (sessantaquattresimi)", T64: "Tabellone da 64 (trentaduesimi)", T32: "Tabellone da 32 (sedicesimi)",
     T16: "Tabellone da 16 (ottavi)", QF: "Quarti di finale", SF: "Semifinale", B: "Finale per il 3° posto", F: "Finale" };
+  const ORD_T = { P256: 0, P128: 1, P64: 2, T128: 3, T64: 4, T32: 5, T16: 6, QF: 7, SF: 8, B: 9, F: 10 };   // come l'ELO (scheda 26 §5)
+  // piazzamento di chi PERDE in quel turno (nella scherma individuale i due semifinalisti sconfitti sono entrambi 3°)
+  const POS_PERSO = { F: 2, SF: 3, QF: 5, T16: 9, T32: 17, T64: 33, T128: 65, P256: "P", P128: "P", P64: "P" };
+  // chi VINCE l'ultimo assalto registrato ma il turno dopo manca (gara incompleta nel db): almeno il piazzamento del turno dopo
+  const POS_DOPO = { SF: 2, QF: 3, T16: 5, T32: 9, T64: 17, T128: 33, P256: "P", P128: "P", P64: "P" };
   const FUORI = { QF: "Fuori ai quarti", T16: "Fuori agli ottavi", T32: "Fuori ai sedicesimi", T64: "Fuori ai trentaduesimi", T128: "Fuori ai sessantaquattresimi",
     P256: "Fuori nel tabellone preliminare", P128: "Fuori nel tabellone preliminare", P64: "Fuori nel tabellone preliminare" };
-  const ORD_T = { P256: 0, P128: 1, P64: 2, T128: 3, T64: 4, T32: 5, T16: 6, QF: 7, SF: 8, B: 9, F: 10 };   // come l'ELO (scheda 26 §5)
-  // raggruppa per gara e decide l'esito. Nella scherma individuale non c'è la finale per il 3° posto:
-  // i due semifinalisti sconfitti sono entrambi bronzo.
-  // "oro" = vince la finale · "arg" = perde la finale · "bro" = perde la semifinale ·
-  // "fin" = vince la semifinale ma la finale non è registrata · "fuori" = il resto
-  function gareFie(inc) {
+  const numPos = (pos) => (pos === "P" ? 100 : pos);                       // per confronti e ordinamenti
+  // assalti di una persona: [gara, data, turno, "V"|"S", avversario (indice SC), stoccate dal suo lato, esito anomalo | null]
+  const incDi = (p) => p.inc.map((j) => { const m = IN[j], v = m[3] === p.k;
+    return [m[0], m[1], m[2], v ? "V" : "S", v ? m[4] : m[3], v ? m[5] : giraPunti(m[5]), anomalo(m[5])]; });
+  const cachePiazz = new Map();
+  // un risultato per gara: { gi, g (riga di GA), righe, esito (oro/arg/bro/fin/fuori), testo, pos (numero o "P"), incerto, v, s, data }
+  function piazzamenti(p) {
+    if (cachePiazz.has(p.id)) return cachePiazz.get(p.id);
     const per = new Map();
-    inc.forEach((r) => { if (!per.has(r[0])) per.set(r[0], []); per.get(r[0]).push(r); });
+    incDi(p).forEach((r) => { if (!per.has(r[0])) per.set(r[0], []); per.get(r[0]).push(r); });
     const out = [];
-    per.forEach((righe) => {
+    per.forEach((righe, gi) => {
       righe.sort((x, y) => x[1].localeCompare(y[1]) || (ORD_T[x[2]] ?? 6.5) - (ORD_T[y[2]] ?? 6.5));
-      const g = GA[righe[0][0]] || ["", "Gara", "", "", "", "", ""];
+      const g = GA[gi] || ["", "Gara", "", "", "", "", ""];
       const fin = righe.find((r) => r[2] === "F"), u = righe[righe.length - 1];
-      let esito = "fuori", testo;
-      if (fin) [esito, testo] = fin[3] === "V" ? ["oro", "🏆 Vince la gara"] : ["arg", "🥈 Finale persa"];
-      else if (u[2] === "SF" && u[3] === "S") [esito, testo] = ["bro", "🥉 Bronzo · semifinale persa"];
-      else if (u[2] === "SF") [esito, testo] = ["fin", "🏅 Finalista · finale non registrata"];
-      else if (u[3] === "S") testo = FUORI[u[2]] || "Eliminato";
-      else testo = "Ultimo turno registrato: " + (TURNO[u[2]] || u[2]);
+      let esito = "fuori", testo, pos, incerto = false;
+      if (fin) { pos = fin[3] === "V" ? 1 : 2; [esito, testo] = fin[3] === "V" ? ["oro", "🏆 Vince la gara"] : ["arg", "🥈 Finale persa"]; }
+      else if (u[3] === "S") {
+        pos = POS_PERSO[u[2]] ?? "?";
+        if (u[2] === "SF") [esito, testo] = ["bro", "🥉 Bronzo · semifinale persa"];
+        else testo = FUORI[u[2]] || "Eliminato";
+      } else {
+        incerto = true; pos = POS_DOPO[u[2]] ?? "?";
+        if (u[2] === "SF") [esito, testo] = ["fin", "🏅 Finalista · finale non registrata"];
+        else testo = "Ultimo turno registrato: " + (TURNO[u[2]] || u[2]) + " (vinto)";
+      }
       // assalto decisivo (finale o eliminazione) con esito anomalo: lo dico accanto all'esito
       const decisivo = fin || (u[3] === "S" ? u : null);
       if (decisivo && decisivo[6]) testo += ` · ${decisivo[6]}`;
-      out.push({ g, righe, esito, testo, data: u[1] });
+      const v = righe.filter((r) => r[3] === "V").length;
+      out.push({ gi, g, righe, esito, testo, pos, incerto, v, s: righe.length - v, data: g[6] || u[1] });
     });
-    return out.sort((x, y) => y.data.localeCompare(x.data));          // la gara più recente in alto
+    out.sort((x, y) => y.data.localeCompare(x.data) || y.gi - x.gi);          // la gara più recente in alto
+    cachePiazz.set(p.id, out);
+    return out;
   }
-  function palmares(dlg, gruppi) {
-    const voci = [["oro", "🏆", "Vince"], ["arg", "🥈", "Finale persa:"], ["fin", "🏅", "Finalista, finale non registrata:"], ["bro", "🥉", "Bronzo:"]];
-    const pal = el("div", "palmares");
-    voci.forEach(([cls, ico, prima]) => gruppi.filter((x) => x.esito === cls).forEach((x) => {
-      const c = el("span", "chip " + cls, `${ico} ${x.g[1]}`); c.title = `${prima} ${x.g[1]} · ${nomeGara(x.g)}`; pal.append(c);
+  // medaglie dagli assalti FIE: 1° = oro, 2° = argento (finale persa), 3° = bronzo (semifinale persa)
+  const medaglie = (p) => { const z = piazzamenti(p); return { o: z.filter((x) => x.pos === 1).length, a: z.filter((x) => x.pos === 2 && !x.incerto).length, b: z.filter((x) => x.pos === 3 && !x.incerto).length }; };
+  // vinti e persi in tutti gli assalti (anche quelli con esito anomalo)
+  const record = (p) => { const v = p.inc.filter((j) => IN[j][3] === p.k).length; return { v, s: p.inc.length - v }; };
+
+  // ---------------------------------------------------------------- classifiche e stato della pagina
+  const ARMI = ["Fioretto", "Spada", "Sciabola"];
+  const cacheCl = {};
+  // classifica di una gara: solo ELO mostrati, ognuno nella sua arma principale, dal più alto
+  const classifica = (g, ar) => cacheCl[g + ar] || (cacheCl[g + ar] = PERS.filter((p) => p.g === g && p.ar === ar && p.mostrato).sort((x, y) => y.v - x.v));
+  const posizione = (p) => (p.mostrato ? classifica(p.g, p.ar).indexOf(p) + 1 : null);
+  const stato = { genere: "U", arma: "Fioretto", sel: null, tutti: false, h2h: null, h2hGara: null };
+
+  // ---------------------------------------------------------------- intestazione e totali
+  $("data").textContent = "Road to LA28 · ELO FIE e indice FEN · aggiornato al " + new Date(E.aggiornato + "T12:00:00").toLocaleDateString("it-IT", { day: "numeric", month: "long", year: "numeric" });
+  const mostrati = PERS.filter((p) => p.mostrato);
+  const nGare = GA.length || Object.keys(TORNEI).length;
+  const tot = [[mostrati.length, "Schermidori con ELO"], [IN.length, "Assalti"], [nGare, "Gare FIE"], [new Set(mostrati.map((p) => p.c)).size, "NOC"]];
+  tot.forEach(([n, t]) => { const b = el("div", "totale"); b.append(el("b", null, n.toLocaleString("it-IT")), el("span", null, t)); $("totali").append(b); });
+  // suggerimenti della ricerca: prima chi ha l'ELO mostrato, poi tutti gli altri
+  const ordineRicerca = [...PERS].sort((x, y) => y.mostrato - x.mostrato || (y.v || 0) - (x.v || 0) || y.inc.length - x.inc.length);
+  ordineRicerca.forEach((p) => { const o = el("option"); o.value = p.n; o.label = `${p.c} · ${p.ar ? garaDi(p.g, p.ar) : ""}${p.mostrato ? " · ELO " + nf(p.v) : ""}`; $("nomi").append(o); });
+
+  // ---------------------------------------------------------------- riquadro che segue il mouse
+  const tip = $("tip");
+  function mostraTip(ev, titolo, righe) {
+    tip.innerHTML = ""; tip.append(el("b", null, titolo)); righe.forEach((r) => tip.append(el("span", null, r)));
+    tip.style.opacity = 1; sposta(ev);
+  }
+  function sposta(ev) { const x = Math.min(ev.clientX + 14, innerWidth - 290), y = Math.min(ev.clientY + 14, innerHeight - 140); tip.style.left = x + "px"; tip.style.top = y + "px"; }
+  const nascondi = () => (tip.style.opacity = 0);
+  const righeTip = (p) => { const r = record(p), md = medaglie(p);
+    return [`${p.c} · ${garaDi(p.g, p.ar)}`, p.mostrato ? `ELO ${nf(p.v)} (${livello(p)}) · massimo ${nf(p.e.elo_max)}` : "ELO non ancora mostrato",
+      `FEN ${fenDi(p) != null ? fmt(fenDi(p), 2) : "—"} · ${r.v} assalti vinti, ${r.s} persi`, `🥇${md.o} 🥈${md.a} 🥉${md.b} in ${piazzamenti(p).length} gare FIE`]; };
+  const aggancia = (nodo, p) => { nodo.addEventListener("mousemove", (e) => mostraTip(e, `${p.f} ${p.n}`, righeTip(p))); nodo.addEventListener("mouseleave", nascondi); nodo.addEventListener("click", () => scheda(p)); };
+
+  // ---------------------------------------------------------------- scheda dello schermidore (finestra)
+  function scheda(p) {
+    nascondi();
+    const dlg = $("scheda"); dlg.innerHTML = "";
+    const ch = el("button", "chiudi", "Chiudi"); ch.type = "button"; ch.onclick = () => dlg.close();
+    const pos = posizione(p), n = p.ar ? classifica(p.g, p.ar).length : 0;
+    dlg.append(ch, el("p", "etichetta", `${p.ar ? garaDi(p.g, p.ar) : "Scherma"} · ${pos ? pos + "° su " + n + " per ELO" : "fuori dalla classifica ELO"}`));
+    const h = el("h3", null, `${p.f} ${p.n}`), m = p.fen ? mano(p.fen.nome) : null;
+    h.append(el("small", null, [p.c, p.nFie && pulito(p.nFie) !== p.n ? "FIE: " + pulito(p.nFie) : "", m, p.fen && p.fen.eta ? p.fen.eta + " anni" : "",
+      fenDi(p) != null ? "FEN " + fmt(fenDi(p), 2) : "", p.fen && p.fen.q ? "Q LA28" : ""].filter(Boolean).join(" · ")));
+    dlg.append(h);
+    // riquadro ELO con l'andamento
+    const box = el("div", "riquadro"), par = el("p");
+    if (p.mostrato) par.append("ELO ", el("b", null, nf(p.v)), ` ${livello(p)} · massimo ${nf(p.e.elo_max)} · ${p.e.vittorie} vittorie su ${p.e.incontri} assalti validi per l'ELO in ${p.e.gare} gare`);
+    else if (p.l === "h") par.textContent = `${p.e.incontri} assalti validi per l'ELO in ${p.e.gare} ${p.e.gare === 1 ? "gara" : "gare"} (stagioni FIE 2026-2027): l'ELO compare da ${S_PROV} assalti in almeno ${S_GARE} gare (provvisorio fino a ${S_STAB}).`;
+    else par.textContent = p.inc.length ? "Nessun assalto valido per l'ELO (solo esiti anomali)." : "Nessun assalto FIE collegato: non ha assalti individuali nelle stagioni lette dall'agente FIE, oppure la sua riga di Athletes non è ancora abbinata a un ID FIE.";
+    box.append(par);
+    if (p.mostrato && p.e.storico && p.e.storico.length > 1) box.append(graficoStorico(p.e.storico));
+    dlg.append(box);
+    // perché non ha il FEN (solo se non è nella classifica FEN)
+    if (!p.fen) dlg.append(el("p", "nota", p.e && p.e.notion || (p.sc && p.sc[3]) ? "In Athletes, ma senza risultati individuali nei db Risultati A e B: per questo non ha l'indice FEN."
+      : "Nessuna riga di Athletes collegata a questo ID FIE (non ancora in Athletes, oppure da controllare negli elenchi dell'ELO): niente indice FEN."));
+    // palmarès: gare vinte, finali perse, bronzi
+    const pz = piazzamenti(p), pal = el("div", "palmares");
+    [["oro", "🏆", "Vince"], ["arg", "🥈", "Finale persa:"], ["fin", "🏅", "Finalista, finale non registrata:"], ["bro", "🥉", "Bronzo:"]].forEach(([cls, ico, prima]) => pz.filter((x) => x.esito === cls).forEach((x) => {
+      const c = el("span", "chip " + cls, `${ico} ${x.g[1]}`); c.title = `${prima} ${x.g[1]} · ${garaDi(x.g[4], x.g[3])}`; pal.append(c);
     }));
     if (pal.children.length) dlg.append(pal);
+    // piazzamenti nelle gare FIE (ricavati dagli assalti)
+    if (FIE && pz.length) {
+      const md = medaglie(p), r = record(p);
+      dlg.append(el("h4", null, "Piazzamenti nelle gare FIE"));
+      dlg.append(el("p", "nota", `${pz.length} ${pz.length === 1 ? "gara" : "gare"} · 🥇 ${md.o} · 🥈 ${md.a} · 🥉 ${md.b} · ${r.v} assalti vinti e ${r.s} persi`));
+      const t = el("table", "clic");
+      t.innerHTML = "<thead><tr><th>Data</th><th>Gara</th><th class='num'>Pos.</th><th class='num'>V-P</th></tr></thead>";
+      const tb = el("tbody");
+      pz.forEach((x) => {
+        const tr = el("tr", x.pos === 1 ? "r-oro" : x.pos === 2 && !x.incerto ? "r-arg" : x.pos === 3 && !x.incerto ? "r-bro" : null);
+        const tdG = el("td", null, x.g[1]); tdG.append(el("small", null, [(x.g[1] || "").startsWith(x.g[2]) ? "" : x.g[2], garaDi(x.g[4], x.g[3])].filter(Boolean).join(" · ")));
+        const ico = x.pos === 1 ? "🏆 " : x.pos === 2 && !x.incerto ? "🥈 " : x.pos === 3 && !x.incerto ? "🥉 " : "";
+        const tdP = el("td", "num", ico + (x.pos === "P" ? "P" : x.pos + "°") + (x.incerto ? "*" : "")); tdP.title = x.testo;
+        tr.append(el("td", null, giorno(x.data, "2-digit")), tdG, tdP, el("td", "num", `${x.v}-${x.s}`));
+        tr.onclick = () => { const b = dlg.querySelector(`[data-g="${x.gi}"]`); if (b) b.scrollIntoView({ behavior: "smooth", block: "start" }); };
+        tb.append(tr);
+      });
+      t.append(tb); dlg.append(t);
+      dlg.append(el("p", "nota", "Piazzamento ricavato dagli assalti: finale vinta 1°, finale persa 2°, semifinale persa 3°, quarti 5°, ottavi 9°, sedicesimi 17°, trentaduesimi 33°; P = eliminato nel tabellone preliminare. * = l'ultimo assalto registrato è una vittoria ma il turno dopo manca. I gironi non sono nel database. Clicca una riga per i suoi assalti."));
+    }
+    // gare dell'indice FEN (db Risultati A e B): 1° = 🏆 oro, 2° = 🥈 argento, semifinale = 🥉 bronzo
+    if (p.fen) {
+      dlg.append(el("h4", null, "Gare dell'indice FEN"));
+      const t = el("table"); t.innerHTML = "<thead><tr><th>Torneo</th><th>Anno</th><th>Ris.</th><th class='num'>Rating</th><th class='num'>FEN</th></tr></thead>";
+      const tb = el("tbody");
+      [...p.fen.storia].sort((x, y) => y[4] - x[4]).forEach(([ev, anno, ris, rat, w]) => {
+        const q = postoFen(ris), tr = el("tr", q === 1 ? "r-oro" : q === 2 ? "r-arg" : q === 3 ? "r-bro" : null);
+        [ev, anno, (q === 1 ? "🏆 " : q === 2 ? "🥈 " : q === 3 ? "🥉 " : "") + ris, rat ?? "—", fmt(w, 2)].forEach((v, i) => tr.append(el("td", i > 2 ? "num" : null, v)));
+        tb.append(tr);
+      });
+      t.append(tb); dlg.append(t);
+    }
+    // assalti vinti e persi, raggruppati per gara
+    if (FIE) dlg.append(assalti(p, pz));
+    if (!dlg.open) dlg.showModal();
+    dlg.scrollTop = 0;
   }
+  // traduzione delle sigle del db Risultati (come nella formula FEN): SF = 3°, QF = 5°…
+  const TRAD = { SF: 3, QF: 5, R16: 9, R32: 17, R64: 33, R128: 65 };
+  const postoFen = (r) => { const t = (r || "").trim(); const n = TRAD[t] ?? parseFloat(t); return Number.isFinite(n) ? n : null; };
+
   // stoccate dal lato dello schermidore (le sue in grassetto); per gli esiti anomali solo l'etichetta
   function cellaPunti(td, s, anom) {
     const m = /^\s*(\d+)\s*-\s*(\d+)\s*$/.exec(s || "");
     if (m && !anom) { td.append(el("b", null, m[1]), "–", m[2]); return; }
     const x = el("small", null, anom || s || ""); x.title = `Esito anomalo registrato dalla FIE: ${s}. L'assalto non conta nell'ELO.`; td.append(x);
   }
-  function assaltiFie(inc, gruppi) {
+  function assalti(p, pz) {
     const box = el("div");
     box.append(el("h4", null, "Assalti nelle gare FIE"));
-    if (FIE === undefined) { box.append(el("p", "nota", "Assalti in caricamento…")); return box; }
-    if (!inc) { box.append(el("p", "nota", "Nessun assalto FIE collegato a questo schermidore: non ha assalti individuali nelle stagioni lette dall'agente FIE, oppure la sua riga di Athletes non è ancora abbinata a un ID FIE.")); return box; }
-    const v = inc.filter((r) => r[3] === "V").length, s = inc.length - v;
-    const conta = (e) => gruppi.filter((x) => x.esito === e).length, no = conta("oro"), na = conta("arg"), nb = conta("bro");
-    box.append(el("p", "nota", `${v} ${v === 1 ? "assalto vinto" : "assalti vinti"} e ${s} ${s === 1 ? "perso" : "persi"} in ${gruppi.length} ${gruppi.length === 1 ? "gara" : "gare"} · 🏆 ${no} ${no === 1 ? "gara vinta" : "gare vinte"} · 🥈 ${na} ${na === 1 ? "finale persa" : "finali perse"} · 🥉 ${nb} ${nb === 1 ? "bronzo" : "bronzi"}`));
-    // filtri: tutti, solo vinti, solo persi, solo le finali
+    if (!pz.length) { box.append(el("p", "nota", "Nessun assalto FIE collegato a questo schermidore.")); return box; }
     const FILTRI = [["tutti", "Tutti"], ["V", "Vinti"], ["S", "Persi"], ["F", "Finali"]];
     let filtro = "tutti";
     const bar = el("div", "inc-filtri"), lista = el("div");
@@ -509,21 +579,21 @@ dialog table.inc td.vs-c { width: 34px; padding-left: 0; padding-right: 0 }
     const disegnaLista = () => {
       lista.innerHTML = "";
       [...bar.children].forEach((b, i) => b.setAttribute("aria-pressed", FILTRI[i][0] === filtro));
-      gruppi.forEach((x) => {
+      pz.forEach((x) => {
         const righe = x.righe.filter((r) => filtro === "tutti" || (filtro === "F" ? r[2] === "F" : r[3] === filtro));
         if (!righe.length) return;
         const blocco = el("div", "inc-torneo " + x.esito), testa = el("div", "inc-testa"), sx = el("div");
+        blocco.dataset.g = x.gi;
         // il livello solo se non è già nel nome (es. «Grand Prix Shanghai 2026» non ripete «Grand Prix»)
-        sx.append(el("b", null, x.g[1]), el("small", null, [(x.g[1] || "").startsWith(x.g[2]) ? "" : x.g[2], nomeGara(x.g), giornoCorto(x.data)].filter(Boolean).join(" · ")));
+        sx.append(el("b", null, x.g[1]), el("small", null, [(x.g[1] || "").startsWith(x.g[2]) ? "" : x.g[2], garaDi(x.g[4], x.g[3]), giorno(x.data)].filter(Boolean).join(" · ")));
         testa.append(sx, el("span", "esito " + x.esito, x.testo));
         const tab = el("table", "inc"), corpo = el("tbody");
-        righe.forEach((r) => {
-          const [, data, turno, esito, ia, punti, anom] = r, [, avv, noc] = SC[ia] || ["", "?", ""];
-          const tr = el("tr", turno === "F" ? "fin" : null);
-          const c1 = el("td", "turno", turno); c1.title = `${TURNO[turno] || turno} · ${giornoCorto(data)}`;
+        righe.forEach(([, data, turno, esito, ia, punti, anom]) => {
+          const avv = perK[ia], tr = el("tr", turno === "F" ? "fin" : null);
+          const c1 = el("td", "turno", turno); c1.title = `${TURNO[turno] || turno} · ${giorno(data)}`;
           const c2 = el("td", "vs-c"), pill = el("span", "vs " + esito, esito === "V" ? "V" : "P"); pill.title = esito === "V" ? "Vinto" : "Perso"; c2.append(pill);
-          const nomeAvv = el("button", "avv", pulito(avv)); nomeAvv.type = "button"; nomeAvv.title = "Apri la scheda"; nomeAvv.onclick = () => apriSc(ia);
-          const c3 = el("td"); c3.append(esito === "V" ? "b. " : "perde con ", nomeAvv, " ", el("small", null, noc));
+          const bt = el("button", "avv", avv ? avv.n : "?"); bt.type = "button"; bt.title = "Apri la scheda"; if (avv) bt.onclick = () => scheda(avv);
+          const c3 = el("td"); c3.append(esito === "V" ? "b. " : "perde con ", bt, " ", el("small", null, avv ? avv.c : ""));
           const c4 = el("td", "punti"); cellaPunti(c4, punti, anom);
           tr.append(c1, c2, c3, c4); corpo.append(tr);
         });
@@ -533,263 +603,384 @@ dialog table.inc td.vs-c { width: 34px; padding-left: 0; padding-right: 0 }
     };
     FILTRI.forEach(([f, testo]) => { const b = el("button", null, testo); b.type = "button"; b.onclick = () => { filtro = f; disegnaLista(); }; bar.append(b); });
     box.append(bar, lista); disegnaLista();
-    box.append(el("p", "nota", `Fonte: agente FIE (db Notion «🤺 Agente Scherma»), gare individuali delle stagioni FIE 2026 e 2027, tabellone preliminare (P) e principale (T64 = trentaduesimi, T32 = sedicesimi, T16 = ottavi), senza gironi; aggiornati al ${giornoCorto(FIE.aggiornato)}. «b.» = batte; stoccate dal lato dello schermidore. Gli assalti con esito anomalo (forfait, ritiro, abbandono, decisione medica, esclusione) sono mostrati ma non contano nell'ELO. Clicca un avversario per aprire la sua scheda.`));
+    box.append(el("p", "nota", `Fonte: agente FIE (db Notion «🤺 Agente Scherma»), gare individuali delle stagioni FIE 2026 e 2027, tabellone preliminare (P) e principale (T64 = trentaduesimi, T32 = sedicesimi, T16 = ottavi), senza gironi; aggiornati al ${giorno(FIE.aggiornato)}. «b.» = batte; stoccate dal lato dello schermidore. Gli assalti con esito anomalo (forfait, ritiro, abbandono, decisione medica, esclusione) sono mostrati ma non contano nell'ELO. Clicca un avversario per aprire la sua scheda.`));
     return box;
   }
 
-  // andamento dell'ELO nella scheda: un punto per gara (st = [[data, ELO, id gara], ...]).
-  // La scheda è una finestra in primo piano, quindi al posto del riquadro #tip usa i suggerimenti
-  // nativi del browser (<title>): passando sopra un punto compaiono gara, data ed ELO.
-  function graficoElo(st) {
-    const W = 500, H = 150, m = { l: 42, r: 14, t: 12, b: 24 };
-    const tempo = st.map(([dt]) => new Date(dt + "T12:00:00").getTime()), val = st.map((p) => p[1]);
+  // andamento dell'ELO nella scheda: un punto per gara (st = [[data, ELO, gara], ...]); suggerimenti del browser (<title>)
+  const nomeTorneo = (cid) => ((TORNEI[cid] || {}).nome || "Gara " + cid);
+  function graficoStorico(st) {
+    const W = 540, H = 160, m = { l: 42, r: 14, t: 12, b: 24 };
+    const tempo = st.map(([d]) => new Date(d + "T12:00:00").getTime()), val = st.map((q) => q[1]);
     const t0 = Math.min(...tempo), t1 = Math.max(...tempo);
-    const lo = Math.min(1500, ...val) - 20, hi = Math.max(1500, ...val) + 20;
+    const lo = Math.min(PARTENZA, ...val) - 20, hi = Math.max(PARTENZA, ...val) + 20;
     const X = (x) => m.l + (t1 === t0 ? 0.5 : (x - t0) / (t1 - t0)) * (W - m.l - m.r);
     const Y = (y) => H - m.b - (y - lo) / (hi - lo) * (H - m.t - m.b);
     const s = sv("svg", { class: "grafico", viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Andamento dell'ELO gara per gara" });
     tickLin(lo, hi, 4).forEach((v) => { s.append(sv("line", { class: "griglia", x1: m.l, x2: W - m.r, y1: Y(v), y2: Y(v) })); s.append(sv("text", { x: m.l - 6, y: Y(v) + 4, "text-anchor": "end" }, nf(v))); });
-    s.append(sv("line", { class: "rif", x1: m.l, x2: W - m.r, y1: Y(1500), y2: Y(1500) }));   // punto di partenza
-    s.append(sv("text", { x: W - m.r, y: Y(1500) - 4, "text-anchor": "end" }, "partenza 1500"));
-    s.append(sv("path", { class: "linea", d: st.map((p, i) => `${i ? "L" : "M"}${X(tempo[i]).toFixed(1)},${Y(p[1]).toFixed(1)}`).join(" ") }));
-    const giorno = (dt) => new Date(dt + "T12:00:00").toLocaleDateString("it-IT", { day: "numeric", month: "short", year: "2-digit" });
-    st.forEach(([dt, v, cid], i) => {
-      const c = sv("circle", { class: "punto-st", cx: X(tempo[i]), cy: Y(v), r: 3.5 });
-      c.append(sv("title", {}, `${(ELO.tornei || {})[cid] || "Gara " + cid} · ${giorno(dt)} · ELO ${nf(v)}`));
-      s.append(c);
+    s.append(sv("line", { class: "rif", x1: m.l, x2: W - m.r, y1: Y(PARTENZA), y2: Y(PARTENZA) }));
+    s.append(sv("text", { x: W - m.r, y: Y(PARTENZA) - 4, "text-anchor": "end" }, "partenza " + PARTENZA));
+    s.append(sv("path", { class: "linea", d: st.map((q, i) => `${i ? "L" : "M"}${X(tempo[i]).toFixed(1)},${Y(q[1]).toFixed(1)}`).join(" ") }));
+    st.forEach(([d, v, cid], i) => {
+      const c = sv("circle", { class: "punto-st", cx: X(tempo[i]), cy: Y(v), r: 3.6 });
+      c.append(sv("title", {}, `${nomeTorneo(cid)} · ${giorno(d)} · ELO ${nf(v)}`)); s.append(c);
     });
-    s.append(sv("text", { x: m.l, y: H - 6 }, giorno(st[0][0])));
-    s.append(sv("text", { x: W - m.r, y: H - 6, "text-anchor": "end" }, giorno(st[st.length - 1][0])));
+    s.append(sv("text", { x: m.l, y: H - 6 }, giorno(st[0][0], "2-digit")));
+    s.append(sv("text", { x: W - m.r, y: H - 6, "text-anchor": "end" }, giorno(st[st.length - 1][0], "2-digit")));
     return s;
   }
 
-  // filtri: Uomini/Donne e le 3 armi
+  // ---------------------------------------------------------------- filtri
   function filtri() {
     const g = $("genere"); g.innerHTML = "";
-    Object.entries(GEN).forEach(([k, testo]) => {
-      const b = el("button"); b.type = "button"; b.textContent = testo; b.append(el("small", null, String(A.filter((a) => a.genere === k).length)));
-      b.setAttribute("aria-pressed", stato.genere === k); b.onclick = () => { stato.genere = k; stato.tutti = false; disegna(); };
+    [["U", "Uomini"], ["D", "Donne"]].forEach(([k, testo]) => {
+      const b = el("button", null, testo); b.type = "button"; b.setAttribute("aria-pressed", stato.genere === k);
+      b.append(el("small", null, String(ARMI.reduce((t, ar) => t + classifica(k, ar).length, 0))));
+      b.onclick = () => { stato.genere = k; stato.tutti = false; stato.sel = null; disegna(); };
       g.append(b);
     });
     const box = $("armi"); box.innerHTML = "";
     ARMI.forEach((ar) => {
-      const b = el("button"); b.type = "button"; b.textContent = ar; b.append(el("small", null, String(perGara(stato.genere, ar).length)));
-      b.setAttribute("aria-pressed", stato.arma === ar); b.onclick = () => { stato.arma = ar; stato.tutti = false; disegna(); };
+      const b = el("button", null, ar); b.type = "button"; b.append(el("small", null, String(classifica(stato.genere, ar).length)));
+      b.setAttribute("aria-pressed", stato.arma === ar);
+      b.onclick = () => { stato.arma = ar; stato.tutti = false; stato.sel = null; disegna(); };
       box.append(b);
     });
   }
+  $("pdf").onclick = () => print();
+  // ricerca: un nome apre la scheda (e porta la pagina sulla sua gara); un NOC va alle nazioni.
+  // Le parole valgono in qualsiasi ordine: la FIE scrive «COGNOME Nome», Athletes «Nome COGNOME».
   $("cerca").addEventListener("change", (e) => {
     const q = e.target.value.trim().toLowerCase().replace(/\s+/g, " "); if (!q) return;
-    // ordine: nome esatto nella classifica FEN, nome esatto tra i «solo FIE», poi nomi che contengono
-    // tutte le parole cercate (in qualsiasi ordine: la FIE scrive «COGNOME Nome», Athletes «Nome COGNOME»)
-    const norm = (t) => pulito(t).toLowerCase();
-    const contiene = (t) => q.split(" ").every((w) => norm(t).includes(w));
-    const soloFie = SC.map((_, k) => k).filter((k) => !daSc.has(k));
-    const esattoA = A.find((x) => norm(x.nome) === q), esattoS = soloFie.find((k) => norm(SC[k][1]) === q);
-    const a = esattoA || (esattoS == null ? A.find((x) => contiene(x.nome)) : null);
-    if (a) { stato.genere = a.genere; stato.arma = a.arma; stato.sel = a.id; disegna(); scheda(a); return; }
-    const k = esattoS ?? soloFie.find((k) => contiene(SC[k][1]));
-    if (k != null) { schedaFie(k); return; }
-    const n = A.find((x) => x.noc.toLowerCase() === q);
-    if (n) { stato.sel = null; $("g-noc").scrollIntoView({ behavior: "smooth" }); }
+    const nomi = (p) => [p.n, pulito(p.nFie)].map((t) => t.toLowerCase());
+    const contiene = (p) => nomi(p).some((t) => q.split(" ").every((w) => t.includes(w)));
+    const p = ordineRicerca.find((x) => nomi(x).includes(q)) || ordineRicerca.find(contiene);
+    if (p) {
+      if (p.ar && p.g) { stato.genere = p.g; stato.arma = p.ar; }
+      stato.sel = p.id; stato.tutti = true; disegna(); scheda(p); return;
+    }
+    if (PERS.some((x) => x.c.toLowerCase() === q)) $("g-noc").scrollIntoView({ behavior: "smooth" });
   });
-  $("pdf").onclick = () => print();
 
-  // grafico a barre orizzontali
-  const corto = (t, max) => t.length > max ? t.slice(0, max - 1) + "…" : t;
+  // ---------------------------------------------------------------- barre orizzontali
   function barre(box, righe, opz) {
     box.innerHTML = "";
-    const W = Math.max(320, box.clientWidth || 600), passo = 28, top = 6, dx = 64;
-    const sx = Math.min(opz.etichetta || 200, Math.round(W * 0.42)), maxc = Math.floor((sx - 14) / 7.2);   // su schermi stretti etichette più corte
+    if (!righe.length) { box.append(el("p", "vuoto", opz.vuoto || "Nessun dato.")); return; }
+    const W = Math.max(320, box.clientWidth || 600), passo = 28, top = 6, dx = 56;
+    const sx = Math.min(opz.etichetta || 210, Math.round(W * 0.45)), maxc = Math.floor((sx - 14) / 7.2);
     const H = top + righe.length * passo;
     const s = sv("svg", { class: "grafico", viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": opz.aria });
     const max = Math.max(...righe.map((r) => r.v)) || 1, L = W - sx - dx;
     righe.forEach((r, i) => {
-      const y = top + i * passo, w = Math.max(3, r.v / max * L), g = sv("g", { class: "riga-hover" });
+      const y = top + i * passo, w = Math.max(6, r.v / max * L), g = sv("g", { class: "riga-hover" });
       g.append(sv("text", { x: sx - 10, y: y + 15, "text-anchor": "end", class: "nome" }, corto(r.etichetta, maxc)));
       g.append(sv("path", { class: "barra " + (r.cls || ""), d: `M${sx},${y + 4} h${w - 4} a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h${-(w - 4)} z` }));
       g.append(sv("text", { x: sx + w + 8, y: y + 15, class: "val" }, r.testo));
       const hit = sv("rect", { class: "bersaglio", x: 0, y, width: W, height: passo }); g.append(hit);
-      if (r.a) aggancia(hit, r.a); else if (r.tip) { hit.addEventListener("mousemove", (e) => { tip.innerHTML = r.tip; tip.style.opacity = 1; sposta(e); }); hit.addEventListener("mouseleave", nascondi); }
+      if (r.a) aggancia(hit, r.a);
+      else if (r.tip) { hit.addEventListener("mousemove", (e) => mostraTip(e, r.tip[0], r.tip.slice(1))); hit.addEventListener("mouseleave", nascondi); }
       s.append(g);
     });
     box.append(s);
   }
 
-  // grafico a dispersione con quadranti
-  function dispersione(box, punti, opz) {
-    box.innerHTML = "";
+  // ---------------------------------------------------------------- N° 1 e top 10 ELO
+  function disegnaTesta(lista) {
+    const L = $("leader"); L.innerHTML = "";
+    const etiq = garaDi(stato.genere, stato.arma);
+    if (!lista.length) { L.append(el("p", "etichetta", etiq), el("p", null, "Nessun ELO mostrato in questa gara.")); $("g-top").innerHTML = ""; return; }
+    const a = lista[0], b = lista[1], md = medaglie(a), r = record(a);
+    const h = el("h2", null, `${a.f} ${a.n}`); h.append(el("small", null, `${a.c} · ${a.e.incontri} assalti validi per l'ELO in ${a.e.gare} gare`));
+    L.append(el("p", "etichetta", `N° 1 · ${etiq}`), h);
+    const g = el("div", "grande", nf(a.v)); g.append(el("small", null, "ELO")); L.append(g);
+    if (b) { const d = a.v - b.v; L.append(el("p", null, `${d} ${d === 1 ? "punto" : "punti"} su ${b.n} (${b.c}). ${d >= 60 ? "Gara con un dominatore." : d >= 20 ? "Leader con un margine discreto." : "Vetta apertissima."}`)); }
+    const bd = el("div", "badge");
+    bd.append(el("span", "chip", `${r.v} vinti · ${r.s} persi`), el("span", "chip", `🥇${md.o} 🥈${md.a} 🥉${md.b}`), el("span", "chip", `FEN ${fenDi(a) != null ? fmt(fenDi(a), 1) : "—"}`), el("span", "chip", `max ${nf(a.e.elo_max)}`));
+    if (a.l === "p") bd.append(el("span", "chip", "provvisorio"));
+    if (a.fen && a.fen.q) bd.append(el("span", "chip q", "Q LA28"));
+    L.append(bd);
+    const v = el("button", "altri", "Vedi la scheda"); v.type = "button"; v.onclick = () => scheda(a); L.append(v);
+    // top 10: le barre partono poco sotto il decimo (al massimo da 1500), così le differenze si vedono
+    const top = lista.slice(0, 10), base = Math.min(PARTENZA, top[top.length - 1].v - 30);
+    $("titolo-top").textContent = `Classifica ELO · top 10 · barre da ${base}`;
+    barre($("g-top"), top.map((x, i) => ({ v: x.v - base, testo: nf(x.v), a: x, etichetta: `${i + 1}. ${x.f} ${x.cognome}`,
+      cls: [x.ita ? "ita" : i === 0 ? "capo" : "", x.l === "p" ? "prov" : "", x.id === stato.sel ? "sel" : ""].join(" ") })), { aria: "Top 10 per ELO" });
+  }
+
+  // ---------------------------------------------------------------- ELO e FEN a confronto (dispersione con quadranti)
+  function disegnaEloFen(lista) {
+    const box = $("g-elo-fen"); box.innerHTML = "";
+    const punti = lista.filter((p) => fenDi(p) > 0);
+    if (punti.length < 3) { box.append(el("p", "vuoto", punti.length ? `Solo ${punti.length} schermidori della gara hanno ELO e FEN: troppo pochi per il confronto.` : "Nessuno schermidore della gara con ELO mostrato ha punti FEN.")); return; }
     const W = Math.max(320, box.clientWidth || 560), H = Math.round(W * 0.74), m = { l: 46, r: 16, t: 30, b: 40 };
-    const s = sv("svg", { class: "grafico", viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": opz.aria });
-    if (!punti.length) { s.append(sv("text", { x: W / 2, y: H / 2, "text-anchor": "middle" }, "Nessun risultato dai quarti in su")); box.append(s); return; }
-    const xs = punti.map((p) => p.x), ys = punti.map((p) => p.y);
-    const [x0, x1] = opz.xDom(xs), [y0, y1] = opz.yDom(ys);
-    const X = (v) => m.l + (v - x0) / (x1 - x0 || 1) * (W - m.l - m.r);
-    const Y = (v) => { const t = (v - y0) / (y1 - y0 || 1); return opz.yInv ? m.t + t * (H - m.t - m.b) : H - m.b - t * (H - m.t - m.b); };
-    opz.xTicks(x0, x1).forEach((v) => { s.append(sv("line", { class: "griglia", x1: X(v), x2: X(v), y1: m.t, y2: H - m.b })); s.append(sv("text", { x: X(v), y: H - m.b + 16, "text-anchor": "middle" }, opz.xF ? opz.xF(v) : v)); });
-    opz.yTicks(y0, y1).forEach((v) => { s.append(sv("line", { class: "griglia", x1: m.l, x2: W - m.r, y1: Y(v), y2: Y(v) })); s.append(sv("text", { x: m.l - 8, y: Y(v) + 4, "text-anchor": "end" }, opz.yF ? opz.yF(v) : v)); });
+    const s = sv("svg", { class: "grafico", viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "ELO contro punti FEN" });
+    const xs = punti.map((p) => p.v), ys = punti.map(fenDi);
+    const x0 = Math.floor((Math.min(...xs) - 10) / 50) * 50, x1 = Math.ceil((Math.max(...xs) + 10) / 50) * 50, y0 = 0, y1 = Math.max(...ys) * 1.08;
+    const X = (v) => m.l + (v - x0) / (x1 - x0 || 1) * (W - m.l - m.r), Y = (v) => H - m.b - (v - y0) / (y1 - y0 || 1) * (H - m.t - m.b);
+    tickLin(x0, x1, 5).forEach((v) => { s.append(sv("line", { class: "griglia", x1: X(v), x2: X(v), y1: m.t, y2: H - m.b })); s.append(sv("text", { x: X(v), y: H - m.b + 16, "text-anchor": "middle" }, nf(v))); });
+    tickLin(y0, y1, 5).forEach((v) => { s.append(sv("line", { class: "griglia", x1: m.l, x2: W - m.r, y1: Y(v), y2: Y(v) })); s.append(sv("text", { x: m.l - 8, y: Y(v) + 4, "text-anchor": "end" }, v)); });
     s.append(sv("line", { class: "asse", x1: m.l, x2: W - m.r, y1: H - m.b, y2: H - m.b }));
-    s.append(sv("text", { x: (m.l + W - m.r) / 2, y: H - 4, "text-anchor": "middle" }, opz.xL));
-    s.append(sv("text", { x: 12, y: (m.t + H - m.b) / 2, "text-anchor": "middle", transform: `rotate(-90 12 ${(m.t + H - m.b) / 2})` }, opz.yL));
+    s.append(sv("text", { x: (m.l + W - m.r) / 2, y: H - 4, "text-anchor": "middle" }, "ELO"));
+    s.append(sv("text", { x: 12, y: (m.t + H - m.b) / 2, "text-anchor": "middle", transform: `rotate(-90 12 ${(m.t + H - m.b) / 2})` }, "Punti FEN"));
     const med = (v) => { const o = [...v].sort((a, b) => a - b); return o[Math.floor(o.length / 2)]; };
-    const mx = med(xs), my = med(ys);
-    s.append(sv("line", { class: "mediana", x1: X(mx), x2: X(mx), y1: m.t, y2: H - m.b }));
-    s.append(sv("line", { class: "mediana", x1: m.l, x2: W - m.r, y1: Y(my), y2: Y(my) }));
-    // nomi dei quadranti: in alto fuori dall'area dati, in basso con alone sopra la griglia
-    const [tl, tr, bl, br] = opz.angoli, stretto = W < 480;
-    const largh = (t) => t.length * 7 + 14;
-    if (!stretto) {
-      s.append(sv("text", { x: m.l + 2, y: m.t - 8, class: "angolo" }, "↖ " + tl));
-      s.append(sv("text", { x: W - m.r, y: m.t - 8, class: "angolo", "text-anchor": "end" }, tr + " ↗"));
-      s.append(sv("text", { x: m.l + 6, y: H - m.b - 8, class: "angolo alone" }, "↙ " + bl));
-      s.append(sv("text", { x: W - m.r - 6, y: H - m.b - 8, class: "angolo alone", "text-anchor": "end" }, br + " ↘"));
+    s.append(sv("line", { class: "mediana", x1: X(med(xs)), x2: X(med(xs)), y1: m.t, y2: H - m.b }));
+    s.append(sv("line", { class: "mediana", x1: m.l, x2: W - m.r, y1: Y(med(ys)), y2: Y(med(ys)) }));
+    if (W >= 480) {
+      s.append(sv("text", { x: m.l + 2, y: m.t - 8, class: "angolo" }, "↖ FEN alto, ELO più basso"));
+      s.append(sv("text", { x: W - m.r, y: m.t - 8, class: "angolo", "text-anchor": "end" }, "Forti in tutti e due ↗"));
     }
-    const angoliOcc = stretto ? [] : [[m.l + 6, H - m.b - 20, m.l + 6 + largh(bl), H - m.b - 4], [W - m.r - 6 - largh(br), H - m.b - 20, W - m.r - 6, H - m.b - 4]];
-    // prima gli altri, poi Italia e selezionato sopra
-    const ordine = [...punti].sort((a, b) => (isIta(a.a) + (a.a.id === stato.sel) * 2) - (isIta(b.a) + (b.a.id === stato.sel) * 2));
+    // prima gli altri, poi Italia e selezionato sopra; etichette: primi 5 ELO, primi 3 FEN, italiani, selezionato
+    const etich = new Set([...lista.slice(0, 5), ...[...punti].sort((a, b) => fenDi(b) - fenDi(a)).slice(0, 3)].map((p) => p.id));
+    const ordine = [...punti].sort((a, b) => (a.ita + (a.id === stato.sel) * 2) - (b.ita + (b.id === stato.sel) * 2));
+    const occupati = [[m.l, m.t - 22, W - m.r, m.t - 4]];
     ordine.forEach((p) => {
-      const cx = X(p.x) + (p.j || 0), cy = Y(p.y), ita = isIta(p.a), sel = p.a.id === stato.sel;
-      p.cx = cx; p.cy = cy;
-      s.append(sv("circle", { class: "punto" + (p.cls ? " " + p.cls : "") + (ita ? " ita" : "") + (sel ? " sel" : ""), cx, cy, r: sel ? 7 : 5.5 }));
-      const hit = sv("circle", { class: "bersaglio", cx, cy, r: 11 }); aggancia(hit, p.a); s.append(hit);
+      const cx = X(p.v), cy = Y(fenDi(p)), sel = p.id === stato.sel;
+      s.append(sv("circle", { class: "punto" + (p.l === "p" ? " prov" : "") + (p.ita ? " ita" : "") + (sel ? " sel" : ""), cx, cy, r: sel ? 7 : 5.5 }));
+      const hit = sv("circle", { class: "bersaglio", cx, cy, r: 11 }); aggancia(hit, p); s.append(hit);
+      p._cx = cx; p._cy = cy;
     });
-    // etichette in un secondo passaggio, evitando le zone già occupate
-    const occupati = [[m.l, m.t - 22, W - m.r, m.t - 4], ...angoliOcc];
-    const sovrappone = (b) => occupati.some((o) => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]);
-    const daEtichettare = ordine.filter((p) => p.etich || isIta(p.a) || p.a.id === stato.sel).reverse();
-    daEtichettare.forEach((p) => {
-      const txt = corto(cognome(p.a.nome), 22), w = txt.length * 8.4 + 6, h = 15;
-      const prove = [[p.cx + 9, p.cy + 4, "start"], [p.cx - 9, p.cy + 4, "end"], [p.cx, p.cy - 11, "middle"], [p.cx, p.cy + 19, "middle"]];
-      for (const [x, y, an] of prove) {
-        const x0 = an === "start" ? x : an === "end" ? x - w : x - w / 2, b = [x0, y - 11, x0 + w, y - 11 + h];
+    ordine.filter((p) => etich.has(p.id) || p.ita || p.id === stato.sel).reverse().forEach((p) => {
+      const txt = corto(p.cognome, 18), w = txt.length * 8.4 + 6;
+      for (const [x, y, an] of [[p._cx + 9, p._cy + 4, "start"], [p._cx - 9, p._cy + 4, "end"], [p._cx, p._cy - 11, "middle"], [p._cx, p._cy + 19, "middle"]]) {
+        const xa = an === "start" ? x : an === "end" ? x - w : x - w / 2, b = [xa, y - 11, xa + w, y + 4];
         if (b[0] < m.l || b[2] > W - m.r + 4 || b[1] < m.t - 2 || b[3] > H - m.b) continue;
-        if (sovrappone(b)) continue;
-        occupati.push(b);
-        s.append(sv("text", { x, y, class: "nome alone", "text-anchor": an, "pointer-events": "none" }, txt));
-        break;
+        if (occupati.some((o) => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1])) continue;
+        occupati.push(b); s.append(sv("text", { x, y, class: "nome alone", "text-anchor": an, "pointer-events": "none" }, txt)); break;
       }
     });
     box.append(s);
   }
-  const tickLin = (a, b, n = 5) => { const step = Math.pow(10, Math.floor(Math.log10((b - a) / n || 1))); const k = [1, 2, 5, 10].map((f) => f * step).find((f) => (b - a) / f <= n) || step * 10; const t = []; for (let v = Math.ceil(a / k) * k; v <= b + 1e-9; v += k) t.push(+v.toFixed(6)); return t; };
-  const POSTO = { 1: "1°", 2: "2°", 3: "SF", 5: "QF" };
 
-  // pannelli ELO della gara selezionata
-  function disegnaElo(lista, etiq, top5) {
-    // 1. dispersione ELO (asse orizzontale) contro FEN (asse verticale): solo ELO mostrabili della stessa arma
-    const conElo = lista.filter((a) => eloV(a) != null && !a.elo.arma), box = $("g-elo-fen");
-    if (conElo.length < 3) {
-      box.innerHTML = "";
-      box.append(el("p", "nota", conElo.length ? `Solo ${conElo.length} schermidori di questa gara con ELO mostrato: troppo pochi per il confronto.` : "Nessuno schermidore di questa gara ha ancora un ELO mostrato."));
-    } else {
-      const top3elo = new Set([...conElo].sort((x, y) => eloV(y) - eloV(x)).slice(0, 3).map((a) => a.id));
-      dispersione(box, conElo.map((a) => ({ a, x: eloV(a), y: a.fen, cls: eloProv(a) ? "prov" : "", etich: top5.has(a.id) || top3elo.has(a.id) })), {
-        aria: "ELO contro punti FEN",
-        xDom: (v) => [Math.floor((Math.min(...v) - 10) / 50) * 50, Math.ceil((Math.max(...v) + 10) / 50) * 50], yDom: (v) => [0, Math.max(...v) * 1.08],
-        xTicks: (a, b) => tickLin(a, b, 5), yTicks: (a, b) => tickLin(a, b, 5), xF: (v) => nf(v),
-        xL: "ELO", yL: "Punti FEN", angoli: ["FEN alto, ELO più basso", "Forti in tutti e due", "Sotto le due mediane", "ELO alto, FEN più basso"]
+  // ---------------------------------------------------------------- andamento dei primi 5 (+ miglior italiano)
+  function disegnaAndamento(lista) {
+    const box = $("g-andamento"), leg = $("leg-andamento"); box.innerHTML = ""; leg.innerHTML = "";
+    const scelti = lista.slice(0, 5), ita = lista.find((p) => p.ita);
+    if (ita && !scelti.includes(ita)) scelti.push(ita);
+    if (!scelti.length) { box.append(el("p", "vuoto", "Nessun ELO mostrato in questa gara.")); return; }
+    const colori = ["var(--l1)", "var(--l2)", "var(--l3)", "var(--l4)", "var(--l5)"];
+    const col = (p, i) => (p.ita ? "var(--ita)" : colori[i % 5]);
+    const data = (d) => new Date(d + "T12:00:00").getTime();
+    const tutti = scelti.flatMap((p) => p.e.storico || []);
+    const W = Math.max(320, box.clientWidth || 560), H = Math.round(Math.min(W * 0.62, 360));
+    const m = { l: 44, r: W < 480 ? 16 : 96, t: 14, b: 28 };
+    const t0 = Math.min(...tutti.map((q) => data(q[0]))), t1 = Math.max(...tutti.map((q) => data(q[0])));
+    const lo = Math.min(PARTENZA, ...tutti.map((q) => q[1])) - 20, hi = Math.max(PARTENZA, ...tutti.map((q) => q[1])) + 20;
+    const X = (d) => m.l + (t1 === t0 ? 0.5 : (data(d) - t0) / (t1 - t0)) * (W - m.l - m.r);
+    const Y = (v) => H - m.b - (v - lo) / (hi - lo) * (H - m.t - m.b);
+    const s = sv("svg", { class: "grafico", viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Andamento dell'ELO dei primi cinque" });
+    tickLin(lo, hi, 5).forEach((v) => { s.append(sv("line", { class: "griglia", x1: m.l, x2: W - m.r, y1: Y(v), y2: Y(v) })); s.append(sv("text", { x: m.l - 6, y: Y(v) + 4, "text-anchor": "end" }, nf(v))); });
+    s.append(sv("line", { class: "rif", x1: m.l, x2: W - m.r, y1: Y(PARTENZA), y2: Y(PARTENZA) }));
+    const etich = [];
+    [...scelti].reverse().forEach((p) => {
+      const i = scelti.indexOf(p), c = col(p, i), st = p.e.storico || [];
+      s.append(sv("path", { class: "linea", style: `stroke:${c}`, d: st.map((q, k) => `${k ? "L" : "M"}${X(q[0]).toFixed(1)},${Y(q[1]).toFixed(1)}`).join(" ") }));
+      st.forEach(([d, v, cid]) => {
+        const pt = sv("circle", { class: "punto-st", style: `fill:${c}`, cx: X(d), cy: Y(v), r: 3.4 });
+        pt.addEventListener("mousemove", (e) => mostraTip(e, `${p.f} ${p.n}`, [`${nomeTorneo(cid)} · ${giorno(d)}`, `ELO dopo la gara ${nf(v)}`]));
+        pt.addEventListener("mouseleave", nascondi); pt.addEventListener("click", () => scheda(p)); s.append(pt);
       });
+      if (st.length) { const u = st[st.length - 1]; etich.push({ p, c, y: Y(u[1]) }); }
+    });
+    if (W >= 480) {
+      etich.sort((a, b) => a.y - b.y);
+      for (let k = 1; k < etich.length; k++) if (etich[k].y - etich[k - 1].y < 14) etich[k].y = etich[k - 1].y + 14;
+      etich.forEach((e) => s.append(sv("text", { x: W - m.r + 8, y: e.y + 4, class: "nome alone", style: `fill:${e.c}` }, corto(e.p.cognome, 14))));
     }
-    // 2. top 10 ELO: chi ha nella gara la sua arma principale, anche senza punti FEN.
-    //    Le barre partono poco sotto il decimo ELO (al massimo da 1500), così le differenze si vedono.
-    const top = (ELO.top || {})[`${stato.genere}|${stato.arma}`] || [], box2 = $("g-elo-top");
-    if (!top.length) { box2.innerHTML = ""; $("sotto-elo").textContent = "I dieci ELO più alti della gara."; box2.append(el("p", "nota", "Nessun ELO mostrato in questa gara.")); return; }
-    const base = Math.min(1500, Math.min(...top.map((x) => x.v)) - 30);
-    $("sotto-elo").textContent = `I dieci ELO più alti ${stato.arma === "Fioretto" ? "nel" : "nella"} ${etiq.toLowerCase()} (arma principale di ogni schermidore), anche senza punti FEN. Le barre partono da ${nf(base)}.`;
-    const perId = new Map(A.map((a) => [a.id, a]));
-    barre(box2, top.map((x, i) => ({
-      v: x.v - base, etichetta: `${i + 1}. ${x.flag} ${cognome(x.nome)}`, testo: nf(x.v),
-      cls: [x.noc === "ITA" ? "ita" : i === 0 ? "capo" : "", x.liv === "provvisorio" ? "prov" : "", x.id && x.id === stato.sel ? "sel" : ""].join(" "),
-      a: perId.get(x.id),             // se ha anche punti FEN: tooltip completo e scheda al clic
-      tip: `<b>${x.flag} ${pulito(x.nome)}</b><span>${x.noc} · ELO ${nf(x.v)}${x.liv === "provvisorio" ? " (provvisorio)" : ""} · ${x.n} assalti · nessun punto FEN</span>`
-    })), { aria: "Top 10 per ELO", etichetta: 200 });
+    s.append(sv("text", { x: m.l, y: H - 8 }, giorno(new Date(t0).toISOString().slice(0, 10), "2-digit")));
+    s.append(sv("text", { x: W - m.r, y: H - 8, "text-anchor": "end" }, giorno(new Date(t1).toISOString().slice(0, 10), "2-digit")));
+    box.append(s);
+    scelti.forEach((p, i) => { const sp = el("span"), pall = el("i"); pall.style.background = col(p, i); sp.append(pall, `${p.f} ${p.cognome}`); leg.append(sp); });
   }
 
-  function disegna() {
-    filtri();
-    const lista = perGara(stato.genere, stato.arma), etiq = `${stato.arma} ${stato.genere === "U" ? "maschile" : "femminile"}`;
-    // leader
-    const L = $("leader"); L.innerHTML = "";
-    if (lista.length) {
-      const a = lista[0], b = lista[1];
-      L.append(el("p", "etichetta", `N° 1 · ${etiq}`), el("h2", null, `${a.flag} ${pulito(a.nome)}`));
-      const g = el("div", "grande", fmt(a.fen, 2)); g.append(el("small", null, "punti FEN")); L.append(g);
-      if (b) L.append(el("p", null, `${fmt((a.fen / b.fen - 1) * 100, 0)}% di vantaggio su ${pulito(b.nome)} (${b.noc}). ${a.fen / b.fen > 1.25 ? "Gara con un dominatore." : a.fen / b.fen > 1.08 ? "Leader con un margine discreto." : "Vetta apertissima."}`));
-      const bd = el("div", "badge"); bd.append(el("span", "chip", nRis(a.gare)), el("span", "chip", `🥇${a.ori} 🥈${a.arg} 🥉${a.bro}`), el("span", "chip", `field ${a.field ?? "—"}`));
-      if (eloV(a) != null) { const ch = el("span", "chip", `ELO ${eloTesto(a)}`); ch.title = eloSpiega(a); bd.append(ch); }
-      if (a.q) bd.append(el("span", "chip q", "Q LA28")); L.append(bd);
-      const v = el("button", "altri", "Vedi le gare"); v.onclick = () => scheda(a); L.append(v);
-    } else L.append(el("p", null, "Nessun risultato registrato in questa gara."));
-    // barre top 10
-    barre($("g-barre"), lista.slice(0, 10).map((a, i) => ({ v: a.fen, etichetta: `${i + 1}. ${a.flag} ${cognome(a.nome)}`, testo: fmt(a.fen, 1), cls: (isIta(a) ? "ita" : i === 0 ? "capo" : "") + (a.id === stato.sel ? " sel" : ""), a })), { aria: "Top 10 per punti FEN", etichetta: 200 });
-    // quadrante: risultati dai quarti in su contro FEN medio di quei risultati
-    const conGare = lista.filter((a) => a.el.n > 0);
-    const top5 = new Set(lista.slice(0, 5).map((a) => a.id));
-    const contatore = {};
-    dispersione($("g-quadrante"), conGare.map((a) => { const y = a.el.fen / a.el.n, k = a.el.n + "|" + Math.round(y); contatore[k] = (contatore[k] || 0) + 1; return { a, x: a.el.n, y, j: (contatore[k] - 1) * 5, etich: top5.has(a.id) }; }), {
-      aria: "Quadrante: risultati dai quarti in su contro punti FEN medi per risultato",
-      xDom: (v) => [0, Math.max(...v) + 1], yDom: (v) => [0, Math.max(...v) * 1.08],
-      xTicks: (a, b) => tickLin(a, b, 6).filter((t) => Number.isInteger(t)), yTicks: (a, b) => tickLin(a, b, 5),
-      xL: "Risultati dai quarti in su", yL: "FEN medio per risultato", angoli: ["Pochi risultati, molto pesanti", "Sempre in élite", "Emergenti", "Costanti nelle gare minori"]
+  // ---------------------------------------------------------------- mappa dei piazzamenti
+  const LIV_SIGLA = { "Olimpiadi": "Olimpiadi", "Campionati del Mondo": "Mondiali", "Grand Prix": "GP", "Coppa del Mondo": "CdM", "Campionati continentali": "Contin.", "Giochi continentali": "Giochi" };
+  // nome corto della gara per l'intestazione: «Coppa del Mondo Palma de Mallorca 2025» -> «Palma de Mallorca»,
+  // «Campionati Europei Antony 2026» -> «Europei»
+  const luogo = (t) => { const c = t.match(/^Campionati (\S+)/); if (c && c[1] !== "del") return c[1];
+    return t.replace(/\b(19|20)\d{2}\b/g, "").replace(/Coppa del Mondo|Grand Prix|Campionati del Mondo|Giochi/g, "").replace(/\s+/g, " ").trim() || t; };
+  function disegnaMappa(lista) {
+    const box = $("g-mappa"); box.innerHTML = "";
+    if (!FIE) { box.append(el("p", "vuoto", "Assalti FIE non disponibili (scherma-incontri.json)." )); return; }
+    // righe: primi 10, miglior italiano e schermidore selezionato
+    const scelti = lista.slice(0, 10), ita = lista.find((p) => p.ita);
+    if (ita && !scelti.includes(ita)) scelti.push(ita);
+    const sel = stato.sel != null ? PERS[stato.sel] : null;
+    if (sel && sel.g === stato.genere && sel.ar === stato.arma && sel.mostrato && !scelti.includes(sel)) scelti.push(sel);
+    if (!scelti.length) { box.append(el("p", "vuoto", "Nessun ELO mostrato in questa gara.")); return; }
+    // colonne: tutte le gare FIE di questa arma e genere in cui almeno uno di loro ha tirato, dalla più vecchia
+    const qui = scelti.map((p) => { const o = {}; piazzamenti(p).forEach((x) => (o[x.gi] = x)); return o; });
+    const ids = [...new Set(qui.flatMap((o) => Object.keys(o).map(Number)))].filter((gi) => GA[gi][3] === stato.arma && GA[gi][4] === stato.genere)
+      .sort((x, y) => GA[x][6].localeCompare(GA[y][6]) || x - y);
+    $("sotto-mappa").textContent = `I primi 10 della classifica ELO (più il miglior italiano) in ${ids.length} ${ids.length === 1 ? "gara" : "gare"} FIE ${garaDi(stato.genere, stato.arma).replace(/^\S+ /, stato.arma.toLowerCase() + " ")}, dalla più vecchia alla più recente. Il numero è il piazzamento ricavato dagli assalti; passa sopra una casella per i dettagli, clicca per la scheda.`;
+    if (!ids.length) { box.append(el("p", "vuoto", "Nessuna gara FIE per questi schermidori.")); return; }
+    const tab = el("table", "mappa"), thead = el("thead"), trh = el("tr");
+    trh.append(el("th", "nome-col", "Schermidore"));
+    ids.forEach((gi) => {
+      const [, torneo, liv, , , , fine] = GA[gi], th = el("th");
+      th.append(el("b", null, corto(luogo(torneo), 11)), LIV_SIGLA[liv] || liv, el("br"), new Date(fine + "T12:00:00").toLocaleDateString("it-IT", { month: "short", year: "2-digit" }));
+      th.title = `${torneo} · ${liv}`; trh.append(th);
     });
-    // field: rating medio contro piazzamento medio (il migliore in alto)
-    const conField = lista.filter((a) => a.el.field && a.el.piazz);
-    dispersione($("g-field"), conField.map((a) => ({ a, x: a.el.field, y: a.el.piazz, etich: top5.has(a.id) })), {
-      aria: "Forza media del field contro piazzamento medio",
-      xDom: (v) => [Math.floor(Math.min(...v) / 50) * 50, Math.ceil(Math.max(...v) / 50) * 50 || 50], yDom: () => [0.6, 5.6], yInv: true,
-      xTicks: (a, b) => tickLin(a, b, 5), yTicks: () => [1, 2, 3, 5], yF: (v) => POSTO[v] || v,
-      xL: "Rating medio delle gare con risultato dai quarti in su", yL: "Piazzamento medio", angoli: ["Vince nelle gare minori", "Vince nelle gare forti", "Quarti nelle gare minori", "Quarti nelle gare forti"]
-    });
-    // ELO e FEN a confronto + classifica ELO della gara (solo se scherma-elo.json c'è)
-    if (ELO) disegnaElo(lista, etiq, top5);
-    // classifica
-    $("titolo-classifica").textContent = `Classifica FEN · ${etiq}`;
-    const T = $("classifica"); T.innerHTML = "<thead><tr><th>#</th><th>Schermidore</th><th>NOC</th><th class='num'>ELO</th><th class='num'>FEN</th><th class='num'>Risultati</th><th class='num'>🥇🥈🥉</th><th class='num'>Field medio</th><th class='num'>Età</th><th>LA28</th></tr></thead>";
-    const tb = el("tbody"), n = stato.tutti ? lista.length : Math.min(20, lista.length);
-    lista.slice(0, n).forEach((a, i) => {
-      const tr = el("tr", (isIta(a) ? "ita " : "") + (a.id === stato.sel ? "sel" : ""));
-      const c = [[i + 1, "pos"], [null], [`${a.flag} ${a.noc}`], [null, "num elo"], [fmt(a.fen, 2), "num"], [a.gare, "num"], [`${a.ori}·${a.arg}·${a.bro}`, "num"], [a.field ?? "—", "num"], [a.eta ?? "—", "num"], [a.q ? "Q" : ""]];
-      c.forEach(([v, cls], k) => {
-        const td = el("td", cls);
-        if (k === 1) td.append(el("b", null, pulito(a.nome)));
-        else if (k === 3) {                 // ELO: valore, «provvisorio» sotto, oppure «—» con il motivo nel suggerimento
-          td.textContent = eloV(a) == null ? "—" : nf(eloV(a)) + eloArma(a);
-          if (eloProv(a)) td.append(el("span", "prov", "provvisorio"));
-          td.title = eloSpiega(a);
-        } else td.textContent = v;
-        tr.append(td);
+    trh.append(el("th", null, "Podi"));
+    thead.append(trh); tab.append(thead);
+    const classe = (q) => (q === 1 ? "c1" : q === 2 ? "c2" : q === 3 ? "c3" : q <= 5 ? "c5" : q <= 9 ? "c9" : "cx");
+    const tb = el("tbody");
+    scelti.forEach((p, r) => {
+      const tr = el("tr", (p.ita ? "ita " : "") + (p.id === stato.sel ? "sel" : ""));
+      const pos = posizione(p), tdN = el("td", "nome", `${p.f} ${corto(p.cognome, 24)}`);
+      tdN.append(el("small", null, pos ? pos + "°" : "")); tdN.onclick = () => scheda(p); tr.append(tdN);
+      let podi = 0, n = 0;
+      ids.forEach((gi) => {
+        const x = qui[r][gi];
+        if (!x) { const td = el("td", "c0", "·"); td.title = `${GA[gi][1]}: nessun assalto di eliminazione diretta (assente, oppure fuori nei gironi)`; tr.append(td); return; }
+        n++; if (numPos(x.pos) <= 3 && !x.incerto) podi++;
+        const td = el("td", classe(numPos(x.pos)), String(x.pos) + (x.incerto ? "*" : ""));
+        td.title = `${GA[gi][1]} · ${x.testo} · ${x.v} vinti, ${x.s} persi`;
+        td.onclick = () => scheda(p); tr.append(td);
       });
-      tr.onclick = () => scheda(a); tb.append(tr);
+      tr.append(el("td", "tot", `${podi}/${n}`)); tb.append(tr);
     });
-    T.append(tb);
-    $("altri").style.display = lista.length > 20 ? "" : "none";
-    $("altri").textContent = stato.tutti ? "Mostra solo i primi 20" : `Mostra tutti i ${lista.length}`;
-    $("altri").onclick = () => { stato.tutti = !stato.tutti; disegna(); };
-    // nazioni: le 3 armi insieme, per il genere scelto
-    const nz = {};
-    A.filter((a) => a.genere === stato.genere).forEach((a) => { const k = a.noc; (nz[k] ||= { noc: k, flag: a.flag, fen: 0, n: 0 }); nz[k].fen += a.fen; nz[k].n++; });
-    const topN = Object.values(nz).sort((x, y) => y.fen - x.fen).slice(0, 15);
-    $("sotto-noc").textContent = `Somma dei punti FEN degli schermidori di ogni NOC · ${GEN[stato.genere]}, tutte e 3 le armi, primi 15.`;
-    barre($("g-noc"), topN.map((x) => ({ v: x.fen, etichetta: `${x.flag} ${x.noc}`, testo: fmt(x.fen, 0), cls: x.noc === "ITA" ? "ita" : "", tip: `<b>${x.flag} ${x.noc}</b><span>${x.n} schermidori · FEN ${fmt(x.fen, 1)}</span>` })), { aria: "Somma FEN per nazione", etichetta: 90 });
-    // Italia: il miglior azzurro di ognuna delle 6 gare
+    tab.append(tb); box.append(tab);
+  }
+
+  // ---------------------------------------------------------------- classifica (ordinata per ELO, con il FEN)
+  function disegnaClassifica(lista) {
+    $("titolo-classifica").textContent = `Classifica ELO · ${garaDi(stato.genere, stato.arma)}`;
+    const tab = $("classifica");
+    tab.innerHTML = "<thead><tr><th>#</th><th>Schermidore</th><th>NOC</th><th class='num'>ELO</th><th class='num'>FEN</th><th class='num'>V-P</th><th class='num nasc-m'>% vinti</th><th class='num'>🥇🥈🥉</th><th class='num nasc-m'>Gare</th><th class='nasc-m'>Ultima gara</th><th class='num nasc-m'>Età</th><th>LA28</th></tr></thead>";
+    const tb = el("tbody"), n = stato.tutti ? lista.length : Math.min(25, lista.length);
+    lista.slice(0, n).forEach((p, i) => {
+      const tr = el("tr", (p.ita ? "ita " : "") + (p.id === stato.sel ? "sel" : ""));
+      const r = record(p), md = medaglie(p);
+      const tdN = el("td"); tdN.append(el("b", null, p.n));
+      const tdE = el("td", "num", nf(p.v)); if (p.l === "p") tdE.append(el("span", "prov", "provvisorio"));
+      const tdF = el("td", "num", fenDi(p) != null ? fmt(fenDi(p), 2) : "—"); if (fenDi(p) == null) tdF.title = "Nessun punto FEN: schermidore non in Athletes, oppure senza risultati individuali nei db Risultati A e B";
+      tr.append(el("td", "pos", String(i + 1)), tdN, el("td", null, `${p.f} ${p.c}`), tdE, tdF, el("td", "num", `${r.v}-${r.s}`),
+        el("td", "num nasc-m", r.v + r.s ? Math.round(r.v / (r.v + r.s) * 100) + "%" : "—"), el("td", "num", `${md.o}·${md.a}·${md.b}`),
+        el("td", "num nasc-m", p.e.gare), el("td", "nasc-m", p.e.ultimo ? giorno(p.e.ultimo, "2-digit") : "—"),
+        el("td", "num nasc-m", p.fen && p.fen.eta ? p.fen.eta : "—"), el("td", null, p.fen && p.fen.q ? "Q" : ""));
+      tr.onclick = () => scheda(p); tb.append(tr);
+    });
+    if (!lista.length) { const tr = el("tr"), td = el("td", "vuoto", "Nessun ELO mostrato in questa gara."); td.colSpan = 12; tr.append(td); tb.append(tr); }
+    tab.append(tb);
+    const altri = $("altri");
+    altri.style.display = lista.length > 25 ? "" : "none";
+    altri.textContent = stato.tutti ? "Mostra solo i primi 25" : `Mostra tutti i ${lista.length}`;
+    altri.onclick = () => { stato.tutti = !stato.tutti; disegnaClassifica(lista); };
+  }
+
+  // ---------------------------------------------------------------- testa a testa
+  function disegnaH2H(lista) {
+    const chiave = stato.genere + stato.arma, box = $("h2h"); box.innerHTML = "";
+    // schermidori sceglibili: la classifica ELO e, in fondo, gli italiani della gara senza ELO mostrato
+    const opz = [...lista, ...PERS.filter((p) => p.g === stato.genere && p.ar === stato.arma && p.ita && !p.mostrato && p.inc.length)];
+    const sa = $("h2h-a"), sb = $("h2h-b");
+    if (opz.length < 2) { sa.innerHTML = sb.innerHTML = ""; box.append(el("p", "vuoto", "Servono almeno due schermidori in questa gara.")); return; }
+    // coppia di partenza: N° 1 contro il miglior italiano (se l'italiano non è già primo), altrimenti 1° contro 2°
+    if (stato.h2hGara !== chiave || !stato.h2h) {
+      const ita = opz.find((p) => p.ita);
+      stato.h2h = ita && ita !== opz[0] ? [opz[0].id, ita.id] : [opz[0].id, opz[1].id];
+      stato.h2hGara = chiave;
+    }
+    [sa, sb].forEach((sel, k) => {
+      sel.innerHTML = "";
+      opz.forEach((p) => { const o = el("option", null, `${posizione(p) ? posizione(p) + ". " : "– "}${p.cognome} (${p.c}) · ${p.mostrato ? nf(p.v) : "ELO non mostrato"}`); o.value = p.id; sel.append(o); });
+      sel.value = String(stato.h2h[k]);
+      sel.onchange = () => { stato.h2h[k] = +sel.value; disegnaH2H(lista); };
+    });
+    const A1 = PERS[stato.h2h[0]], B1 = PERS[stato.h2h[1]];
+    if (A1 === B1) { box.append(el("p", "vuoto", "Scegli due schermidori diversi.")); return; }
+    const carte = el("div", "h2h-carte");
+    [A1, B1].forEach((p) => {
+      const r = record(p), md = medaglie(p), d = el("div", "h2h-carta" + (p.ita ? " ita" : ""));
+      d.append(el("b", null, `${p.f} ${p.n}`), el("div", "grande", p.mostrato ? nf(p.v) : "—"),
+        el("small", null, `${posizione(p) ? posizione(p) + "° in classifica" : "ELO non ancora mostrato"} · FEN ${fenDi(p) != null ? fmt(fenDi(p), 1) : "—"}`),
+        el("small", null, `${r.v} vinti · ${r.s} persi · 🥇${md.o} 🥈${md.a} 🥉${md.b}`));
+      d.onclick = () => scheda(p); carte.append(d);
+    });
+    box.append(carte);
+    // probabilità di vittoria, dalla formula dell'ELO: 1 / (1 + 10^((Rb − Ra)/400))
+    const ra = A1.v ?? PARTENZA, rb = B1.v ?? PARTENZA;
+    const pa = 1 / (1 + Math.pow(10, (rb - ra) / 400)), pA = Math.round(pa * 100), pB = 100 - pA;
+    const barra = el("div", "prob"), da = el("div", "pa", `${pA}%`), db = el("div", "pb", `${pB}%`);
+    da.style.width = Math.max(pA, 12) + "%"; db.style.width = Math.max(pB, 12) + "%";
+    barra.append(da, db); box.append(barra);
+    box.append(el("p", "prob-nota", `Probabilità di vincere l'assalto secondo l'ELO: ${A1.cognome} ${pA}%, ${B1.cognome} ${pB}%.` + (A1.mostrato && B1.mostrato ? "" : " Senza ELO mostrato si usa la partenza (1500): solo indicativo.")));
+    // assalti diretti nelle gare FIE (anche quelli con esito anomalo)
+    const diretti = A1.k == null || B1.k == null ? [] : A1.inc.filter((j) => { const m = IN[j]; return m[3] === B1.k || m[4] === B1.k; })
+      .sort((x, y) => IN[y][1].localeCompare(IN[x][1]) || (ORD_T[IN[y][2]] ?? 6.5) - (ORD_T[IN[x][2]] ?? 6.5));
+    if (!diretti.length) { box.append(el("p", "prob-nota", "Nessun assalto diretto nelle gare FIE delle stagioni 2026 e 2027.")); return; }
+    const vA = diretti.filter((j) => IN[j][3] === A1.k).length, vB = diretti.length - vA;
+    box.append(el("p", "prob-nota", `Assalti diretti: ${diretti.length} · ${A1.cognome} ${vA}, ${B1.cognome} ${vB}.`));
+    const t = el("table", "h2h-tab");
+    t.innerHTML = "<thead><tr><th>Data</th><th>Gara</th><th>Turno</th><th class='num'>Vince</th></tr></thead>";
+    const tb = el("tbody");
+    diretti.forEach((j) => {
+      const m = IN[j], g = GA[m[0]], vinc = perK[m[3]], tr = el("tr"), anom = anomalo(m[5]);
+      const tdG = el("td", null, g[1]); tdG.append(el("small", null, g[2]));
+      const tdV = el("td", "num meglio", `${vinc.cognome} ${anom ? "" : m[5]}`); if (anom) tdV.append(el("small", null, anom + " · non conta nell'ELO"));
+      const tdT = el("td", null, m[2]); tdT.title = TURNO[m[2]] || m[2];
+      tr.append(el("td", null, giorno(m[1], "2-digit")), tdG, tdT, tdV);
+      tb.append(tr);
+    });
+    t.append(tb); box.append(t);
+  }
+
+  // ---------------------------------------------------------------- Italia e nazioni
+  function disegnaItalia() {
     const I = $("italia"); I.innerHTML = "";
     ["U", "D"].forEach((g) => ARMI.forEach((ar) => {
-      const l = perGara(g, ar), a = l.find(isIta); if (!a) return;
-      const card = el("div", "card-ita"), p = el("div", "pos", l.indexOf(a) + 1 + "°"); p.append(el("small", null, `su ${l.length}`));
-      card.append(p, el("b", null, pulito(a.nome)), el("small", null, `${gara(a)} · FEN ${fmt(a.fen, 1)}`));
-      card.onclick = () => { stato.genere = g; stato.arma = ar; stato.sel = a.id; disegna(); window.scrollTo({ top: 0, behavior: "smooth" }); };
+      const l = classifica(g, ar);
+      const p = l.find((x) => x.ita) || PERS.filter((x) => x.g === g && x.ar === ar && x.ita && x.inc.length).sort((x, y) => y.inc.length - x.inc.length)[0];
+      if (!p) return;
+      const card = el("div", "card-ita"), pos = posizione(p), md = medaglie(p);
+      const q = el("div", "pos", pos ? pos + "°" : "–"); q.append(el("small", null, pos ? `su ${l.length}` : "senza ELO"));
+      card.append(q, el("b", null, p.n), el("small", null, `${garaDi(g, ar)} · ${p.mostrato ? "ELO " + nf(p.v) + (p.l === "p" ? " provv." : "") : "ELO non mostrato"}`),
+        el("small", null, `🥇${md.o} 🥈${md.a} 🥉${md.b} · FEN ${fenDi(p) != null ? fmt(fenDi(p), 1) : "—"}${p.fen && p.fen.q ? " · Q" : ""}`));
+      card.onclick = () => { stato.genere = g; stato.arma = ar; stato.sel = p.id; stato.tutti = true; disegna(); window.scrollTo({ top: 0, behavior: "smooth" }); };
       I.append(card);
     }));
-    if (!I.children.length) I.append(el("p", "nota", "Nessun azzurro con risultati registrati."));
-    $("nota").textContent = `Indice FEN calcolato con le formule dei db Risultati A e B: rating della gara (🏟️) × peso del piazzamento (1° 18%, 2° 14%, semifinale 11%, quarti 8%, ottavi 4,5%, sedicesimi 2%, trentaduesimi 1%, oltre 0,5%) × prestigio (Mondiali 1,5; continentali 1,25; Grand Prix, Coppe del Mondo e altri eventi 1,0) × peso dell'anno (2025: 0,4; 2026: 0,6; 2027: 0,8; 2028: 1). Solo gare individuali senior. Nel database sono registrati di norma i primi 8 di ogni gara; tutti i turni solo ai Mondiali: per questo quadrante e qualità del field usano solo i risultati dai quarti in su. Tornei considerati: ${dati.eventi.join(", ")}.` + (ELO ? ` ELO: calcolato su ogni assalto delle gare individuali FIE delle stagioni 2026 e 2027 (Olimpiadi, Mondiali, Grand Prix, Coppe del Mondo, campionati e Giochi continentali; tabellone a eliminazione diretta, senza gironi; esclusi abbandoni e assalti non disputati). Il ranking FIE non è usato. Tutti partono da 1500 e ogni assalto sposta il punteggio secondo la forza dell'avversario, il tipo di gara e lo scarto di stoccate; dopo 6 mesi senza assalti il valore torna piano piano verso 1500. C'è un ELO per ogni arma: la pagina mostra quello dell'arma della classifica FEN, e nella top 10 ELO ogni schermidore compare solo nell'arma in cui ha più assalti. È mostrato da ${S_PROV} assalti in almeno ${S_GARE} gare («provvisorio» fino a ${S_STAB} assalti), altrimenti compare «—». ELO aggiornato al ${new Date(ELO.aggiornato + "T12:00:00").toLocaleDateString("it-IT", { day: "numeric", month: "long", year: "numeric" })}: ${ELO.mostrati.toLocaleString("it-IT")} ELO mostrati su ${ELO.schermidori.toLocaleString("it-IT")} schermidori.` : "") + (FIE ? ` Nella scheda di ogni schermidore, e anche di chi non è nella classifica FEN (si trova con la ricerca o cliccando un avversario): gli assalti vinti e persi nelle gare individuali FIE delle stagioni 2026 e 2027, con 🏆 le gare vinte, 🥈 le finali perse e 🥉 i bronzi (semifinale persa); gli stessi simboli segnano 1°, 2° posto e semifinale nelle gare dell'indice FEN.` : "");
+    if (!I.children.length) I.append(el("p", "nota", "Nessun azzurro con assalti registrati."));
+  }
+  function disegnaNazioni() {
+    const nz = {};
+    ARMI.forEach((ar) => classifica(stato.genere, ar).slice(0, 10).forEach((p) => {
+      (nz[p.c] ||= { noc: p.c, f: p.f, n: 0, armi: {} }); nz[p.c].n++; nz[p.c].armi[ar] = (nz[p.c].armi[ar] || 0) + 1;
+    }));
+    const top = Object.values(nz).sort((x, y) => y.n - x.n || x.noc.localeCompare(y.noc)).slice(0, 15);
+    $("sotto-noc").textContent = `Quanti schermidori ogni NOC ha nei primi 10 dell'ELO, nelle 3 armi ${stato.genere === "U" ? "maschili" : "femminili"}. Primi 15 NOC.`;
+    barre($("g-noc"), top.map((x) => ({ v: x.n, testo: String(x.n), etichetta: `${x.f} ${x.noc}`, cls: x.noc === "ITA" ? "ita" : "",
+      tip: [`${x.f} ${x.noc} · ${x.n} nei primi 10`, ...Object.entries(x.armi).map(([a, k]) => `${a}: ${k}`)] })), { aria: "Schermidori nei primi 10 per nazione", etichetta: 90 });
   }
 
+  // ---------------------------------------------------------------- nota sul metodo
+  function nota() {
+    const giornoLungo = (d) => d ? new Date(d + "T12:00:00").toLocaleDateString("it-IT", { day: "numeric", month: "long", year: "numeric" }) : "—";
+    $("nota").textContent = `ELO calcolato su ogni assalto delle gare individuali FIE delle stagioni 2026 e 2027 (Olimpiadi, Mondiali, Grand Prix, Coppe del Mondo, campionati e Giochi continentali; tabellone a eliminazione diretta, senza gironi; esclusi abbandoni e assalti non disputati). Il ranking FIE non è usato. ` +
+      `Tutti partono da ${PARTENZA} e ogni assalto sposta il punteggio secondo la forza dell'avversario, il tipo di gara e lo scarto di stoccate; dopo 6 mesi senza assalti il valore torna piano piano verso ${PARTENZA}. ` +
+      `C'è un ELO per ogni arma: ogni schermidore compare nella classifica dell'arma in cui ha più assalti. È mostrato da ${S_PROV} assalti in almeno ${S_GARE} gare («provvisorio» fino a ${S_STAB}). ` +
+      `Piazzamenti, medaglie della classifica, mappa e testa a testa sono ricavati dagli assalti: finale vinta 1°, finale persa 2°, semifinale persa 3°, quarti 5°, ottavi 9°; chi esce nei gironi non ha assalti nel database. ` +
+      `FEN = indice dei piazzamenti dei db Risultati A e B (rating della gara × peso del piazzamento × prestigio × peso dell'anno), presente solo per gli schermidori di Athletes con risultati individuali; «Q LA28» viene dal campo 🎟️Pass LA28. ` +
+      `ELO e assalti aggiornati al ${giornoLungo(E.aggiornato)}${P ? `, FEN al ${giornoLungo(P.aggiornato)}` : ""}: ${mostrati.length.toLocaleString("it-IT")} ELO mostrati su ${new Set(E.atleti.map((e) => e.id_fie)).size.toLocaleString("it-IT")} schermidori, ${IN.length.toLocaleString("it-IT")} assalti in ${nGare} gare.`;
+  }
+
+  // ---------------------------------------------------------------- disegno di tutta la pagina
+  function disegna() {
+    filtri();
+    const lista = classifica(stato.genere, stato.arma);
+    disegnaTesta(lista);
+    disegnaEloFen(lista);
+    disegnaAndamento(lista);
+    disegnaMappa(lista);
+    disegnaClassifica(lista);
+    disegnaH2H(lista);
+    disegnaItalia();
+    disegnaNazioni();
+  }
+  nota();
   disegna();
-  let t; addEventListener("resize", () => { clearTimeout(t); t = setTimeout(disegna, 150); });
-  // arrivano gli assalti FIE: suggerimenti di ricerca, nota di metodo e, se è aperta, la scheda
-  preparaFie(await pFie);
-  disegna();
-  if ($("scheda").open && riapri) riapri();
+  // ridisegna i grafici quando cambia la larghezza della finestra (es. telefono girato)
+  let t, largh = innerWidth;
+  addEventListener("resize", () => { if (innerWidth === largh) return; largh = innerWidth; clearTimeout(t); t = setTimeout(disegna, 150); });
 })();
 </script>
 </body>

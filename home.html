@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>LA28 · Homepage del progetto</title>
-<meta name="theme-color" content="#edf0f4">
+<meta name="theme-color" content="#16294d">
 <!-- per "Aggiungi a schermata Home" sul telefono: la pagina si apre come un'app -->
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="LA28">
@@ -13,7 +13,19 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&family=Lora:ital,wght@0,700;1,500&display=swap">
 <style>
 /* =====================================================================================
-   home.html · versione 2.5 (08/12/2026) · homepage del progetto LA28
+   home.html · versione 3.0 (08/12/2026) · homepage del progetto LA28
+   3.0: NUOVA VESTE «DA SITO» (alternativa A della scheda 47). Stesse pagine, stessi collegamenti e
+        stesse funzioni della 2.5; cambia solo l'impaginazione:
+        - barra di navigazione fissa in alto (Qualificazioni · Simulazioni · Risultati · Performance ·
+          Sport ▾ · Redazione + lente della ricerca); sul telefono diventa un menu ☰;
+        - fascia grande blu notte con titolo, conto alla rovescia verso la cerimonia d'apertura
+          (14/07/2028, 17:00 di Los Angeles) e la carta della Redazione;
+        - i 4 numeri diventano una striscia di statistiche sotto la fascia;
+        - «Qualificazioni LA28» diventa il blocco «In primo piano», con carte più grandi;
+        - le linguette «Tutte le pagine / Per sport» spariscono: le due viste stanno una sotto l'altra
+          (prima le sezioni per tipo, poi la tabella «Per sport» con la legenda);
+        - piede su più colonne con la mappa del sito e la data di aggiornamento ben visibile
+          (costante AGGIORNATO nella parte <script>).
    2.5: aggiunte le due pagine dell'equitazione (scheda 72): equestrian-risultati.html nella sezione
         «Risultati» (classifiche di dressage, completo e salto ostacoli con ELO a inizio prova) ed
         equestrian-performance.html nella sezione «Performance» (6 ELO: 3 discipline, individuale e
@@ -53,7 +65,7 @@
    Stessa veste di qualificati.html (crema e oro, blu notte, carattere Quicksand):
    le variabili qui sotto sono IDENTICHE a quelle di qualificati.html.
    Per aggiungere una pagina NON serve toccare lo stile: basta una riga nell'elenco PAGINE
-   (più in basso, nella parte <script>).
+   (più in basso, nella parte <script>). Il menu, il piede e la tabella si aggiornano da soli.
    ===================================================================================== */
 :root {
   --sfondo: #edf0f4; --carta: #ffffff; --bordo: #e2e7ee; --bordo-campo: #cfd8e4;
@@ -63,91 +75,125 @@
   --verde: #2f8a5c; --verde-bg: #e9f6ef; --verde-bordo: #bfe3cf;
   --azzurro: #2e64c8; --azzurro-bg: #ebf1fc; --azzurro-bordo: #c3d5f3;
   --arancio: #b8661a; --arancio-bg: #fcf1e4; --arancio-bordo: #f0d2ad;
+  --alt-barra: 60px;                         /* altezza della barra di navigazione fissa */
 }
 * { box-sizing: border-box }
-html { -webkit-text-size-adjust: 100% }
+/* scroll-padding-top: quando si clicca un collegamento del menu (#risultati…), la sezione si ferma
+   SOTTO la barra fissa invece di finirci nascosta dietro */
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; scroll-padding-top: calc(var(--alt-barra) + 14px) }
 body { margin: 0; background: var(--sfondo); color: var(--testo); font: 500 15px/1.45 Quicksand, "Avenir Next", system-ui, sans-serif }
 a { color: var(--blu); text-decoration: none }
 button, input, select { font: inherit; color: inherit }
-.pagina { max-width: 1400px; margin: 0 auto; padding: 0 12px 40px }
+.contenitore { max-width: 1400px; margin: 0 auto; padding: 0 20px }
 
-/* ---------- intestazione (come qualificati.html) ---------- */
-.testa { background: var(--carta); border-radius: 0 0 14px 14px; box-shadow: 0 1px 3px rgba(22,41,77,.06); overflow: hidden; margin-bottom: 18px }
-.testa::before { content: ""; display: block; height: 6px; background: linear-gradient(90deg, #f2b04c, var(--oro) 35%, #e8c27c) }
-.testa-su { display: flex; gap: 20px; align-items: center; justify-content: space-between; padding: 18px 12px 18px 20px;
-  background: linear-gradient(90deg, var(--crema), #fff 45%); border-bottom: 1px solid var(--bordo); flex-wrap: wrap }
-.occhiello { color: var(--oro); font-weight: 700; letter-spacing: 1.3px; font-size: 13px; display: flex; align-items: center; gap: 8px }
+/* =========================== 1) BARRA DI NAVIGAZIONE FISSA =========================== */
+.barra { position: sticky; top: 0; z-index: 50; background: var(--blu-notte); color: #fff; box-shadow: 0 2px 10px rgba(10,20,40,.25) }
+.barra::after { content: ""; display: block; height: 3px; background: linear-gradient(90deg, #f2b04c, var(--oro) 35%, #e8c27c) }   /* filo d'oro */
+.barra .contenitore { display: flex; align-items: center; gap: 18px; height: var(--alt-barra) }
+.marchio { display: flex; align-items: center; gap: 10px; color: #fff; font-weight: 700; font-size: 19px; letter-spacing: .3px; white-space: nowrap }
+.marchio .medaglia { width: 34px; height: 34px; border-radius: 50%; background: rgba(255,255,255,.1); display: grid; place-items: center; font-size: 18px }
+.marchio small { color: #e8c27c; font-weight: 600; font-size: 12px; letter-spacing: 1.2px; text-transform: uppercase }
+.menu { display: flex; align-items: center; gap: 2px; margin: 0 0 0 auto; padding: 0; list-style: none }
+.menu > li > a, .menu summary { display: flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 8px; color: #dfe6f1; font-weight: 600; font-size: 15px;
+  cursor: pointer; white-space: nowrap }
+.menu > li > a:hover, .menu summary:hover, .menu details[open] summary { background: rgba(255,255,255,.1); color: #fff }
+.menu .pallino { width: 8px; height: 8px; border-radius: 50%; background: var(--c) }   /* colore della sezione */
+.menu .redaz { color: #f3c98a }
+/* menu a tendina «Sport ▾» (elemento <details>: si apre e chiude da solo, senza codice) */
+.menu details { position: relative }
+.menu summary { list-style: none }
+.menu summary::-webkit-details-marker { display: none }
+.menu summary::after { content: "▾"; font-size: 12px; opacity: .8 }
+.tendina { position: absolute; right: 0; top: calc(100% + 8px); width: 460px; max-height: 70vh; overflow: auto; background: #fff; border-radius: 12px;
+  box-shadow: 0 12px 30px rgba(10,20,40,.25); padding: 10px; display: grid; grid-template-columns: 1fr 1fr; gap: 2px }
+.tendina a { display: flex; align-items: center; gap: 9px; padding: 8px 10px; border-radius: 8px; color: var(--blu-notte); font-weight: 600; font-size: 14.5px }
+.tendina a:hover { background: var(--blu-chiaro) }
+.tendina a span { font-size: 18px; width: 22px; text-align: center }
+.lente, .hamburger { width: 40px; height: 40px; border-radius: 50%; border: 0; background: rgba(255,255,255,.1); color: #fff; display: grid; place-items: center; cursor: pointer; flex: none }
+.lente:hover, .hamburger:hover { background: rgba(255,255,255,.2) }
+.lente svg, .hamburger svg { width: 19px; height: 19px }
+.hamburger { display: none }            /* compare solo sul telefono */
+
+/* =========================== 2) FASCIA GRANDE (EROE) =========================== */
+.eroe { background: radial-gradient(1100px 420px at 85% -10%, #284a82 0%, transparent 60%), linear-gradient(160deg, #1b3260, var(--blu-notte) 60%, #0f1f3c);
+  color: #fff; padding: 44px 0 92px }
+.eroe .contenitore { display: flex; gap: 32px; align-items: center; justify-content: space-between; flex-wrap: wrap }
+.sinistra { display: flex; align-items: center; gap: 22px; min-width: 0; flex: 1 1 520px }
+/* logo LA28 (file la28-logo.png): primo elemento della fascia, in alto a sinistra, prima del titolo */
+.logo-la28 { height: 110px; width: auto; flex: none; display: block }
+.occhiello { color: #e8c27c; font-weight: 700; letter-spacing: 1.3px; font-size: 13px; display: flex; align-items: center; gap: 8px }
 .occhiello::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--oro) }
-h1 { margin: 6px 0 0; font-size: 28px; font-weight: 600; color: var(--blu-notte); letter-spacing: -.2px; position: relative; padding-bottom: 10px }
-h1::after { content: ""; position: absolute; left: 0; bottom: 0; width: 62px; height: 3px; border-radius: 2px; background: linear-gradient(90deg, var(--oro), #f0c77e) }
-/* logo LA28 (file la28-logo.png): primo elemento della testata, quindi in alto a sinistra, prima del titolo */
-.sinistra { display: flex; align-items: center; gap: 18px; min-width: 0 }
-.logo-la28 { height: 92px; width: auto; flex: none; display: block }
+h1 { margin: 8px 0 0; font-size: 40px; line-height: 1.12; font-weight: 700; letter-spacing: -.4px; position: relative; padding-bottom: 14px }
+h1::after { content: ""; position: absolute; left: 0; bottom: 0; width: 72px; height: 4px; border-radius: 2px; background: linear-gradient(90deg, var(--oro), #f0c77e) }
+.sottotitolo { margin: 14px 0 0; color: #c5d0e2; font-size: 16.5px; max-width: 620px }
+/* conto alla rovescia verso la cerimonia d'apertura */
+.conto { display: inline-flex; align-items: center; gap: 16px; margin-top: 22px; padding: 12px 18px 12px 14px; border: 1px solid rgba(232,194,124,.35);
+  background: rgba(255,255,255,.06); border-radius: 12px }
+.conto .giorni { font-size: 34px; font-weight: 700; color: #f3c98a; font-variant-numeric: tabular-nums; line-height: 1 }
+.conto .cosa { font-size: 13px; color: #c5d0e2; line-height: 1.35 }
+.conto .cosa b { display: block; color: #fff; font-size: 14.5px; font-weight: 700 }
 
-/* carta della Redazione LA28 nella testata: stessi colori di redazione.html */
-.redazione { --rosso: #a3382c; --carta-r: #f3efe6; position: relative; display: flex; align-items: center; gap: 14px; min-width: 380px; max-width: 470px;
-  padding: 16px 16px 13px; background: var(--carta-r); border: 1px solid #e3d9c6; border-radius: 12px; overflow: hidden; color: #2b2622;
-  transition: box-shadow .15s, transform .15s }
+/* carta della Redazione LA28 nella fascia: stessi colori di redazione.html */
+.redazione { --rosso: #a3382c; --carta-r: #f3efe6; position: relative; display: flex; align-items: center; gap: 14px; flex: 0 1 470px; min-width: 340px;
+  padding: 18px 18px 15px; background: var(--carta-r); border: 1px solid #e3d9c6; border-radius: 14px; overflow: hidden; color: #2b2622;
+  box-shadow: 0 10px 30px rgba(0,0,0,.25); transition: box-shadow .15s, transform .15s }
 .redazione::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 5px; background: var(--rosso) }   /* la fascia rossa */
-.redazione:hover { box-shadow: 0 4px 14px rgba(163,56,44,.18); transform: translateY(-1px) }
-.redazione .ico { width: 46px; height: 46px; border-radius: 50%; background: #fff; display: grid; place-items: center; flex: none; font-size: 24px;
+.redazione:hover { box-shadow: 0 14px 34px rgba(0,0,0,.32); transform: translateY(-2px) }
+.redazione .ico { width: 50px; height: 50px; border-radius: 50%; background: #fff; display: grid; place-items: center; flex: none; font-size: 26px;
   box-shadow: 0 1px 3px rgba(0,0,0,.08) }
 .redazione .testo { min-width: 0; flex: 1 }
-.redazione b { display: block; font: 700 19px/1.2 Lora, Georgia, serif; color: #1f1b18 }
+.redazione .tag { display: block; font-size: 11.5px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: var(--rosso); margin-bottom: 2px }
+.redazione b { display: block; font: 700 20px/1.2 Lora, Georgia, serif; color: #1f1b18 }
 .redazione small { display: block; font: italic 500 14px/1.35 Lora, Georgia, serif; color: var(--rosso); margin-top: 2px }
 .redazione .riga { display: flex; align-items: center; gap: 10px; margin-top: 6px; flex-wrap: wrap; color: #6f675d; font-size: 12.5px; font-weight: 600 }
-.redazione .freccia { color: var(--rosso); font-size: 22px; font-weight: 600; flex: none }
+.redazione .freccia { color: var(--rosso); font-size: 24px; font-weight: 600; flex: none }
 
-/* ---------- i quattro numeri sotto il titolo ---------- */
-.numeri { display: grid; grid-template-columns: repeat(4, 1fr) }
-.numero { display: flex; align-items: center; justify-content: center; gap: 16px; padding: 16px 12px; border-right: 1px solid var(--bordo) }
+/* =========================== 3) STRISCIA DELLE STATISTICHE =========================== */
+/* margin-top negativo: la striscia «sale» e si appoggia sul bordo inferiore della fascia blu */
+.numeri { display: grid; grid-template-columns: repeat(4, 1fr); background: var(--carta); border-radius: 14px; margin-top: -54px; position: relative;
+  box-shadow: 0 8px 24px rgba(22,41,77,.12); overflow: hidden }
+.numero { display: flex; align-items: center; justify-content: center; gap: 16px; padding: 20px 12px; border-right: 1px solid var(--bordo) }
 .numero:last-child { border-right: 0 }
-.numero .ico { width: 40px; height: 40px; border-radius: 50%; background: var(--blu-chiaro); display: grid; place-items: center; color: var(--blu); flex: none }
-.numero b { display: block; font-size: 24px; font-weight: 600; color: var(--blu-notte); font-variant-numeric: tabular-nums; line-height: 1.1 }
+.numero .ico { width: 44px; height: 44px; border-radius: 50%; background: var(--blu-chiaro); display: grid; place-items: center; color: var(--blu); flex: none }
+.numero b { display: block; font-size: 27px; font-weight: 700; color: var(--blu-notte); font-variant-numeric: tabular-nums; line-height: 1.1 }
 .numero b small { font-size: 14px; color: var(--testo-3); font-weight: 600 }
 .numero span { display: block; color: var(--testo-2); letter-spacing: .7px; font-size: 12px; text-transform: uppercase; font-weight: 600 }
 
-/* ---------- pannello con le due schede (Tutte le pagine / Per sport) ---------- */
-.pannello { background: var(--carta); border-radius: 14px; box-shadow: 0 1px 3px rgba(22,41,77,.06); overflow: hidden }
-.schede { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 8px 12px 0; background: #f6f8fb; border-bottom: 1px solid var(--bordo) }
-.scheda { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 11px; border: 1px solid var(--bordo); border-bottom: 0;
-  border-radius: 8px 8px 0 0; background: var(--blu-testata); color: var(--blu-notte); font-weight: 600; font-size: 15px; cursor: pointer; position: relative; top: 1px }
-.scheda[aria-selected="true"] { background: linear-gradient(180deg, var(--crema), #fdf0d8); color: var(--oro-scuro); border-color: #ecd7b1; box-shadow: inset 0 -3px 0 var(--oro) }
-.scheda svg { width: 17px; height: 17px }
-
-.esplora { padding: 18px 20px 14px }
+/* =========================== 4) BARRA «TROVA UNA PAGINA» =========================== */
+.trova { background: var(--carta); border-radius: 14px; box-shadow: 0 1px 3px rgba(22,41,77,.06); padding: 18px 20px 14px; margin: 22px 0 8px }
 .riga-titolo { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px }
-.riga-titolo h2 { margin: 0; font-size: 17px; font-weight: 600; color: var(--blu-notte) }
+.riga-titolo h2 { margin: 0; font-size: 18px; font-weight: 700; color: var(--blu-notte) }
 .bottoni { display: flex; gap: 8px; flex-wrap: wrap }
 .bottone { display: inline-flex; align-items: center; gap: 6px; padding: 7px 11px; background: #fff; border: 1px solid var(--bordo-campo); border-radius: 8px;
   color: var(--blu); font-weight: 600; font-size: 14px; cursor: pointer }
 .bottone:hover { background: var(--blu-chiaro) }
 .bottone svg { width: 14px; height: 14px }
-
 .filtri { display: grid; grid-template-columns: 2fr 1fr; gap: 12px; align-items: end }
 .campo label { display: block; text-transform: uppercase; letter-spacing: 1px; color: var(--testo-2); font-size: 12px; font-weight: 600; margin-bottom: 6px }
-.campo input, .campo select { width: 100%; height: 40px; padding: 0 12px; border: 1px solid var(--bordo-campo); border-radius: 7px; background: #fff; color: var(--testo); font-size: 14.5px }
+.campo input, .campo select { width: 100%; height: 42px; padding: 0 12px; border: 1px solid var(--bordo-campo); border-radius: 8px; background: #fff; color: var(--testo); font-size: 14.5px }
 .campo select { appearance: none; -webkit-appearance: none; padding-right: 38px;
   background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2316294d' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 14px center }
 .campo input::placeholder { color: var(--testo-3) }
 .campo input:focus, .campo select:focus { outline: 3px solid #d7e5f7; border-color: #8fb0dc }
-
 .rapidi { display: flex; align-items: center; gap: 8px; margin-top: 12px; flex-wrap: wrap }
 .rapidi > span { color: var(--testo-2); font-size: 14px; margin-right: 2px }
 .chip { padding: 4px 11px; border: 1px solid var(--bordo-campo); background: #fff; border-radius: 999px; font-size: 14px; font-weight: 500; color: var(--testo-2); cursor: pointer }
 .chip[aria-pressed="true"] { background: var(--blu-chiaro); border-color: #a9c2e3; color: var(--blu) }
 .stato { display: flex; justify-content: space-between; gap: 12px; color: var(--testo-2); font-size: 14px; margin-top: 14px; flex-wrap: wrap }
 
-/* ---------- gruppi di carte, una sezione alla volta ---------- */
-.elenco-testa { display: flex; align-items: center; gap: 12px; padding: 11px 16px; background: #f7f9fc; border-top: 1px solid var(--bordo); flex-wrap: wrap }
-.elenco-testa h3 { margin: 0; font-size: 15.5px; font-weight: 600; color: var(--blu-notte) }
-.elenco-testa .etichetta { text-transform: uppercase; letter-spacing: 1px; color: var(--testo-2); font-size: 12px; font-weight: 600 }
+/* =========================== 5) LE SEZIONI DEL SITO =========================== */
+.sezione { margin-top: 34px }
+.sezione-testa { display: flex; align-items: flex-end; gap: 14px; flex-wrap: wrap; padding-bottom: 12px; margin-bottom: 16px; border-bottom: 2px solid var(--bordo) }
+.sezione-testa .barretta { width: 6px; align-self: stretch; border-radius: 3px; background: var(--c) }
+.sezione-testa .titoli { flex: 1; min-width: 0 }
+.sezione-testa .sopra { display: block; text-transform: uppercase; letter-spacing: 1.3px; font-size: 12px; font-weight: 700; color: var(--c) }
+.sezione-testa h2 { margin: 2px 0 0; font-size: 25px; font-weight: 700; color: var(--blu-notte); letter-spacing: -.2px }
+.sezione-testa p { margin: 2px 0 0; color: var(--testo-2); font-size: 14.5px }
 .contatore { border: 1px solid var(--bordo); background: #fff; border-radius: 7px; padding: 3px 10px 3px 8px; text-transform: uppercase; letter-spacing: .8px;
   font-size: 12px; font-weight: 600; color: var(--blu-notte); border-left: 3px solid var(--c, var(--blu)) }
-.mostra { margin-left: auto; color: var(--testo-2); font-size: 14px }
 
-.griglia { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 12px; padding: 14px 16px 18px; border-top: 1px solid var(--bordo) }
-.carta { display: flex; align-items: center; gap: 12px; padding: 12px 13px; background: #fff; border: 1px solid var(--bordo-campo);
+.griglia { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 12px }
+.carta { display: flex; align-items: center; gap: 12px; padding: 13px 14px; background: #fff; border: 1px solid var(--bordo-campo);
   border-left: 4px solid var(--c, var(--blu)); border-radius: 10px; color: var(--blu-notte); transition: box-shadow .15s, border-color .15s, transform .15s }
 .carta:hover { border-color: #9fb6d6; border-left-color: var(--c, var(--blu)); box-shadow: 0 3px 10px rgba(31,90,156,.12); transform: translateY(-1px) }
 .carta .ico { width: 40px; height: 40px; border-radius: 50%; background: var(--blu-chiaro); display: grid; place-items: center; flex: none; font-size: 20px }
@@ -158,20 +204,34 @@ h1::after { content: ""; position: absolute; left: 0; bottom: 0; width: 62px; he
 .carta code { font: 600 11.5px/1 ui-monospace, "SF Mono", Menlo, monospace; color: var(--testo-3); background: #f4f6f9; padding: 3px 6px; border-radius: 5px }
 .carta .freccia { color: var(--blu-notte); font-size: 18px; font-weight: 600; flex: none }
 
+/* «In primo piano»: le carte della sezione Qualificazioni sono più grandi, con la fascia colorata in alto */
+.griglia.grande { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px }
+.grande .carta { position: relative; flex-direction: column; align-items: flex-start; gap: 10px; padding: 20px 20px 16px;
+  border-left-width: 1px; border-top: 5px solid var(--c); border-radius: 14px; box-shadow: 0 1px 3px rgba(22,41,77,.06) }
+.grande .carta:hover { border-left-color: #9fb6d6 }
+.grande .carta .ico { width: 54px; height: 54px; font-size: 27px; background: var(--crema) }
+.grande .carta b { font-size: 18px; font-weight: 700 }
+.grande .carta small { font-size: 14px; margin-top: 3px }
+.grande .carta .file { margin-top: 10px }
+.grande .carta .freccia { position: absolute; top: 18px; right: 18px; font-size: 22px; color: var(--oro) }
+
 /* pallino che dice se la pagina risponde online (controllo automatico) */
 .online { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; color: var(--testo-3) }
 .online::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #c6ced9 }
 .online.ok { color: var(--verde) } .online.ok::before { background: var(--verde) }
 .online.manca { color: var(--arancio) } .online.manca::before { background: var(--arancio) }
-.nessuno { text-align: center; color: var(--testo-3); padding: 50px 0 }
+.nessuno { text-align: center; color: var(--testo-3); padding: 50px 0; background: var(--carta); border-radius: 14px; margin-top: 22px }
 
-/* ---------- vista "Per sport" (come la scheda Sport Summary di qualificati.html) ---------- */
+/* =========================== 6) SEZIONE «PER SPORT» (tabella) =========================== */
+.riquadro { background: var(--carta); border-radius: 14px; box-shadow: 0 1px 3px rgba(22,41,77,.06); overflow: hidden }
 table { width: 100%; border-collapse: collapse }
 thead th { text-align: left; text-transform: uppercase; letter-spacing: 1px; font-size: 12px; font-weight: 600; color: var(--testo-2);
-  padding: 11px 12px; background: var(--blu-testata); border-bottom: 1px solid var(--bordo); white-space: nowrap }
-tbody td { padding: 12px; border-bottom: 1px solid var(--bordo); vertical-align: middle; font-size: 14.5px }
+  padding: 11px 14px; background: var(--blu-testata); border-bottom: 1px solid var(--bordo); white-space: nowrap }
+tbody td { padding: 12px 14px; border-bottom: 1px solid var(--bordo); vertical-align: middle; font-size: 14.5px }
 tbody tr:nth-child(even) td { background: #fbfcfe }
 tbody tr:hover td { background: #f4f8fd }
+tbody tr:target td { background: var(--crema) !important }      /* la riga scelta dal menu «Sport ▾» si colora */
+tbody tr:target td.sport { box-shadow: inset 4px 0 0 var(--oro) }
 .sport { color: var(--blu-notte); font-weight: 600; white-space: nowrap }
 .sport span { font-size: 18px; margin-right: 6px }
 .pillola { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; border: 1px solid; text-transform: uppercase;
@@ -181,128 +241,214 @@ tbody tr:hover td { background: #f4f8fd }
 .pillola.performance { background: var(--arancio-bg); border-color: var(--arancio-bordo); color: var(--arancio) }
 .pillola:hover { filter: brightness(.96) }
 .trattino { color: var(--testo-3) }
-
-/* ---------- legenda e piede ---------- */
-.legenda { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 18px }
+.legenda { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 14px }
 .legenda div { background: var(--carta); border-radius: 12px; padding: 14px 16px; color: var(--testo-2); font-size: 14px; box-shadow: 0 1px 3px rgba(22,41,77,.06) }
 .legenda .pillola { margin-bottom: 10px }
-footer { color: var(--testo-3); font-size: 13px; margin-top: 16px; padding: 0 6px }
+
+/* =========================== 7) PIEDE CON MAPPA DEL SITO =========================== */
+.piede { background: var(--blu-notte); color: #c5d0e2; margin-top: 48px; padding: 0 0 22px; font-size: 14px }
+.piede::before { content: ""; display: block; height: 4px; background: linear-gradient(90deg, #f2b04c, var(--oro) 35%, #e8c27c) }
+/* la data di aggiornamento, ben visibile in cima al piede */
+.data-agg { display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap; padding: 18px 20px; background: rgba(255,255,255,.05);
+  border-bottom: 1px solid rgba(255,255,255,.1); text-align: center }
+.data-agg .etich { text-transform: uppercase; letter-spacing: 1.3px; font-size: 12.5px; font-weight: 700; color: #e8c27c }
+.data-agg .data { font-size: 24px; font-weight: 700; color: #fff; font-variant-numeric: tabular-nums; padding: 4px 14px; border: 1px solid rgba(232,194,124,.5);
+  border-radius: 9px; background: rgba(196,138,44,.15) }
+.colonne { display: grid; grid-template-columns: 1.4fr repeat(4, 1fr); gap: 28px; padding-top: 30px; padding-bottom: 26px }
+.colonne h4 { margin: 0 0 10px; color: #fff; font-size: 14px; font-weight: 700; letter-spacing: .8px; text-transform: uppercase; display: flex; align-items: center; gap: 8px }
+.colonne h4::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--c, var(--oro)) }
+.colonne ul { list-style: none; margin: 0; padding: 0 }
+.colonne li { margin: 0 0 6px }
+.colonne a { color: #c5d0e2 }
+.colonne a:hover { color: #fff; text-decoration: underline }
+.colonne .chi p { margin: 8px 0 0; line-height: 1.5 }
+.colonne .chi .marchio { font-size: 18px }
+.fondo { border-top: 1px solid rgba(255,255,255,.1); padding-top: 16px; color: #8f9cb3; font-size: 13px; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap }
+.fondo a { color: #e8c27c }
+
 .avviso { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); background: var(--blu-notte); color: #fff; padding: 9px 18px; border-radius: 8px;
-  font-size: 15px; opacity: 0; transition: opacity .2s; pointer-events: none }
+  font-size: 15px; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 60 }
 .avviso.su { opacity: 1 }
 
+/* =========================== 8) SCHERMI PIÙ PICCOLI =========================== */
+@media (max-width: 1180px) {
+  .menu > li > a, .menu summary { padding: 8px 9px; font-size: 14.5px }
+  .colonne { grid-template-columns: 1fr 1fr 1fr }
+  .colonne .chi { grid-column: 1 / -1 }
+}
 @media (max-width: 1100px) {
-  .redazione { min-width: 0; max-width: none; flex: 1 1 100% }
+  .redazione { min-width: 0; flex: 1 1 100% }
   .numeri { grid-template-columns: 1fr 1fr }
   .numero { border-bottom: 1px solid var(--bordo); justify-content: flex-start; padding-left: 24px }
 }
+/* tablet e telefono: il menu si chiude dietro il tasto ☰ */
+@media (max-width: 960px) {
+  .hamburger { display: grid }
+  .lente { margin-left: auto }            /* lente e ☰ insieme, a destra */
+  .menu { display: none; position: absolute; left: 0; right: 0; top: calc(var(--alt-barra) + 3px); flex-direction: column; align-items: stretch; gap: 0;
+    background: var(--blu-notte); padding: 8px 12px 14px; box-shadow: 0 12px 24px rgba(10,20,40,.3); max-height: calc(100vh - var(--alt-barra)); overflow: auto }
+  .barra.aperta .menu { display: flex }
+  .menu > li > a, .menu summary { padding: 12px 10px; font-size: 16px; border-radius: 8px }
+  .tendina { position: static; width: auto; max-height: none; box-shadow: none; margin: 4px 0 8px; grid-template-columns: 1fr 1fr }
+}
 @media (max-width: 760px) {
-  /* sul telefono il logo resta a sinistra del titolo, più piccolo */
-  .sinistra { gap: 12px }
+  .contenitore { padding: 0 12px }
+  .marchio small { display: none }
+  .eroe { padding: 28px 0 80px }
+  .sinistra { gap: 12px; flex-basis: 100% }
   .logo-la28 { height: 62px }
-  h1 { font-size: 24px }
+  h1 { font-size: 28px }
+  .sottotitolo { font-size: 15px }
   .occhiello { font-size: 11.5px }
+  .conto { gap: 12px; padding: 10px 14px 10px 12px }
+  .conto .giorni { font-size: 28px }
   .numero { gap: 10px; padding: 12px; justify-content: flex-start }
   .numero .ico { width: 32px; height: 32px }
   .numero b { font-size: 20px } .numero span { font-size: 10.5px }
-  .schede { gap: 6px; padding: 6px 6px 0 }
-  .scheda { font-size: 14px; padding: 10px 6px }
   .filtri { grid-template-columns: 1fr }
-  .griglia { grid-template-columns: 1fr; padding: 12px }
+  .griglia, .griglia.grande { grid-template-columns: 1fr }
+  .sezione-testa h2 { font-size: 21px }
   .legenda { grid-template-columns: 1fr }
+  .colonne { grid-template-columns: 1fr 1fr; gap: 20px }
+  .data-agg .data { font-size: 20px }
   thead { display: none }
   table, tbody, tr, td { display: block; width: 100% }
   tbody tr { padding: 10px 14px; border-bottom: 1px solid var(--bordo) }
   tbody td { border: 0; padding: 3px 0; background: none !important }
   td.vuota { display: none }
 }
+@media (max-width: 420px) {
+  .tendina { grid-template-columns: 1fr }
+}
 </style>
 </head>
 <body>
-<div class="pagina">
 
-<header class="testa">
-  <div class="testa-su">
+<!-- ================= 1) BARRA DI NAVIGAZIONE FISSA (resta in alto mentre si scorre) ================= -->
+<nav class="barra" id="barra" aria-label="Menu principale">
+  <div class="contenitore">
+    <a class="marchio" href="#inizio"><span class="medaglia">🏅</span>LA28 <small>Road to Los Angeles</small></a>
+    <!-- le voci del menu le scrive il codice (funzione disegnaMenu), leggendo SEZIONI e PAGINE -->
+    <ul class="menu" id="menu"></ul>
+    <!-- lente: porta alla casella di ricerca -->
+    <button class="lente" id="lente" title="Cerca una pagina" aria-label="Cerca una pagina">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
+    <!-- ☰: compare solo su tablet e telefono, apre e chiude il menu -->
+    <button class="hamburger" id="hamburger" aria-label="Apri il menu" aria-expanded="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  </div>
+</nav>
+
+<!-- ================= 2) FASCIA GRANDE: titolo, conto alla rovescia, Redazione ================= -->
+<header class="eroe" id="inizio">
+  <div class="contenitore">
     <div class="sinistra">
-    <!-- NOVITÀ 1.3: logo LA28. Il file la28-logo.png va caricato nella cartella principale del repository.
-         onerror: se il file non c'è, l'immagine si nasconde da sola. -->
-    <img class="logo-la28" src="la28-logo.png" alt="LA28" onerror="this.remove()">
-    <div>
-      <div class="occhiello">ROAD TO LA28 · HOMEPAGE DEL PROGETTO</div>
-      <h1>LA28 · Tutte le pagine</h1>
+      <!-- logo LA28: il file la28-logo.png va caricato nella cartella principale del repository.
+           onerror: se il file non c'è, l'immagine si nasconde da sola. -->
+      <img class="logo-la28" src="la28-logo.png" alt="LA28" onerror="this.remove()">
+      <div>
+        <div class="occhiello">ROAD TO LA28 · HOMEPAGE DEL PROGETTO</div>
+        <h1>LA28 · Tutte le pagine</h1>
+        <p class="sottotitolo">Qualificazioni, simulazioni, risultati e performance verso i Giochi di Los Angeles 2028, in un unico posto.</p>
+        <!-- conto alla rovescia: il numero lo calcola il codice (funzione disegnaConto) -->
+        <div class="conto"><span class="giorni" id="giorni">—</span>
+          <span class="cosa"><b id="giorni-testo">giorni alla cerimonia d'apertura</b>14 luglio 2028 · Los Angeles</span></div>
+      </div>
     </div>
-    </div>
-    <!-- NOVITÀ 1.2: la Redazione LA28 in evidenza (le pagine generali sono nella sezione «Qualificazioni LA28») -->
+    <!-- la Redazione LA28 in evidenza (come dalla 1.2) -->
     <a class="redazione" href="redazione.html" title="Apri la Redazione LA28">
       <span class="ico">🗞️</span>
-      <span class="testo"><b>Redazione LA28</b><small>Il giornale del mattino sugli azzurri</small>
+      <span class="testo"><span class="tag">Ogni mattina</span><b>Redazione LA28</b><small>Il giornale del mattino sugli azzurri</small>
         <span class="riga"><span>Accesso con Google</span><span id="stato-redazione"></span></span></span>
       <span class="freccia">›</span>
     </a>
   </div>
-  <div class="numeri" id="numeri"></div>
 </header>
 
-<section class="pannello">
-  <div class="schede" role="tablist">
-    <button class="scheda" role="tab" aria-selected="true" data-scheda="pagine">
-      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 4h7v7H4V4Zm2 2v3h3V6H6Zm7-2h7v7h-7V4Zm2 2v3h3V6h-3ZM4 13h7v7H4v-7Zm2 2v3h3v-3H6Zm7-2h7v7h-7v-7Zm2 2v3h3v-3h-3Z"/></svg>Tutte le pagine</button>
-    <button class="scheda" role="tab" aria-selected="false" data-scheda="sport">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m6 15 4-5 4 3 6-7"/></svg>Per sport</button>
-  </div>
+<main class="contenitore">
+  <!-- ================= 3) STRISCIA DELLE STATISTICHE (i 4 numeri) ================= -->
+  <div class="numeri" id="numeri"></div>
 
-  <!-- ===== vista 1: tutte le pagine, divise per sezione ===== -->
-  <div id="vista-pagine">
-    <div class="esplora">
-      <div class="riga-titolo">
-        <h2>Trova una pagina</h2>
-        <div class="bottoni">
-          <button class="bottone" id="copia"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>Copia link</button>
-          <button class="bottone" id="ricontrolla">Ricontrolla le pagine</button>
-        </div>
+  <!-- ================= 4) TROVA UNA PAGINA: ricerca, sport, sezioni, controllo online ================= -->
+  <section class="trova" id="trova">
+    <div class="riga-titolo">
+      <h2>Trova una pagina</h2>
+      <div class="bottoni">
+        <button class="bottone" id="copia"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>Copia link</button>
+        <button class="bottone" id="ricontrolla">Ricontrolla le pagine</button>
       </div>
-      <div class="filtri">
-        <div class="campo"><label for="cerca">Cerca</label><input id="cerca" type="search" placeholder="Sport, pagina o parola (es. judo, ELO, tabellone…)" autocomplete="off"></div>
-        <div class="campo"><label for="f-sport">Sport</label><select id="f-sport"><option value="">Tutti gli sport</option></select></div>
-      </div>
-      <div class="rapidi" id="rapidi"><span>Sezioni</span></div>
-      <div class="stato"><span id="stato-pagine">Controllo delle pagine in corso…</span><span id="stato-dati"></span></div>
     </div>
-    <div id="gruppi"></div>
-  </div>
+    <div class="filtri">
+      <div class="campo"><label for="cerca">Cerca</label><input id="cerca" type="search" placeholder="Sport, pagina o parola (es. judo, ELO, tabellone…)" autocomplete="off"></div>
+      <div class="campo"><label for="f-sport">Sport</label><select id="f-sport"><option value="">Tutti gli sport</option></select></div>
+    </div>
+    <div class="rapidi" id="rapidi"><span>Sezioni</span></div>
+    <div class="stato"><span id="stato-pagine">Controllo delle pagine in corso…</span><span id="stato-dati"></span></div>
+  </section>
 
-  <!-- ===== vista 2: una riga per sport, con le sue pagine ===== -->
-  <div id="vista-sport" hidden>
-    <div class="elenco-testa"><h3>Le pagine di ogni sport</h3><span class="mostra" id="mostra-sport"></span></div>
-    <table>
-      <thead><tr><th style="width:22%">Sport</th><th>Simulazione LA28</th><th>Risultati</th><th>Performance</th></tr></thead>
-      <tbody id="righe-sport"></tbody>
-    </table>
-  </div>
-</section>
+  <!-- ================= 5) LE SEZIONI: In primo piano (Qualificazioni), Simulazioni, Risultati, Performance ================= -->
+  <div id="gruppi"></div>
 
-<section class="legenda">
-  <div><span class="pillola simulazioni">Simulazione</span><br>Chi si qualificherebbe oggi a LA28, applicando il regolamento CIO al ranking ufficiale.</div>
-  <div><span class="pillola risultati">Risultati</span><br>Tornei incontro per incontro, con il tabellone ufficiale ad albero.</div>
-  <div><span class="pillola performance">Performance</span><br>Indici personali (WON, ELO, PTS, FEN) calcolati dai risultati in Notion.</div>
-</section>
-<footer>Sito <a href="https://vier80.github.io/map-q-la28/">vier80.github.io/map-q-la28</a> · elenco delle pagine aggiornato al 08/12/2026 ·
-  il pallino verde vuol dire che la pagina risponde online in questo momento.</footer>
-</div>
+  <!-- ================= 6) PER SPORT: una riga per sport, con le sue pagine ================= -->
+  <section class="sezione" id="per-sport" style="--c: var(--blu-notte)">
+    <div class="sezione-testa">
+      <span class="barretta"></span>
+      <div class="titoli"><span class="sopra">Per sport</span><h2>Le pagine di ogni sport</h2>
+        <p>Simulazione, risultati e performance di ciascuno sport, in una riga.</p></div>
+      <span class="contatore" id="mostra-sport"></span>
+    </div>
+    <div class="riquadro">
+      <table>
+        <thead><tr><th style="width:22%">Sport</th><th>Simulazione LA28</th><th>Risultati</th><th>Performance</th></tr></thead>
+        <tbody id="righe-sport"></tbody>
+      </table>
+    </div>
+    <div class="legenda">
+      <div><span class="pillola simulazioni">Simulazione</span><br>Chi si qualificherebbe oggi a LA28, applicando il regolamento CIO al ranking ufficiale.</div>
+      <div><span class="pillola risultati">Risultati</span><br>Tornei incontro per incontro, con il tabellone ufficiale ad albero.</div>
+      <div><span class="pillola performance">Performance</span><br>Indici personali (WON, ELO, PTS, FEN) calcolati dai risultati in Notion.</div>
+    </div>
+  </section>
+</main>
+
+<!-- ================= 7) PIEDE: data di aggiornamento + mappa del sito ================= -->
+<footer class="piede">
+  <div class="data-agg">
+    <span class="etich">Elenco delle pagine aggiornato al</span>
+    <span class="data" id="data-agg"></span>
+  </div>
+  <div class="contenitore">
+    <!-- le colonne della mappa del sito le scrive il codice (funzione disegnaPiede) -->
+    <div class="colonne" id="colonne"></div>
+    <div class="fondo">
+      <span>Sito <a href="https://vier80.github.io/map-q-la28/">vier80.github.io/map-q-la28</a> · il pallino verde vuol dire che la pagina risponde online in questo momento.</span>
+      <a href="#inizio">↑ Torna all'inizio</a>
+    </div>
+  </div>
+</footer>
 <div class="avviso" id="avviso"></div>
 
 <script>
 // =====================================================================================
+// 0) DATA DI AGGIORNAMENTO DELL'ELENCO  ← DA CAMBIARE A OGNI VERSIONE
+//    Compare in grande nel piede della pagina.
+// =====================================================================================
+const AGGIORNATO = "08/12/2026";
+
+// =====================================================================================
 // 1) LE SEZIONI DELLA HOMEPAGE
-//    colore = bordo sinistro delle carte (stessi colori, già controllati per i daltonici,
+//    colore = bordo delle carte e pallino nel menu (stessi colori, già controllati per i daltonici,
 //    usati in qualificati.html: oro, blu, verde, arancione).
+//    breve  = nome corto, usato nel menu in alto.
 // =====================================================================================
 const SEZIONI = {
-  qualificazioni: { nome: "Qualificazioni LA28", descr: "Mappa, quote, stima per l'Italia e calendario", colore: "#c48a2c" },
-  simulazioni:    { nome: "Simulazioni per sport", descr: "Chi si qualificherebbe oggi secondo il ranking", colore: "#2e64c8" },
-  risultati:      { nome: "Risultati e tabelloni", descr: "Tornei incontro per incontro", colore: "#2f8a5c" },
-  performance:    { nome: "Performance", descr: "Indici WON, ELO, PTS e FEN", colore: "#b8661a" },
+  qualificazioni: { nome: "Qualificazioni LA28", breve: "Qualificazioni", descr: "Mappa, quote, stima per l'Italia e calendario", colore: "#c48a2c" },
+  simulazioni:    { nome: "Simulazioni per sport", breve: "Simulazioni", descr: "Chi si qualificherebbe oggi secondo il ranking", colore: "#2e64c8" },
+  risultati:      { nome: "Risultati e tabelloni", breve: "Risultati", descr: "Tornei incontro per incontro", colore: "#2f8a5c" },
+  performance:    { nome: "Performance", breve: "Performance", descr: "Indici WON, ELO, PTS e FEN", colore: "#b8661a" },
 };
+// la sezione mostrata come blocco «In primo piano» (carte più grandi)
+const IN_PRIMO_PIANO = "qualificazioni";
 
 // =====================================================================================
 // 2) L'ELENCO DELLE PAGINE  ← QUI SI AGGIUNGE UNA PAGINA NUOVA
@@ -313,6 +459,7 @@ const SEZIONI = {
 //      sezione = una delle chiavi qui sopra (qualificazioni, simulazioni, risultati, performance)
 //                oppure "testata" per la carta grande in alto a destra (oggi la Redazione)
 //      sport   = nome dello sport (vuoto "" per le pagine generali): serve alla vista "Per sport"
+//                e al menu «Sport ▾»
 //      icona   = un'emoji
 //    Esempio di riga nuova (basta copiarla, cambiarla e mettere la virgola alla fine):
 //      { file: "canoa.html", titolo: "Canoa", descr: "Sprint e slalom", sezione: "simulazioni", sport: "Canoa", icona: "🛶" },
@@ -390,6 +537,8 @@ const num = (n) => Number(n).toLocaleString("it-IT");
 // toglie maiuscole e accenti, così "perfomance" o "Pentathlòn" trovano lo stesso
 const semplice = (s) => String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
 const senzaAncora = (file) => file.split("#")[0];      // "scheda.html#ITA" -> "scheda.html"
+// nome dello sport -> pezzo di indirizzo, es. "Tiro con l'arco" -> "tiro-con-l-arco" (per #sport-tiro-con-l-arco)
+const ancoraSport = (s) => "sport-" + semplice(s).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
 let sezioneScelta = "";       // "" = tutte le sezioni
 const ONLINE = {};            // risultato del controllo: { "judo.html": "ok" | "manca" | "?" }
@@ -402,6 +551,45 @@ const ICONE = {
   atleta: '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="7" r="4"/><path d="M4 21a8 8 0 0 1 16 0H4Z"/></svg>',
 };
 const sportElenco = [...new Set(PAGINE.map((p) => p.sport).filter(Boolean))].sort((a, b) => a.localeCompare(b, "it"));
+const iconaSport = (s) => PAGINE.find((p) => p.sport === s).icona;
+
+// ---- NOVITÀ 3.0: menu in alto (sezioni, tendina «Sport ▾», Redazione)
+function disegnaMenu() {
+  const voci = Object.entries(SEZIONI).map(([k, s]) =>
+    `<li><a href="#${k}"><span class="pallino" style="--c:${s.colore}"></span>${esc(s.breve)}</a></li>`).join("");
+  // ogni sport porta alla sua riga nella tabella «Per sport» (la riga si colora di crema)
+  const sport = sportElenco.map((s) => `<a href="#${ancoraSport(s)}"><span>${iconaSport(s)}</span>${esc(s)}</a>`).join("");
+  $("menu").innerHTML = voci +
+    `<li><details id="tendina-sport"><summary>Sport</summary><div class="tendina">${sport}</div></details></li>` +
+    `<li><a class="redaz" href="redazione.html">🗞️ Redazione</a></li>`;
+  // cliccando una voce: si chiudono la tendina e (sul telefono) il menu
+  $("menu").querySelectorAll("a").forEach((a) => a.addEventListener("click", chiudiMenu));
+}
+function chiudiMenu() {
+  $("barra").classList.remove("aperta");
+  $("hamburger").setAttribute("aria-expanded", "false");
+  const t = $("tendina-sport"); if (t) t.open = false;
+}
+$("hamburger").onclick = () => {
+  const aperta = $("barra").classList.toggle("aperta");
+  $("hamburger").setAttribute("aria-expanded", String(aperta));
+};
+// clic fuori dalla tendina «Sport»: si chiude
+document.addEventListener("click", (e) => { const t = $("tendina-sport"); if (t && t.open && !t.contains(e.target)) t.open = false; });
+// lente: scorre fino a «Trova una pagina» e mette il cursore nella casella di ricerca
+$("lente").onclick = () => { chiudiMenu(); $("trova").scrollIntoView({ behavior: "smooth" }); setTimeout(() => $("cerca").focus({ preventScroll: true }), 350); };
+
+// ---- NOVITÀ 3.0: conto alla rovescia verso la cerimonia d'apertura (14/07/2028, Los Angeles)
+//      Conta i giorni di calendario tra oggi e il 14 luglio 2028 (le ore non contano).
+function disegnaConto() {
+  const oggi = new Date();
+  const giorni = Math.round((Date.UTC(2028, 6, 14) - Date.UTC(oggi.getFullYear(), oggi.getMonth(), oggi.getDate())) / 86400000);
+  //                         (i mesi partono da 0: 6 = luglio)                                        86 400 000 ms = 1 giorno
+  if (giorni > 1) { $("giorni").textContent = num(giorni); $("giorni-testo").textContent = "giorni alla cerimonia d'apertura"; }
+  else if (giorni === 1) { $("giorni").textContent = "1"; $("giorni-testo").textContent = "giorno alla cerimonia d'apertura"; }
+  else if (giorni === 0) { $("giorni").textContent = "Oggi"; $("giorni-testo").textContent = "la cerimonia d'apertura"; }
+  else { $("giorni").textContent = "🔥"; $("giorni-testo").textContent = "I Giochi sono iniziati"; }
+}
 
 // ---- i quattro numeri: pagine, pagine online, sport, posti già qualificati (da qualificati.json)
 let QUALIFICATI = null;
@@ -436,7 +624,7 @@ function etichetta(file) {
 // ---- pallino online della carta in testata (Redazione)
 function disegnaTestata() { $("stato-redazione").innerHTML = etichetta("redazione.html"); }
 
-// ---- vista "Tutte le pagine": una sezione alla volta, con le sue carte
+// ---- le sezioni del sito, ciascuna con il suo titolo e le sue carte
 function disegna() {
   disegnaTestata();
   const q = semplice($("cerca").value.trim());
@@ -448,21 +636,26 @@ function disegna() {
   $("gruppi").innerHTML = Object.entries(SEZIONI).map(([chiave, sez]) => {
     const lista = scelte.filter((p) => p.sezione === chiave);
     if (!lista.length) return "";
-    return `<div class="elenco-testa">
-        <h3>${esc(sez.nome)}</h3><span class="etichetta">${esc(sez.descr)}</span>
-        <span class="mostra"><span class="contatore" style="--c:${sez.colore}">${lista.length} ${lista.length === 1 ? "pagina" : "pagine"}</span></span>
-      </div>
-      <div class="griglia">${lista.map((p) => `
-        <a class="carta" href="${esc(p.file)}" style="--c:${sez.colore}">
-          <span class="ico">${p.icona}</span>
-          <span class="testo"><b>${esc(p.titolo)}</b><small>${esc(p.descr)}</small>
-            <span class="file"><code>${esc(p.file)}</code>${etichetta(p.file)}</span></span>
-          <span class="freccia">›</span>
-        </a>`).join("")}</div>`;
+    const grande = chiave === IN_PRIMO_PIANO;        // la sezione «In primo piano» ha le carte grandi
+    return `<section class="sezione" id="${chiave}" style="--c:${sez.colore}">
+        <div class="sezione-testa">
+          <span class="barretta"></span>
+          <div class="titoli"><span class="sopra">${grande ? "In primo piano" : esc(sez.breve)}</span>
+            <h2>${esc(sez.nome)}</h2><p>${esc(sez.descr)}</p></div>
+          <span class="contatore">${lista.length} ${lista.length === 1 ? "pagina" : "pagine"}</span>
+        </div>
+        <div class="griglia${grande ? " grande" : ""}">${lista.map((p) => `
+          <a class="carta" href="${esc(p.file)}" style="--c:${sez.colore}">
+            <span class="ico">${p.icona}</span>
+            <span class="testo"><b>${esc(p.titolo)}</b><small>${esc(p.descr)}</small>
+              <span class="file"><code>${esc(p.file)}</code>${etichetta(p.file)}</span></span>
+            <span class="freccia">›</span>
+          </a>`).join("")}</div>
+      </section>`;
   }).join("");
 }
 
-// ---- vista "Per sport": una riga per sport, una pillola per ogni sua pagina
+// ---- sezione "Per sport": una riga per sport, una pillola per ogni sua pagina
 function disegnaSport() {
   const cella = (sport, sezione) => {
     const lista = PAGINE.filter((p) => p.sport === sport && p.sezione === sezione);
@@ -472,10 +665,22 @@ function disegnaSport() {
       : '<td class="vuota"><span class="trattino">–</span></td>';
   };
   $("mostra-sport").textContent = `${sportElenco.length} sport`;
-  $("righe-sport").innerHTML = sportElenco.map((s) => {
-    const icona = PAGINE.find((p) => p.sport === s).icona;
-    return `<tr><td class="sport"><span>${icona}</span>${esc(s)}</td>${cella(s, "simulazioni")}${cella(s, "risultati")}${cella(s, "performance")}</tr>`;
-  }).join("");
+  // id="sport-…": è l'«indirizzo» a cui porta la voce del menu «Sport ▾»
+  $("righe-sport").innerHTML = sportElenco.map((s) =>
+    `<tr id="${ancoraSport(s)}"><td class="sport"><span>${iconaSport(s)}</span>${esc(s)}</td>${cella(s, "simulazioni")}${cella(s, "risultati")}${cella(s, "performance")}</tr>`
+  ).join("");
+}
+
+// ---- NOVITÀ 3.0: piede con la data di aggiornamento e la mappa del sito (una colonna per sezione)
+function disegnaPiede() {
+  $("data-agg").textContent = AGGIORNATO;
+  const chi = `<div class="chi"><a class="marchio" href="#inizio"><span class="medaglia">🏅</span>LA28</a>
+      <p>Homepage del progetto Road to LA28: qualificazioni, simulazioni, risultati e performance verso Los Angeles 2028.</p>
+      <p>${PAGINE.filter((p) => p.sezione === "testata").map((p) => `<a href="${esc(p.file)}">${p.icona} ${esc(p.titolo)}</a>`).join("<br>")}</p></div>`;
+  const colonne = Object.entries(SEZIONI).map(([k, s]) =>
+    `<div><h4 style="--c:${s.colore}">${esc(s.breve)}</h4><ul>${PAGINE.filter((p) => p.sezione === k)
+      .map((p) => `<li><a href="${esc(p.file)}">${esc(p.titolo)}</a></li>`).join("")}</ul></div>`).join("");
+  $("colonne").innerHTML = chi + colonne;
 }
 
 // ---- controllo automatico: per ogni pagina chiede al sito se il file esiste (richiesta HEAD, leggerissima)
@@ -517,27 +722,19 @@ async function caricaQualificati() {
   disegnaNumeri();
 }
 
-// ---- schede in alto: "Tutte le pagine" / "Per sport"
-function mostra(quale) {
-  document.querySelectorAll(".scheda").forEach((x) => x.setAttribute("aria-selected", String(x.dataset.scheda === quale)));
-  $("vista-pagine").hidden = quale !== "pagine";
-  $("vista-sport").hidden = quale !== "sport";
-}
-document.querySelectorAll(".scheda").forEach((s) => s.addEventListener("click", () => mostra(s.dataset.scheda)));
-
 // ---- filtri, pulsanti e avvisi
 for (const s of sportElenco) $("f-sport").add(new Option(s, s));
 $("cerca").addEventListener("input", disegna);
 $("f-sport").addEventListener("change", disegna);
 function avvisa(testo) { const a = $("avviso"); a.textContent = testo; a.classList.add("su"); setTimeout(() => a.classList.remove("su"), 1800); }
 $("copia").onclick = async () => {
-  try { await navigator.clipboard.writeText(location.href.split("?")[0]); avvisa("Link copiato"); }
+  try { await navigator.clipboard.writeText(location.href.split("?")[0].split("#")[0]); avvisa("Link copiato"); }
   catch (e) { prompt("Copia questo link:", location.href); }
 };
 $("ricontrolla").onclick = () => controllaPagine().then(() => avvisa("Controllo fatto"));
 
 // ---- avvio
-disegnaChip(); disegnaNumeri(); disegna(); disegnaSport();
+disegnaMenu(); disegnaConto(); disegnaChip(); disegnaNumeri(); disegna(); disegnaSport(); disegnaPiede();
 controllaPagine();
 caricaQualificati();
 </script>

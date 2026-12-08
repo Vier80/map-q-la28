@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
-"""ELO Judo (scheda 19, sessione 2) – repo map-q-la28 – versione 2.2 del 26/11/2026
+"""ELO Judo (scheda 19, sessione 2) – repo map-q-la28 – versione 2.3 del 08/12/2026
+
+Versione 2.3 (08/12/2026): nuovo tipo di torneo "World Masters" (scritto dall'agente risultati
+dalla sua versione 2.2, a partire dal Masters di Dushanbe 2026) con il suo coefficiente in
+COEFF_TORNEO. Senza questa riga gli incontri del Masters verrebbero scartati come
+"Tipo Torneo sconosciuto". Nessun'altra modifica alle regole né alla scrittura in Notion.
 
 Versione 2.2 (26/11/2026, scheda 13): oltre a judo-elo.json lo script salva judo-incontri.json,
 cioè tutti gli incontri usati nell'ELO (una riga per incontro, scritta una volta sola), per l'elenco
@@ -82,7 +87,9 @@ SCRIVIBILI_SE_VUOTI = {"ID IJF", "NOC"}  # solo se la cella è vuota
 ELO_PARTENZA = 1500
 K_BASE = 32
 COEFF_TORNEO = {                        # §5.1, chiave = valore di "Tipo Torneo"
-    "Olimpiadi": 1.5, "Mondiali": 1.25, "Grand Slam": 1.0,
+    "Olimpiadi": 1.5, "Mondiali": 1.25,
+    "World Masters": 1.15,   # versione 2.3 – valore PROPOSTO, da confermare (scheda 19 §5.1)
+    "Grand Slam": 1.0,
     "Campionati continentali": 0.9, "Giochi continentali": 0.9, "Grand Prix": 0.85,
 }
 SOGLIA_NUOVO = 15            # sotto i 15 incontri il K si moltiplica per...

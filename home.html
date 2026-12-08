@@ -13,7 +13,10 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&family=Lora:ital,wght@0,700;1,500&display=swap">
 <style>
 /* =====================================================================================
-   home.html · versione 2.2 (07/12/2026) · homepage del progetto LA28
+   home.html · versione 2.3 (08/12/2026) · homepage del progetto LA28
+   2.3: aggiunta la pagina dei risultati del pugilato (boxing-risultati.html, scheda 66 §12) nella sezione
+        «Risultati» (tabelloni ricostruiti dagli incontri con ELO a inizio torneo). Nella vista «Per sport»
+        la riga «Boxing» ha ora Risultati e Performance.
    2.2: aggiunte le due pagine del tiro con l'arco (scheda 69): archery-risultati.html nella sezione
         «Risultati» (tabelloni World Archery con ELO a inizio gara) e archery-performance.html nella
         sezione «Performance» (ELO con la qualifica, 10 categorie). Nella vista «Per sport» compare la riga
@@ -276,7 +279,7 @@ footer { color: var(--testo-3); font-size: 13px; margin-top: 16px; padding: 0 6p
   <div><span class="pillola risultati">Risultati</span><br>Tornei incontro per incontro, con il tabellone ufficiale ad albero.</div>
   <div><span class="pillola performance">Performance</span><br>Indici personali (WON, ELO, PTS, FEN) calcolati dai risultati in Notion.</div>
 </section>
-<footer>Sito <a href="https://vier80.github.io/map-q-la28/">vier80.github.io/map-q-la28</a> · elenco delle pagine aggiornato al 02/12/2026 ·
+<footer>Sito <a href="https://vier80.github.io/map-q-la28/">vier80.github.io/map-q-la28</a> · elenco delle pagine aggiornato al 08/12/2026 ·
   il pallino verde vuol dire che la pagina risponde online in questo momento.</footer>
 </div>
 <div class="avviso" id="avviso"></div>
@@ -339,6 +342,8 @@ const PAGINE = [
   { file: "scherma-risultati.html", titolo: "Scherma · risultati FIE",  descr: "Tabelloni FIE di Coppe del Mondo, Grand Prix e Mondiali, con ELO", sezione: "risultati", sport: "Scherma", icona: "🤺" },
   // NOVITÀ 1.9 (30/11/2026, scheda 63): risultati della lotta (tabelloni UWW con ELO)
   { file: "wrestling-risultati.html", titolo: "Lotta · risultati UWW",    descr: "Tabelloni UWW con ripescaggio, gironi ed ELO",   sezione: "risultati", sport: "Lotta",        icona: "🤼" },
+  // NOVITÀ 2.3 (08/12/2026, scheda 66 §12): risultati del pugilato (tabelloni con ELO a inizio torneo)
+  { file: "boxing-risultati.html",  titolo: "Boxing · risultati",       descr: "Tabelloni dei tornei con ELO a inizio torneo",    sezione: "risultati", sport: "Boxing",       icona: "🥊" },
   { file: "squash-risultati.html",  titolo: "Squash · risultati PSA",   descr: "Mondiali, Tour Finals, Diamond, Platinum e Gold", sezione: "risultati", sport: "Squash",       icona: "🟠" },
   // NOVITÀ 2.2 (07/12/2026, scheda 69): risultati del tiro con l'arco (tabelloni World Archery con ELO)
   { file: "archery-risultati.html", titolo: "Tiro con l'arco · risultati", descr: "Tabelloni World Archery con qualifica ed ELO", sezione: "risultati", sport: "Tiro con l'arco", icona: "🏹" },

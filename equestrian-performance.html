@@ -7,8 +7,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&display=swap">
 <style>
-/* equestrian-performance.html · versione 1.0 dell'8/12/2026 (scheda 72). Repo map-q-la28, cartella principale.
-   Legge equestrian-dati.json, scritto da elo_equestrian.py 0.1 (workflow «ELO Equestrian»).
+/* equestrian-performance.html · versione 1.1 dell'8/12/2026 (scheda 72). 1.1: la nota sul calcolo segue il riparto scritto nel json; al posto del WON 🔺 ci sono i punti « 🔢 TOT PTS» di Athletes
+   (grafico «ELO e punti» e colonna «PTS» della classifica; chiave "pts" del json), su richiesta di Gualtiero. Repo map-q-la28, cartella principale.
+   Legge equestrian-dati.json, scritto da elo_equestrian.py 0.2 (workflow «ELO Equestrian»).
    Stessa veste di archery-performance.html, in color cuoio. Italia azzurra. Nessun logo ufficiale.
    Sei classifiche ELO come le 6 prove olimpiche: Dressage, Completo, Salto; individuale (cavaliere) e a squadre (nazione).
    Il tasto «🏠 Home» lo aggiunge aggiungi_home.py quando il sito viene pubblicato. */
@@ -452,26 +453,26 @@ dialog .chiudi-x { float: right; background: none; border: 1px solid var(--line)
   }
 
   function dispersione(L) {
-    // ELO e piazzamento medio (o WON, se almeno 5 cavalieri lo hanno)
-    const conWon = L.filter((i) => typeof A[i].won === "number");
-    const usaWon = stato.tipo === "I" && conWon.length >= 5;
-    $("titolo-disp").textContent = usaWon ? "ELO e WON a confronto" : "ELO e piazzamento medio";
-    $("sotto-disp").textContent = usaWon ? "Ogni punto è un cavaliere: a destra l'ELO più alto, in alto il WON 🔺 più alto (da Athletes)."
+    // ELO e punti « 🔢 TOT PTS» di Athletes (se almeno 5 cavalieri li hanno), altrimenti ELO e piazzamento medio
+    const conPts = L.filter((i) => typeof A[i].pts === "number");
+    const usaPts = stato.tipo === "I" && conPts.length >= 5;
+    $("titolo-disp").textContent = usaPts ? "ELO e punti a confronto" : "ELO e piazzamento medio";
+    $("sotto-disp").textContent = usaPts ? "Ogni punto è un cavaliere: a destra l'ELO più alto, in alto i punti più alti (« 🔢 TOT PTS» di Athletes)."
       : "Ogni punto è un concorrente: a destra l'ELO più alto, in alto il piazzamento medio migliore (1° in cima).";
-    const pts = (usaWon ? conWon : L).slice(0, 80).map((i) => [i, eloDi(i).v, usaWon ? A[i].won : posizioneMedia(i)]).filter((p) => p[2] != null);
+    const pts = (usaPts ? conPts : L).slice(0, 80).map((i) => [i, eloDi(i).v, usaPts ? A[i].pts : posizioneMedia(i)]).filter((p) => p[2] != null);
     const box = $("g-disp"); box.innerHTML = "";
     if (pts.length < 2) { box.innerHTML = '<p class="vuoto">Pochi dati per il grafico.</p>'; return; }
     const W = 520, H0 = 300, m = { l: 40, r: 12, t: 10, b: 30 }, s = svg(W, H0);
     const xs = pts.map((p) => p[1]), ys = pts.map((p) => p[2]);
     const x0 = Math.min(...xs) - 10, x1 = Math.max(...xs) + 10, y0 = Math.min(...ys), y1 = Math.max(...ys);
     const X = (v) => m.l + (v - x0) / (x1 - x0 || 1) * (W - m.l - m.r);
-    const Y = (v) => usaWon ? H0 - m.b - (v - y0) / (y1 - y0 || 1) * (H0 - m.t - m.b) : m.t + (v - y0) / (y1 - y0 || 1) * (H0 - m.t - m.b);
+    const Y = (v) => usaPts ? H0 - m.b - (v - y0) / (y1 - y0 || 1) * (H0 - m.t - m.b) : m.t + (v - y0) / (y1 - y0 || 1) * (H0 - m.t - m.b);
     tacche(x0, x1, 6).forEach((v) => { el(s, "line", { x1: X(v), x2: X(v), y1: m.t, y2: H0 - m.b, class: "griglia" }); el(s, "text", { x: X(v), y: H0 - 10, "text-anchor": "middle" }, v); });
-    tacche(y0, y1, 5).forEach((v) => { el(s, "line", { x1: m.l, x2: W - m.r, y1: Y(v), y2: Y(v), class: "griglia" }); el(s, "text", { x: m.l - 6, y: Y(v) + 4, "text-anchor": "end" }, usaWon ? v : v.toFixed(0) + "°"); });
+    tacche(y0, y1, 5).forEach((v) => { el(s, "line", { x1: m.l, x2: W - m.r, y1: Y(v), y2: Y(v), class: "griglia" }); el(s, "text", { x: m.l - 6, y: Y(v) + 4, "text-anchor": "end" }, usaPts ? v : v.toFixed(0) + "°"); });
     pts.forEach(([i, x, y]) => {
       const a = A[i], c = el(s, "circle", { cx: X(x), cy: Y(y), r: 6, class: "punto" + (a.c === "ITA" ? " ita" : "") + (eloDi(i).l === "p" ? " prov" : ""), style: "cursor:pointer" });
       c.onclick = () => scheda(i);
-      c.onmousemove = (ev) => mostraTip(ev, `<b>${esc(a.n)}</b><span>ELO ${x} · ${usaWon ? "WON " + y : "piazzamento medio " + y.toFixed(1) + "°"}</span>`);
+      c.onmousemove = (ev) => mostraTip(ev, `<b>${esc(a.n)}</b><span>ELO ${x} · ${usaPts ? "punti " + y : "piazzamento medio " + y.toFixed(1) + "°"}</span>`);
       c.onmouseleave = nascondiTip;
     });
     box.appendChild(s);
@@ -532,11 +533,11 @@ dialog .chiudi-x { float: right; background: none; border: 1px solid var(--line)
     $("titolo-classifica").textContent = `Classifica ELO · ${DISC[stato.disc]} ${ind ? "individuale" : "a squadre"}`;
     $("sotto-classifica").textContent = `${L.length} con ELO mostrato (${ind ? "da 3 prove; stabile da 6" : "nazioni: da 1 prova a squadre, stabile da 3"}). Un clic apre la scheda.`;
     const mostra = stato.tutti ? L : L.slice(0, 30);
-    $("classifica").innerHTML = `<thead><tr><th>#</th><th>${ind ? "Cavaliere" : "Nazione"}</th><th class="num">ELO</th><th class="num">Max</th><th class="num">Prove</th><th class="num">Vittorie</th><th class="num">Podi</th>${ind ? '<th class="nasc-m">Cavallo principale</th><th class="num">WON</th><th class="num">Età</th>' : '<th class="num">Forza</th>'}</tr></thead><tbody>`
+    $("classifica").innerHTML = `<thead><tr><th>#</th><th>${ind ? "Cavaliere" : "Nazione"}</th><th class="num">ELO</th><th class="num">Max</th><th class="num">Prove</th><th class="num">Vittorie</th><th class="num">Podi</th>${ind ? '<th class="nasc-m">Cavallo principale</th><th class="num" title="« 🔢 TOT PTS» di Athletes">PTS</th><th class="num">Età</th>' : '<th class="num">Forza</th>'}</tr></thead><tbody>`
       + mostra.map((i, k) => { const a = A[i], e = eloDi(i);
         return `<tr class="${a.c === "ITA" ? "ita" : ""}" data-i="${i}"><td class="pos">${k + 1}</td><td><b>${flag(a.c)}${esc(a.n)}</b>${a.q ? ' <span class="chip q">Q</span>' : ""}<small>${esc(a.c)}${e.l === "p" ? " · provvisorio" : ""}</small></td>
           <td class="num"><b>${e.v}</b></td><td class="num">${e.x}</td><td class="num">${e.n}</td><td class="num">${e.w}</td><td class="num">${e.pd}</td>
-          ${ind ? `<td class="nasc-m">${esc(cavalloMigliore(i, stato.disc))}</td><td class="num">${a.won ?? ""}</td><td class="num">${a.e ?? ""}</td>` : `<td class="num">${(a.f || {})[stato.disc] ?? ""}</td>`}</tr>`; }).join("") + "</tbody>";
+          ${ind ? `<td class="nasc-m">${esc(cavalloMigliore(i, stato.disc))}</td><td class="num">${a.pts ?? ""}</td><td class="num">${a.e ?? ""}</td>` : `<td class="num">${(a.f || {})[stato.disc] ?? ""}</td>`}</tr>`; }).join("") + "</tbody>";
     $("altri").hidden = L.length <= 30 || stato.tutti;
     $("altri").textContent = `Mostra tutti (${L.length})`;
   }
@@ -635,7 +636,7 @@ dialog .chiudi-x { float: right; background: none; border: 1px solid var(--line)
   $("nota").innerHTML = `Come si calcola l'ELO: ogni prova è una classifica; chi arriva davanti «batte» chi arriva dietro (pari merito = mezzo punto), variazione = K ÷ (N − 1) × somma di (risultato − atteso), K ${r.k} × peso del livello
     (${Object.entries(r.coeff_gara).map(([l, c]) => `${esc(l)} ×${String(c).replace(".", ",")}`).join(" · ")}), × ${String(r.nuovi[0]).replace(".", ",")} nelle prime ${r.nuovi[1]} prove.
     Eliminati e ritirati a pari merito dopo l'ultimo classificato; non partiti e squalificati esclusi. Un cavaliere con più cavalli nella stessa prova conta una volta (il risultato migliore);
-    le prove dello stesso torneo nella stessa disciplina si dividono il peso (×1/√n). Partenza 1500; dopo 6 mesi senza gare −2% al mese verso 1500. Individuale: l'ELO è del cavaliere; squadre: della nazione.
+    ${r.riparto === "radice" ? "le prove dello stesso torneo nella stessa disciplina si dividono il peso (×1/√n). " : r.riparto === "diviso" ? "le prove dello stesso torneo nella stessa disciplina si dividono il peso (×1/n). " : "ogni prova pesa per intero, anche se lo stesso torneo ne ha più d'una. "}Partenza 1500; dopo 6 mesi senza gare −2% al mese verso 1500. Individuale: l'ELO è del cavaliere; squadre: della nazione.
     Fonte: siti dei cronometristi (Longines Timing, SCG, World Sport Timing, Rechenstelle, StartBox, Badminton), dal 1° gennaio 2025.`;
 })();
 </script>

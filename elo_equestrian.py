@@ -1,5 +1,11 @@
 #!/usr/bin/env python3
-"""ELO Equestrian (scheda 72) – repo map-q-la28 · versione 0.1 dell'8/12/2026
+"""ELO Equestrian (scheda 72) – repo map-q-la28 · versione 0.2 dell'8/12/2026
+   0.2: scelte dalla "Solo prova" con i dati veri (8/12/2026): K 128 (era 96) e proposta b SPENTA
+        (le prove di uno stesso torneo pesano ognuna per intero: con i dati veri prevede meglio);
+        nomi delle squadre = NOC anche nel rapporto; varianti del rapporto ricentrate sulla nuova scelta;
+        per la pagina si legge da Athletes « 🔢 TOT PTS» (punti, con lo spazio iniziale nel nome) al posto
+        di «WON 🔺» (richiesta di Gualtiero dell'8/12/2026); nel json la chiave è "pts".
+   0.1: prima versione.
 
 Che cosa fa
 -----------
@@ -22,9 +28,8 @@ Che cosa fa
 5. PROPOSTE DI CLAUDE (accese di serie; il rapporto le confronta con le regole "pure"):
      a. un cavaliere con PIÙ CAVALLI nella stessa prova conta UNA volta, con il suo risultato migliore
         (altrimenti "gareggerebbe contro sé stesso"); gli altri cavalli restano nelle pagine;
-     b. PROVE DELLA STESSA MANIFESTAZIONE: le prove di un torneo nella stessa disciplina (es. i 3 giri dei
-        Mondiali di salto, Grand Prix + Special + Freestyle del dressage) si dividono il peso:
-        K di ogni prova × 1/√(numero di prove), così un campionato non vale 3 volte un Grand Prix;
+     b. PROVE DELLA STESSA MANIFESTAZIONE (SPENTA dalla 0.2: con i dati veri prevede peggio): le prove di un
+        torneo nella stessa disciplina si dividerebbero il peso (K × 1/√n). Si riaccende con RIPARTO = "radice";
      c. nuovi: K × 1,5 nelle prime 3 prove; inattività: 6 mesi senza effetto, poi −2% al mese verso 1500;
      d. FORZA DELLA SQUADRA: le prove a squadre sono poche (4 dal 2025), quindi accanto all'ELO della nazione
         si calcola anche la media dei 3 migliori ELO individuali della nazione nella disciplina.
@@ -34,8 +39,8 @@ Che cosa fa
 8. In "Solo prova" (DRY_RUN=true) non scrive nulla su Notion: rapporto, elenchi CSV, equestrian_raw.json,
    equestrian-dati.json (letto dalle pagine equestrian-performance.html ed equestrian-risultati.html).
 9. Nel lancio vero scrive in Athletes, SOLO per gli abbinati e SOLO SE LE PROPRIETÀ ESISTONO:
-     - "ELO Dressage", "ELO Eventing", "ELO Jumping" (riscritti a ogni calcolo) [NOMI DA APPROVARE];
-     - "ID FEI" solo dove è vuoto [NOME DA APPROVARE].
+     - "ELO Dressage", "ELO Eventing", "ELO Jumping" (riscritti a ogni calcolo; create l'8/12/2026);
+     - "ID FEI" solo dove è vuoto (creata l'8/12/2026).
    Se in Athletes le proprietà non ci sono, lo script lo dice e non scrive niente in Athletes
    (equestrian-dati.json si salva comunque).
 
@@ -66,7 +71,7 @@ import urllib.request
 from collections import Counter, defaultdict
 from pathlib import Path
 
-VERSIONE = "0.1"
+VERSIONE = "0.2"
 AVVIO = time.monotonic()
 CARTELLA = Path(__file__).resolve().parent
 
@@ -85,8 +90,9 @@ CRONOMETRISTI = ("Longines", "SCG", "WST", "Badminton", "Rechenstelle", "StartBo
 # Nomi ESATTI delle proprietà di Athletes già esistenti
 COL_A = {"nome": "Cognome e Nome", "sport": "Sport", "noc": "NOC", "disc": "Disciplina"}
 SPORT_ATHLETES = "Equestrian"
-# Proprietà NUOVE proposte per Athletes [NOMI DA APPROVARE da Gualtiero; non esistono ancora]
+# Proprietà di Athletes create da Claude l'8/12/2026 su richiesta di Gualtiero (scheda 72)
 COL_ID = "ID FEI"                                                          # text, solo se vuota
+COL_PTS = " 🔢 TOT PTS"            # punti di Athletes (formula; il nome inizia con uno spazio): solo lettura, per la pagina
 COL_ELO = {"Dressage": "ELO Dressage", "Eventing": "ELO Eventing", "Jumping": "ELO Jumping"}  # number
 SCRIVIBILI_SEMPRE = set(COL_ELO.values())
 SCRIVIBILI_SE_VUOTI = {COL_ID}
@@ -103,10 +109,10 @@ COEFF_GARA = {"Giochi Olimpici": 1.4, "Campionati del Mondo": 1.3, "Finale Coppa
               "Campionati Europei": 1.05, "Nations Cup": 1.0, "Coppa del Mondo": 1.0, "Grand Prix 5*": 0.95}
 STATI_ESCLUSI = {"DNS", "DSQ"}                         # non partiti e squalificati: fuori dalla classifica
 STATI_IN_FONDO = {"EL", "RT", "RET", "WD", "NC"}       # eliminati e ritirati: a pari merito dopo i classificati
-K_BASE = 96                    # da confermare con la Solo prova (varianti nel rapporto)
+K_BASE = 128                   # scelto con la Solo prova dell'8/12/2026 (K 96: Brier 0,2145; K 128: 0,2131)
 MOLT_NUOVO = 1.5               # P: K × 1,5 nelle prime 3 prove
 PRIME_PROVE = 3
-RIPARTO = "radice"             # P: prove dello stesso torneo e disciplina: K × 1/√n ("nessuno" = regola pura)
+RIPARTO = "nessuno"            # dalla 0.2 regola pura (ogni prova pesa per intero); "radice" = K × 1/√n, "diviso" = K × 1/n
 UNA_PER_CAVALIERE = True       # P: più cavalli nella stessa prova = un solo risultato (il migliore)
 SOGLIE = {"Individuale": (3, 6), "Squadra": (1, 3)}    # prove per "provvisorio" e per "stabile"
 MESI_SENZA_EFFETTO = 6
@@ -195,10 +201,20 @@ def valore(p):
         return [x["name"] for x in p["multi_select"]]
     if t == "date":
         return ((p["date"] or {}).get("start") or "")[:10]
-    if t == "formula":                       # 0.3: es. «WON 🔺» di Athletes
+    if t == "formula":                       # es. « 🔢 TOT PTS» di Athletes
         f = p.get("formula") or {}
         return f.get(f.get("type"))
     return None
+
+
+def numero(x):
+    """Una formula di Notion può dare un numero o un testo («12,5»): qui diventa sempre un numero (o None)."""
+    if isinstance(x, (int, float)) and not isinstance(x, bool):
+        return x
+    try:
+        return float(str(x).replace(",", ".").strip())
+    except (TypeError, ValueError):
+        return None
 
 
 def interroga(ds, filtro=None, etichetta=""):
@@ -268,8 +284,8 @@ def leggi_athletes():
                        "id": (valore(p.get(COL_ID)) or "").strip() if COL_ID in props else "",
                        "elo": {d: valore(p.get(c)) for d, c in COL_ELO.items() if c in props},
                        "pass": valore(p.get("🎟️Pass LA28")) or "",
-                       # solo lettura, per la pagina
-                       "won": valore(p.get("WON 🔺")), "dob": valore(p.get("DOB")) or ""})
+                       # solo lettura, per la pagina: punti totali (formula) ed età
+                       "pts": numero(valore(p.get(COL_PTS))), "dob": valore(p.get("DOB")) or ""})
     return atleti, presenti, bandiere
 
 
@@ -612,6 +628,8 @@ def calcola(classifiche, oggi, k_base=K_BASE, usa_coeff=True, molt_nuovo=MOLT_NU
                 e["vittorie"] += 1 if pos == 1 else 0
                 e["podi"] += 1 if pos <= 3 else 0
             e["nome"], e["noc"], e["id"] = v["nome"], v["noc"] or e["noc"], v["id"] or e["id"]
+            if v["chiave"].startswith("T:") and e["noc"]:
+                e["nome"] = e["noc"]          # squadra: si chiama col suo NOC (es. «GBR», non «GREAT BRITAIN»)
             e["storico"].append([cl["data"], round(nuovo), cl["id"]])
     for e in E.values():
         e["elo"] = con_inattivita(e["rating"], e["ultima"], oggi.isoformat())
@@ -827,7 +845,7 @@ def salva_dati(classifiche, E, forza, esiti, athletes, bandiere, oggi):
       atleti[a]  = {n nome, c NOC, t "I" (cavaliere) / "S" (nazione), id ID FEI,
                     d {"D"/"E"/"J": {v ELO, x massimo, l "s"/"p"/"h", n prove, nt tornei, w vittorie, pd podi,
                                      mp miglior posizione, u ultima prova, st [[prova, ELO dopo la prova], ...]}},
-                    f {"D"/"E"/"J": forza della squadra} (solo nazioni), won, q (1 = Q LA28), e età}
+                    f {"D"/"E"/"J": forza della squadra} (solo nazioni), pts (« 🔢 TOT PTS» di Athletes), q (1 = Q LA28), e età}
       pz[j]      = [atleta a, prova p, posizione (null = non classificato), stato, cavallo h (-1 = nessuno),
                     punteggio, ELO a inizio prova (null se non mostrato), "s"/"p"/"h", componenti (squadre)]
     """
@@ -902,8 +920,8 @@ def salva_dati(classifiche, E, forza, esiti, athletes, bandiere, oggi):
                 v["f"] = f
         pagina = per_page.get(esiti.get(k, {}).get("page") or "")
         if pagina:
-            if isinstance(pagina.get("won"), (int, float)):
-                v["won"] = round(pagina["won"], 2)
+            if isinstance(pagina.get("pts"), (int, float)):
+                v["pts"] = round(pagina["pts"], 2)
             if pagina.get("pass") == "Q":
                 v["q"] = 1
             if eta(pagina.get("dob")) is not None:
@@ -970,7 +988,10 @@ def main():
     log(f"Righe escluse dall'ELO (DNS, DSQ): {sum(c['esclusi'] for c in classifiche)} · "
         f"cavalieri con più cavalli nella stessa prova: {sum(len(c['tutte']) - len(c['elo']) for c in classifiche)} righe in più")
     piu = [c for c in classifiche if c["n_torneo"] > 1]
-    log(f"Prove che dividono il peso con altre prove dello stesso torneo (riparto «{RIPARTO}»): {len(piu)}")
+    if RIPARTO == "nessuno":
+        log(f"Prove di tornei con più prove nella stessa disciplina (ognuna pesa per intero): {len(piu)}")
+    else:
+        log(f"Prove che dividono il peso con altre prove dello stesso torneo (riparto «{RIPARTO}»): {len(piu)}")
 
     # 3. calcolo
     E, prev = calcola(classifiche, oggi, verifica_da=DATA_VERIFICA, registra=True)
@@ -987,12 +1008,12 @@ def main():
         f"{SOGLIE['Individuale'][0]} prove alle spalle)")
     log("=" * 78)
     log(f"  scelta (K {K_BASE}, pesi di Gualtiero, riparto {RIPARTO}, un risultato per cavaliere): {testo_previsioni(prev)}")
-    varianti = [("K 48", dict(k_base=48)), ("K 64", dict(k_base=64)), ("K 128", dict(k_base=128)),
-                ("K 160", dict(k_base=160)), ("senza pesi gara", dict(usa_coeff=False)),
-                ("senza riparto (regola pura)", dict(riparto="nessuno")), ("riparto 1/n", dict(riparto="diviso")),
-                ("tutti i cavalli del cavaliere", dict(una_per_cavaliere=False)),
+    # varianti messe a confronto con la scelta (dalla 0.2: K 128, nessun riparto)
+    varianti = [("K 64", dict(k_base=64)), ("K 96", dict(k_base=96)), ("K 160", dict(k_base=160)),
+                ("K 200", dict(k_base=200)), ("senza pesi gara", dict(usa_coeff=False)),
+                ("riparto radice (proposta b, era la 0.1)", dict(riparto="radice")),
                 ("senza moltiplicatore nuovi", dict(molt_nuovo=1.0)),
-                ("REGOLE PURE (senza le proposte a e b)", dict(riparto="nessuno", una_per_cavaliere=False))]
+                ("REGOLE PURE (anche tutti i cavalli)", dict(una_per_cavaliere=False))]
     for nome, opz in varianti:
         _, p = calcola(classifiche, oggi, verifica_da=DATA_VERIFICA, **opz)
         log(f"    variante {nome:<38} {testo_previsioni(p)}")

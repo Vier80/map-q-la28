@@ -7,7 +7,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&display=swap">
 <style>
-/* boxing-risultati.html · versione 1.0 del 08/12/2026 (scheda 66 §12). Repo map-q-la28, cartella principale.
+/* boxing-risultati.html · versione 1.1 del 08/12/2026 (scheda 66 §12)
+   1.1: carte dei tornei come quelle delle tappe di scherma-risultati.html (nome, livello, date, incontri,
+        categorie, medaglie dell'Italia); un clic apre i pulsanti delle categorie e il tabellone.. Repo map-q-la28, cartella principale.
    Legge boxing-performance.json (lo stesso file della pagina performance), scritto da elo_boxing.py 0.4
    (workflow «ELO Boxing»): nessun file nuovo, nessuna modifica agli script.
    Impostazione delle pagine dei risultati di scherma e tiro con l'arco: una scheda per torneo, tabellone ad albero
@@ -126,22 +128,37 @@ h1 { font: 600 2.1rem/1.2 var(--font); text-wrap: balance }
 .elenco tr.ita td:first-child { box-shadow: inset 3px 0 0 var(--ita) }
 
 /* ---- schede delle gare ---- */
-.griglia { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 14px }
-.carta { background: var(--card); border: 1.5px solid var(--line); border-radius: 20px; padding: 14px 16px; min-width: 0 }
-.carta.alta { border-color: var(--gold) }
-.carta h3 { font: 600 1.05rem/1.25 var(--font) }
-.carta .meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 4px 0 8px; font-size: .82rem; color: var(--muted) }
-.liv { padding: 2px 9px; border-radius: 999px; font-weight: 700; font-size: .74rem; background: var(--ink-2); color: var(--fg) }
-.liv.l1 { background: var(--gold); color: #fff } .liv.l2 { background: var(--ink-t); color: var(--bg) }
-.cat-riga { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 8px; padding: 5px 0; border-top: 1px solid var(--line); font-size: .84rem; cursor: pointer }
-.cat-riga:hover .cn { color: var(--ink-t); text-decoration: underline }
-.cat-riga .cn { font-weight: 700; font-size: .8rem }
-.cat-riga .olimpica { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--gold); margin-right: 5px; vertical-align: 1px }
-.cat-riga .med { display: grid; gap: 1px; min-width: 0 }
-.cat-riga .med span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
-.cat-riga .med .ita { color: var(--ita); font-weight: 700 }
-.cat-riga .trov { background: var(--oro-bg); border-radius: 6px; padding: 0 4px }
-.mie { margin-top: 6px; font-size: .8rem; color: var(--ink-t); font-weight: 600 }
+/* ---- carte dei tornei (come le carte delle tappe di scherma-risultati.html) ---- */
+.griglia { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 14px }
+.carta { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; width: 100%; padding: 16px; text-align: left; font: inherit; color: inherit; background: var(--card); border: 1.5px solid var(--line); border-radius: 20px; cursor: pointer; min-width: 0 }
+.carta:hover { border-color: var(--ink); box-shadow: 0 5px 14px var(--shadow) }
+.carta[aria-pressed="true"] { border-color: var(--ink); box-shadow: inset 4px 0 0 var(--ink) }
+.carta.alta { border-color: var(--gold) } .carta.alta[aria-pressed="true"] { box-shadow: inset 4px 0 0 var(--gold) }
+.icona { display: grid; place-items: center; width: 50px; height: 50px; font-size: 1.7rem; background: var(--bg); border: 1px solid var(--line); border-radius: 13px }
+.carta h3 { font: 600 1.15rem/1.2 var(--font); overflow-wrap: anywhere }
+.carta h3 small { display: block; font-size: .8rem; font-weight: 600; color: var(--muted) }
+.pallino { display: inline-block; width: 9px; height: 9px; margin-right: 5px; border-radius: 50%; vertical-align: 1px; background: var(--ink-2) }
+.pallino.l1 { background: var(--gold) } .pallino.l2 { background: var(--ink-t) } .pallino.l3 { background: var(--ink) }
+.mini { position: relative; width: 58px; height: 58px; display: grid; place-items: center; font-size: .86rem; font-weight: 700; font-variant-numeric: tabular-nums }
+.mini svg { position: absolute; inset: 0; transform: rotate(-90deg) }
+.barra { grid-column: 1 / -1; display: flex; height: 9px; background: var(--track); border-radius: 999px; overflow: hidden }
+.barra i { display: block; height: 100% } .barra .U { background: var(--ink) } .barra .D { background: #2fa3a8 }
+.cifre { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1.3fr 1fr; gap: 8px }
+.cifre div { min-width: 0; padding: 7px 12px; background: var(--bg); border: 1px solid var(--line); border-radius: 12px }
+.cifre b { display: block; font: 600 1.05rem/1.2 var(--font); color: var(--ink-t); overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.cifre span { display: block; font-size: .82rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.olimpica { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--gold); margin-right: 5px; vertical-align: 1px }
+.legenda i.olimpica { width: 9px; height: 9px }
+/* pulsanti delle categorie del torneo scelto (come i pulsanti delle gare della scherma) */
+.cat-bottoni { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 4px }
+.cat-bottoni button { padding: 5px 11px; background: var(--bg); border: 1px solid var(--line); border-radius: 999px; cursor: pointer; font: 600 .84rem var(--font); color: var(--muted) }
+.cat-bottoni button:hover { border-color: var(--ink); color: var(--ink-t) }
+.cat-bottoni button[aria-pressed="true"] { background: var(--ink-t); border-color: var(--ink-t); color: var(--bg) }
+.cat-bottoni button.ita { box-shadow: inset 0 -3px 0 var(--ita) }
+.cat-bottoni button.trov { outline: 2px solid var(--gold) }
+.cat-bottoni .gen { align-self: center; font-size: .74rem; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); margin: 0 4px 0 6px }
+.campioni .trov b { background: var(--oro-bg); border-radius: 5px; padding: 0 3px }
+.mie { grid-column: 1 / -1; font-size: .8rem; color: var(--ink-t); font-weight: 600 }
 
 /* ---- medagliere ---- */
 .medagliere { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: .9rem }
@@ -200,12 +217,10 @@ h1 { font: 600 2.1rem/1.2 var(--font); text-wrap: balance }
     <div>
       <p class="etichetta">🇮🇹 Italia</p>
       <div class="sintesi" id="sintesi"></div>
-      <p class="etichetta">Ultimi campioni</p>
+      <p class="etichetta" id="tit-campioni">Ultimi campioni</p>
       <div class="campioni" id="campioni"></div>
     </div>
   </section>
-
-  <section class="pannello" id="tabellone" hidden></section>
 
   <section class="totali" id="totali"></section>
 
@@ -216,9 +231,11 @@ h1 { font: 600 2.1rem/1.2 var(--font); text-wrap: balance }
     <div class="gruppo" id="f-genere" role="group" aria-label="Genere"></div>
     <div class="gruppo" id="f-iba" role="group" aria-label="Federazione"></div>
   </div>
-  <div class="legenda"><span><i class="olimpica"></i>categoria del programma di LA28</span><span>Clicca una categoria per aprire il tabellone; il numero piccolo accanto al nome è l'ELO a inizio torneo.</span></div>
+  <div class="legenda"><span><i class="olimpica"></i>categoria del programma di LA28</span><span>Clicca un torneo per vederne le categorie (sottolineate in azzurro quelle con pugili italiani) e i tabelloni; il numero piccolo accanto al nome è l'ELO a inizio torneo.</span></div>
 
   <section class="griglia" id="griglia"></section>
+
+  <section class="pannello" id="tabellone" hidden></section>
 
   <section class="pannello">
     <h3>Medagliere delle nazioni</h3>
@@ -375,7 +392,7 @@ h1 { font: 600 2.1rem/1.2 var(--font); text-wrap: balance }
     if (!q) stato.trovati = null;
     else if (/^[a-z]{3}$/.test(q) && AT.some((a) => a.c.toLowerCase() === q)) stato.trovati = new Set(AT.map((a, k) => (a.c.toLowerCase() === q ? k : -1)).filter((k) => k >= 0));
     else stato.trovati = new Set(AT.map((a, k) => (q.split(" ").every((w) => a.n.toLowerCase().includes(w)) ? k : -1)).filter((k) => k >= 0));
-    disegnaGriglia();
+    fascia(tabVisibili()); disegnaGriglia();
     if (stato.aperto != null) apri(stato.aperto, false);
   });
 
@@ -417,49 +434,80 @@ h1 { font: 600 2.1rem/1.2 var(--font); text-wrap: balance }
     const S = $("sintesi"); S.innerHTML = "";
     S.append(el("span", "chip ita", `🥇 ${it.o} · 🥈 ${it.a} · 🥉 ${it.b}`), el("span", "chip", pos ? `${pos}ª nel medagliere` : "nessuna medaglia"),
       el("span", "chip", `${tabs.filter((t) => [...t.partecipanti].some((k) => AT[k].c === "ITA")).length} tabelloni con azzurri`));
-    // ultimi campioni: le 8 categorie vinte più di recente (prima le olimpiche)
+    // campioni: tutte le categorie del torneo scelto; senza scelta, le 8 categorie vinte più di recente
     const C = $("campioni"); C.innerHTML = "";
-    [...tabs].filter((t) => t.oro != null).sort((x, y) => gData(y.g).localeCompare(gData(x.g)) || OLIMP.has(y.k) - OLIMP.has(x.k) || x.k - y.k).slice(0, 8).forEach((t) => {
-      const a = AT[t.oro], d = el("div", a.c === "ITA" ? "ita" : null), sx = el("span"), dx = el("span");
+    const scelte = stato.gara != null ? tabs.filter((t) => t.g === stato.gara) : null;
+    $("tit-campioni").textContent = scelte ? `Campioni · ${gNome(stato.gara)}` : "Ultimi campioni";
+    (scelte || [...tabs].filter((t) => t.oro != null).sort((x, y) => gData(y.g).localeCompare(gData(x.g)) || OLIMP.has(y.k) - OLIMP.has(x.k) || x.k - y.k).slice(0, 8)).filter((t) => t.oro != null).forEach((t) => {
+      const a = AT[t.oro], d = el("div", (a.c === "ITA" ? "ita" : "") + (stato.trovati && [t.oro, t.arg, ...t.bro].some((k) => stato.trovati.has(k)) ? " trov" : "")), sx = el("span"), dx = el("span");
       sx.append(el("b", null, nomeCat(t.k)), el("br"), el("small", null, corto(gNome(t.g), 30)));
       dx.append(el("b", null, `🥇 ${flag(a.c)} ${a.n}`), el("br"), el("small", null, `${giorno(gData(t.g))} · in finale su ${AT[t.arg].n}`));
       d.append(sx, dx); d.onclick = () => apri(t.i); C.append(d);
     });
   }
 
-  // ---------------------------------------------------------------- schede dei tornei
+  // ---------------------------------------------------------------- carte dei tornei
+  // Come le carte delle tappe di scherma-risultati.html: una carta per torneo con nome, livello, date,
+  // numero di incontri, categorie (barra uomini/donne) e medaglie dell'Italia. Un clic sceglie il torneo:
+  // compaiono i pulsanti delle sue categorie e il tabellone della prima (di nuovo clic = chiude).
+  const cerchio = (d, sp, perc, col) => {
+    const r = (d - sp) / 2, c = 2 * Math.PI * r, s = sv("svg", { width: d, height: d, viewBox: `0 0 ${d} ${d}` });
+    s.append(sv("circle", { cx: d / 2, cy: d / 2, r, fill: "none", stroke: "var(--track)", "stroke-width": sp }));
+    s.append(sv("circle", { cx: d / 2, cy: d / 2, r, fill: "none", stroke: col || "var(--ink)", "stroke-width": sp, "stroke-dasharray": `${c * perc / 100} ${c}`, "stroke-linecap": "round" }));
+    return s;
+  };
+  const classeLiv = (liv) => (liv === "Olimpiadi" || liv === "Mondiali" ? "l1" : liv === "Finale di Coppa del Mondo" ? "l2" : liv === "Coppa del Mondo" ? "l3" : "");
+  function trovatiIn(tabs) { return stato.trovati ? tabs.filter((t) => [...t.partecipanti].some((k) => stato.trovati.has(k))) : tabs; }
+  function cartaTorneo(g, tabs) {
+    const liv = gLiv(g), alta = liv === "Olimpiadi" || liv === "Mondiali";
+    const b = el("button", "carta" + (alta ? " alta" : "")); b.type = "button"; b.setAttribute("aria-pressed", stato.gara === g);
+    const ic = el("span", "icona", alta ? "🏆" : "🥊"); ic.setAttribute("aria-hidden", "true");
+    const h = el("h3", null, gNome(g)), sm = el("small");
+    sm.append(el("i", "pallino " + classeLiv(liv)), `${LIV_SIGLA[liv] || liv}${gIba(g) ? " IBA" : ""} · ${giorno(gInizio(g), "2-digit")} – ${giorno(gData(g))}`);
+    h.prepend(sm);
+    // anello piccolo: numero di incontri; la parte colorata = incontri validi per l'ELO (senza WO, NC e non stampati)
+    const inc = tabs.reduce((s, t) => s + t.n, 0);
+    const validi = tabs.reduce((s, t) => s + t.m.filter((m) => !ESCLUSI.has(DEC[m[5]] || "")).length + t.fuori.filter((j) => !tavolino(IN[j])).length, 0);
+    const mini = el("span", "mini", String(inc)); mini.prepend(cerchio(58, 6, inc ? validi / inc * 100 : 0));
+    mini.title = `${inc} incontri, ${validi} validi per l'ELO (gli altri sono walkover, no contest o risultati non stampati)`;
+    // barra: incontri degli uomini e delle donne
+    const barra = el("div", "barra");
+    ["U", "D"].forEach((gn) => { const n = tabs.filter((t) => genere(t.k) === gn).reduce((s, t) => s + t.n, 0); if (!n) return;
+      const i = el("i", gn); i.style.width = (n / inc * 100) + "%"; i.title = `${gn === "U" ? "Uomini" : "Donne"}: ${n} incontri`; barra.append(i); });
+    // tre cifre: categorie, medaglie dell'Italia, nazione con più ori
+    const u = tabs.filter((t) => genere(t.k) === "U").length, d = tabs.length - u;
+    const md = medagliere(tabs), it = md.find((x) => x.c === "ITA") || { o: 0, a: 0, b: 0 }, primo = md[0];
+    const cifre = el("div", "cifre");
+    [[String(tabs.length), `${tabs.length === 1 ? "Categoria" : "Categorie"} · ${[u && u + " U", d && d + " D"].filter(Boolean).join(" ")}`],
+     [it.o + it.a + it.b ? `🥇${it.o} 🥈${it.a} 🥉${it.b}` : "nessuna", "Medaglie Italia"],
+     [primo && primo.o ? `${flag(primo.c)} ${primo.c} ${primo.o}` : "–", "Più ori"]].forEach(([n, l]) => {
+      const x = el("div"); x.append(el("b", null, n), el("span", null, l)); x.title = `${n} · ${l}`; cifre.append(x);
+    });
+    b.append(ic, h, mini, barra, cifre);
+    // ricerca: piazzamenti di chi è stato trovato
+    if (stato.trovati) {
+      const mie = [];
+      tabs.forEach((t) => [...t.partecipanti].filter((k) => stato.trovati.has(k)).forEach((k) => { const p = piazzamento(t, k); mie.push(`${nomeBreve(k)} ${p ? p + "°" : ""} (${nomeCat(t.k)})`); }));
+      if (mie.length) b.append(el("p", "mie", "🔎 " + mie.slice(0, 5).join(" · ") + (mie.length > 5 ? ` e altri ${mie.length - 5}` : "")));
+    }
+    b.addEventListener("click", () => {
+      if (stato.gara === g) { stato.gara = null; stato.aperto = null; $("tabellone").hidden = true; disegna(); return; }
+      stato.gara = g;
+      // si apre la prima categoria con chi è stato cercato, altrimenti la prima del torneo
+      const prima = trovatiIn(tabs)[0] || tabs[0];
+      disegna(); apri(prima.i);
+    });
+    return b;
+  }
   function disegnaGriglia() {
     const G = $("griglia"); G.innerHTML = "";
     const vis = new Set(tabVisibili().map((t) => t.i));
     const gare = [...perGara.keys()].sort((x, y) => gData(y).localeCompare(gData(x)) || y - x);
     let mostrate = 0;
     gare.forEach((g) => {
-      let tabs = perGara.get(g).filter((t) => vis.has(t.i));
-      if (stato.trovati) tabs = tabs.filter((t) => [...t.partecipanti].some((k) => stato.trovati.has(k)));
-      if (!tabs.length) return;
-      mostrate++;
-      const liv = gLiv(g), c = el("article", "carta" + (["Olimpiadi", "Mondiali"].includes(liv) ? " alta" : ""));
-      c.append(el("h3", null, gNome(g)));
-      const meta = el("div", "meta"), sl = el("span", "liv" + (liv === "Mondiali" || liv === "Olimpiadi" ? " l1" : liv === "Finale di Coppa del Mondo" ? " l2" : ""), LIV_SIGLA[liv] || liv);
-      meta.append(sl);
-      if (gIba(g)) meta.append(el("span", "liv", "IBA"));
-      meta.append(`${giorno(gInizio(g), "2-digit")} – ${giorno(gData(g))} · ${tabs.length} ${tabs.length === 1 ? "categoria" : "categorie"}`);
-      c.append(meta);
-      const mie = [];
-      tabs.forEach((t) => {
-        const r = el("div", "cat-riga"), cn = el("div", "cn");
-        if (OLIMP.has(t.k)) cn.append(el("span", "olimpica"));
-        cn.append(nomeCat(t.k));
-        const md = el("div", "med");
-        const riga = (ico, k) => { if (k == null) return; const a = AT[k], s = el("span", a.c === "ITA" ? "ita" : null, `${ico} ${flag(a.c)} ${nomeBreve(k)} ${a.c}`);
-          if (stato.trovati && stato.trovati.has(k)) s.classList.add("trov"); s.title = a.n; md.append(s); };
-        riga("🥇", t.oro); riga("🥈", t.arg); t.bro.forEach((k) => riga("🥉", k));
-        if (t.oro == null) md.append(el("span", null, "finale non registrata"));
-        r.append(cn, md); r.onclick = () => apri(t.i); c.append(r);
-        if (stato.trovati) [...t.partecipanti].filter((k) => stato.trovati.has(k)).forEach((k) => { const p = piazzamento(t, k); mie.push(`${nomeBreve(k)} ${p ? p + "°" : ""} (${nomeCat(t.k)})`); });
-      });
-      if (mie.length) c.append(el("p", "mie", "🔎 " + mie.slice(0, 6).join(" · ") + (mie.length > 6 ? ` e altri ${mie.length - 6}` : "")));
-      G.append(c);
+      const tabs = perGara.get(g).filter((t) => vis.has(t.i));
+      if (!tabs.length || !trovatiIn(tabs).length) return;
+      mostrate++; G.append(cartaTorneo(g, tabs));
     });
     if (!mostrate) G.append(el("p", "vuoto", "Nessun torneo con questi filtri."));
   }
@@ -468,22 +516,34 @@ h1 { font: 600 2.1rem/1.2 var(--font); text-wrap: balance }
   function apri(i, scorri = true) {
     stato.aperto = i;
     const t = TB[i], P = $("tabellone"); P.hidden = false; P.innerHTML = "";
+    if (stato.gara !== t.g) { stato.gara = t.g; filtri(); const tabs = tabVisibili(); fascia(tabs); disegnaGriglia(); }   // aperto da un link o dai campioni
     const testa = el("div", "tab-testa"), h = el("h3", null, `${nomeCat(t.k)}${OLIMP.has(t.k) ? " 🟡" : ""}`);
     h.append(el("small", null, `${gNome(t.g)} · ${LIV_SIGLA[gLiv(t.g)] || gLiv(t.g)}${gIba(t.g) ? " (IBA)" : ""} · ${giorno(gInizio(t.g), "2-digit")} – ${giorno(gData(t.g))}`));
     const com = el("div", "tab-comandi");
-    // cambio categoria nello stesso torneo
-    const sel = el("select"); sel.setAttribute("aria-label", "Categoria");
-    perGara.get(t.g).forEach((x) => { const o = el("option", null, nomeCat(x.k)); o.value = x.i; sel.append(o); });
-    sel.value = String(i); sel.onchange = () => apri(+sel.value, false);
+    // pulsanti delle categorie del torneo (uomini, poi donne), come i pulsanti delle gare nella scherma
+    const cb = el("div", "cat-bottoni"); cb.setAttribute("role", "group"); cb.setAttribute("aria-label", "Categorie del torneo");
+    ["U", "D"].forEach((gn) => {
+      const lista = perGara.get(t.g).filter((x) => genere(x.k) === gn);
+      if (!lista.length) return;
+      cb.append(el("span", "gen", gn === "U" ? "Uomini" : "Donne"));
+      lista.forEach((x) => {
+        const bb = el("button", ([...x.partecipanti].some((k) => AT[k].c === "ITA") ? "ita" : "") + (stato.trovati && [...x.partecipanti].some((k) => stato.trovati.has(k)) ? " trov" : ""));
+        bb.type = "button"; bb.setAttribute("aria-pressed", x.i === i);
+        if (OLIMP.has(x.k)) bb.append(el("span", "olimpica"));
+        bb.append(nomeCat(x.k).replace(/^(Uomini|Donne) /, ""));
+        bb.title = `${nomeCat(x.k)} · ${x.n} incontri${x.oro != null ? " · oro " + AT[x.oro].n : ""}`;
+        bb.onclick = () => apri(x.i, false); cb.append(bb);
+      });
+    });
     const fasi = [...new Set(t.m.map((m) => m[0]))].filter((f) => f >= 2).sort((a, b) => b - a);
     const grande = fasi.length && dimensione(fasi[0]) > 8;
     const bt = el("button", "bottone", stato.tutti ? "Dagli ottavi" : "Tutti i turni"); bt.type = "button";
     bt.onclick = () => { stato.tutti = !stato.tutti; apri(i, false); };
     const pr = el("button", "bottone", "Stampa / PDF"); pr.type = "button";
     pr.onclick = () => { document.body.className = "stampa-tab"; print(); };
-    const chiudi = el("button", "bottone", "Chiudi"); chiudi.type = "button"; chiudi.onclick = () => { P.hidden = true; stato.aperto = null; };
-    com.append(sel); if (grande) com.append(bt); com.append(pr, chiudi);
-    testa.append(h, com); P.append(testa);
+    const chiudi = el("button", "bottone", "Chiudi"); chiudi.type = "button"; chiudi.onclick = () => { P.hidden = true; stato.aperto = null; stato.gara = null; disegna(); };
+    if (grande) com.append(bt); com.append(pr, chiudi);
+    testa.append(h, com); P.append(testa, cb);
     // podio: oro, argento e i due bronzi
     const pod = el("div", "podio");
     const voce = (cls, ico, k) => { if (k == null) return; const a = AT[k]; pod.append(el("span", cls, `${ico} ${flag(a.c)} ${a.n} (${a.c})`)); };

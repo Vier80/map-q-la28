@@ -7,7 +7,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&display=swap">
 <style>
-/* taekwondo-risultati.html · versione 1.0 del 08/12/2026 (scheda 62 §11). Repo map-q-la28, cartella principale.
+/* taekwondo-risultati.html · versione 1.1 del 08/12/2026 (scheda 62 §11). Repo map-q-la28, cartella principale.
+   1.1: carte delle gare come in scherma-risultati.html (un riquadro per gara con nome, anello delle categorie
+        concluse, barra uomini/donne, categorie, medaglie Italia, incontri); clic sulla carta → riquadro
+        «Campioni della gara» con i pulsanti delle categorie e il tabellone. Nella 1.0 la carta elencava i podi.
    Legge taekwondo-performance.json (lo stesso file della pagina performance), scritto da elo_taekwondo.py 0.3
    (workflow «ELO Taekwondo»): nessun file nuovo, nessuna modifica agli script.
    Modello: boxing-risultati.html 1.0 (scheda 66 §12) e scherma-risultati.html (scheda 53): una carta per gara WT,
@@ -134,23 +137,45 @@ h1 { font: 600 2.1rem/1.2 var(--font); text-wrap: balance }
 .elenco tr.ita td:first-child { box-shadow: inset 3px 0 0 var(--ita) }
 
 /* ---- schede delle gare ---- */
-.griglia { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 14px }
-.carta { background: var(--card); border: 1.5px solid var(--line); border-radius: 20px; padding: 14px 16px; min-width: 0 }
+.griglia { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 14px }
+/* carta di una gara (come le tappe di scherma-risultati.html): pulsante con icona, nome, anello e numeri */
+.carta { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; width: 100%; padding: 16px; text-align: left; font: inherit; color: inherit; background: var(--card); border: 1.5px solid var(--line); border-radius: 20px; cursor: pointer; min-width: 0 }
+.carta:hover { border-color: var(--ink); box-shadow: 0 5px 14px var(--shadow) }
 .carta.alta { border-color: var(--gold) }
-.carta h3 { font: 600 1.05rem/1.25 var(--font) }
-.carta .meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 4px 0 8px; font-size: .82rem; color: var(--muted) }
-.liv { padding: 2px 9px; border-radius: 999px; font-weight: 700; font-size: .74rem; background: var(--ink-2); color: var(--fg) }
-.liv.l1 { background: var(--gold); color: #fff } .liv.l2 { background: var(--ink-t); color: var(--bg) }
-.carta .meta a.wt { color: var(--ink-t); text-decoration: none; font-weight: 600 } .carta .meta a.wt:hover { text-decoration: underline }
-.cat-riga { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 8px; padding: 5px 0; border-top: 1px solid var(--line); font-size: .84rem; cursor: pointer }
-.cat-riga:hover .cn { color: var(--ink-t); text-decoration: underline }
-.cat-riga .cn { font-weight: 700; font-size: .8rem }
-.cat-riga .olimpica { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--gold); margin-right: 5px; vertical-align: 1px }
-.cat-riga .med { display: grid; gap: 1px; min-width: 0 }
-.cat-riga .med span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
-.cat-riga .med .ita { color: var(--ita); font-weight: 700 }
-.cat-riga .trov { background: var(--oro-bg); border-radius: 6px; padding: 0 4px }
-.mie { margin-top: 6px; font-size: .8rem; color: var(--ink-t); font-weight: 600 }
+.carta[aria-pressed="true"] { border-color: var(--ink); box-shadow: inset 4px 0 0 var(--ink) }
+.icona { display: grid; place-items: center; width: 50px; height: 50px; font-size: 1.7rem; background: var(--bg); border: 1px solid var(--line); border-radius: 13px }
+.carta h3 { font: 600 1.08rem/1.2 var(--font); overflow-wrap: anywhere }
+.carta h3 small { display: block; font-size: .78rem; font-weight: 600; color: var(--muted); margin-bottom: 2px }
+.pallino { display: inline-block; width: 9px; height: 9px; margin-right: 5px; border-radius: 50%; vertical-align: 1px; background: var(--ink-2) }
+.pallino.l1 { background: var(--gold) } .pallino.l2 { background: var(--ink-t) }
+.mini { position: relative; width: 58px; height: 58px; display: grid; place-items: center; font-size: .9rem; font-weight: 700; font-variant-numeric: tabular-nums }
+.mini svg { position: absolute; inset: 0; transform: rotate(-90deg) }
+.mini svg .fondo { fill: none; stroke: var(--track) } .mini svg .pieno { fill: none; stroke: var(--ink); stroke-linecap: round }
+.barra-g { grid-column: 1 / -1; display: flex; height: 9px; background: var(--track); border-radius: 999px; overflow: hidden }
+.barra-g i { display: block; height: 100% } .barra-g .U { background: var(--ink) } .barra-g .D { background: var(--l3) }
+.cifre { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1.3fr 1fr; gap: 8px }
+.cifre div { min-width: 0; padding: 7px 12px; background: var(--bg); border: 1px solid var(--line); border-radius: 12px }
+.cifre b { display: block; font-size: .95rem; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.cifre span { display: block; font-size: .72rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.mie { grid-column: 1 / -1; font-size: .8rem; color: var(--ink-t); font-weight: 600 }
+/* riquadro «Campioni della gara» */
+#dettaglio[hidden] { display: none }
+.det-testa { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px 14px }
+.det-testa h3 small { display: block; font-size: .88rem; font-weight: 500; color: var(--muted) }
+.det-testa a { color: var(--ink-t); font-weight: 600; text-decoration: none } .det-testa a:hover { text-decoration: underline }
+.pillole { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 4px }
+.pillole button { padding: 5px 11px; background: var(--bg); border: 1px solid var(--line); border-radius: 999px; cursor: pointer; font-weight: 600; font-size: .84rem; color: var(--muted) }
+.pillole button.olimpica { border-color: var(--gold) }
+.pillole button[aria-pressed="true"] { background: var(--ink-t); color: var(--bg); border-color: var(--ink-t) }
+.pillole button.ita:not([aria-pressed="true"]) { color: var(--ita) }
+.campioni-gara { width: 100%; border-collapse: collapse; font-size: .86rem; margin-top: 8px }
+.campioni-gara th { text-align: left; font-size: .72rem; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); padding: 5px 8px; border-bottom: 1.5px solid var(--line) }
+.campioni-gara td { padding: 5px 8px; border-bottom: 1px solid var(--line); vertical-align: top }
+.campioni-gara tr { cursor: pointer } .campioni-gara tbody tr:hover td:first-child { color: var(--ink-t); text-decoration: underline }
+.campioni-gara td:first-child { font-weight: 700; white-space: nowrap }
+.campioni-gara .ita { color: var(--ita); font-weight: 700 } .campioni-gara .trov { background: var(--oro-bg); border-radius: 6px; padding: 0 4px }
+.campioni-gara .olimpica { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--gold); margin-right: 5px; vertical-align: 1px }
+.campioni-gara tr.aperta td { background: var(--soft) }
 
 /* ---- medagliere ---- */
 .medagliere { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: .9rem }
@@ -173,6 +198,7 @@ h1 { font: 600 2.1rem/1.2 var(--font); text-wrap: balance }
   .fascia { grid-template-columns: minmax(0, 1fr) } .fascia > div + div { border-left: 0; border-top: 1.5px solid var(--line) }
   .totali { grid-template-columns: repeat(2, minmax(0, 1fr)) } .totale:nth-child(2) { border-right: 0 } .totale:nth-child(-n+2) { border-bottom: 1px solid var(--line) }
   h1 { font-size: 1.6rem } .griglia { grid-template-columns: minmax(0, 1fr) }
+  .campioni-gara .col-bro { display: none }
   .anello-box { grid-template-columns: 150px minmax(0, 1fr) } .anello-box svg { width: 150px; height: 150px }
   .campioni div { grid-template-columns: 120px minmax(0, 1fr) }
 }
@@ -215,6 +241,7 @@ h1 { font: 600 2.1rem/1.2 var(--font); text-wrap: balance }
     </div>
   </section>
 
+  <section class="pannello" id="dettaglio" hidden></section>
   <section class="pannello" id="tabellone" hidden></section>
 
   <section class="totali" id="totali"></section>
@@ -227,7 +254,7 @@ h1 { font: 600 2.1rem/1.2 var(--font); text-wrap: balance }
     <div class="gruppo" id="f-anno" role="group" aria-label="Anno"></div>
     <div class="gruppo" id="f-cat" role="group" aria-label="Categorie"></div>
   </div>
-  <div class="legenda"><span><i class="olimpica"></i>categoria olimpica (LA28)</span><span>Clicca una categoria per aprire il tabellone; il numero piccolo accanto al nome è l'ELO a inizio gara.</span></div>
+  <div class="legenda"><span><i class="olimpica"></i>categoria olimpica (LA28)</span><span>Clicca una gara per vedere i campioni di ogni categoria e i tabelloni; l'anello conta le categorie concluse.</span></div>
 
   <section class="griglia" id="griglia"></section>
 
@@ -397,7 +424,7 @@ h1 { font: 600 2.1rem/1.2 var(--font); text-wrap: balance }
 
   // ---------------------------------------------------------------- stato e filtri
   const anni = [...new Set(GA.map((g) => g[3].slice(0, 4)))].sort();
-  const stato = { liv: "principali", gen: "tutti", anno: "tutti", cat: "tutte", q: "", trovati: null, aperto: null, tutti: false };
+  const stato = { liv: "principali", gen: "tutti", anno: "tutti", cat: "tutte", q: "", trovati: null, aperto: null, gara: null, tutti: false };
   const perGara = new Map();
   TB.forEach((t) => { if (!perGara.has(t.g)) perGara.set(t.g, []); perGara.get(t.g).push(t); });
   perGara.forEach((l) => l.sort((x, y) => x.k - y.k));
@@ -478,7 +505,54 @@ h1 { font: 600 2.1rem/1.2 var(--font); text-wrap: balance }
     });
   }
 
-  // ---------------------------------------------------------------- schede delle gare
+  // ---------------------------------------------------------------- carte delle gare (come le tappe della scherma)
+  // anello piccolo: percentuale p disegnata su un cerchio di lato d e spessore s
+  function cerchio(d, s, p) {
+    const r = (d - s) / 2, c = 2 * Math.PI * r, g = sv("svg", { width: d, height: d, viewBox: `0 0 ${d} ${d}` });
+    g.append(sv("circle", { class: "fondo", cx: d / 2, cy: d / 2, r, "stroke-width": s }),
+      sv("circle", { class: "pieno", cx: d / 2, cy: d / 2, r, "stroke-width": s, "stroke-dasharray": `${c * Math.min(p, 100) / 100} ${c}` }));
+    return g;
+  }
+  // medaglie di un NOC nei tabelloni indicati
+  const medaglieNoc = (tabs, noc) => { let o = 0, a = 0, b = 0; tabs.forEach((t) => { if (t.oro != null && AT[t.oro].c === noc) o++; if (t.arg != null && AT[t.arg].c === noc) a++; t.bro.forEach((k) => { if (AT[k].c === noc) b++; }); }); return [o, a, b]; };
+  function carta(g, tabs) {
+    const liv = gLiv(g), b = el("button", "carta" + (ALTI.has(liv) ? " alta" : "")); b.type = "button"; b.setAttribute("aria-pressed", stato.gara === g);
+    const ic = el("span", "icona", ALTI.has(liv) ? "🏆" : "🦶"); ic.setAttribute("aria-hidden", "true");
+    const h = el("h3", null, gNome(g)), s = el("small");
+    s.append(el("i", "pallino" + (ALTI.has(liv) ? " l1" : !MINORI.has(liv) ? " l2" : "")), `${LIV_SIGLA[liv] || liv} · ${giorno(gData(g))}`); h.prepend(s);
+    // anello: categorie con la finale sul totale delle categorie della gara
+    const concluse = tabs.filter((t) => t.oro != null).length;
+    const m = el("span", "mini", String(tabs.length)); m.prepend(cerchio(58, 6, tabs.length ? concluse / tabs.length * 100 : 0));
+    m.title = `${concluse} categorie concluse su ${tabs.length}`;
+    // barra: incontri di uomini e donne
+    const barra = el("div", "barra-g"), tot = tabs.reduce((x, t) => x + t.n, 0);
+    ["U", "D"].forEach((ge) => { const n = tabs.filter((t) => genere(t.k) === ge).reduce((x, t) => x + t.n, 0); if (!n) return; const i = el("i", ge); i.style.width = (n / tot * 100) + "%"; i.title = `${ge === "U" ? "Uomini" : "Donne"}: ${n} incontri`; barra.append(i); });
+    const [o, a, br] = medaglieNoc(tabs, "ITA");
+    const oli = tabs.filter((t) => OLIMP.has(t.k)).length;
+    const cifre = el("div", "cifre");
+    [[`${tabs.length} (${oli} 🟡)`, tabs.length === 1 ? "Categoria" : "Categorie"], [o + a + br ? `🥇${o} 🥈${a} 🥉${br}` : "nessuna", "Medaglie Italia"], [tot.toLocaleString("it-IT"), "Incontri"]].forEach(([n, l]) => {
+      const d = el("div"); d.append(el("b", null, n), el("span", null, l)); d.title = `${n} · ${l}`; cifre.append(d);
+    });
+    b.append(ic, h, m, barra, cifre);
+    // con la ricerca: piazzamenti degli atleti trovati in questa gara
+    if (stato.trovati) {
+      const mie = [];
+      tabs.forEach((t) => [...t.partecipanti].filter((k) => stato.trovati.has(k)).forEach((k) => { const p = piazzamento(t, k); mie.push(`${nomeBreve(k)} ${p ? p + "°" : ""} (${catCorta(t.k)})`); }));
+      if (mie.length) b.append(el("p", "mie", "🔎 " + mie.slice(0, 4).join(" · ") + (mie.length > 4 ? ` e altri ${mie.length - 4}` : "")));
+    }
+    b.title = `${gNome(g)}: ${concluse} categorie concluse su ${tabs.length}`;
+    b.onclick = () => {
+      if (stato.gara === g) { stato.gara = null; $("dettaglio").hidden = true; $("tabellone").hidden = true; stato.aperto = null; history.replaceState(null, "", location.pathname); disegnaGriglia(); return; }
+      apriGara(g, true);
+    };
+    return b;
+  }
+  function tabDellaGara(g) {
+    const vis = new Set(tabVisibili().map((t) => t.i));
+    let tabs = perGara.get(g).filter((t) => vis.has(t.i));
+    if (!tabs.length) tabs = perGara.get(g);       // la gara aperta da un link resta visibile anche fuori dai filtri
+    return tabs;
+  }
   function disegnaGriglia() {
     const G = $("griglia"); G.innerHTML = "";
     const vis = new Set(tabVisibili().map((t) => t.i));
@@ -486,38 +560,61 @@ h1 { font: 600 2.1rem/1.2 var(--font); text-wrap: balance }
     let mostrate = 0;
     gare.forEach((g) => {
       let tabs = perGara.get(g).filter((t) => vis.has(t.i));
-      if (stato.trovati) tabs = tabs.filter((t) => [...t.partecipanti].some((k) => stato.trovati.has(k)));
+      if (stato.trovati && !tabs.some((t) => [...t.partecipanti].some((k) => stato.trovati.has(k)))) return;
       if (!tabs.length) return;
       mostrate++;
-      const liv = gLiv(g), c = el("article", "carta" + (ALTI.has(liv) ? " alta" : ""));
-      c.append(el("h3", null, gNome(g)));
-      const meta = el("div", "meta"), sl = el("span", "liv" + (ALTI.has(liv) ? " l1" : !MINORI.has(liv) ? " l2" : ""), LIV_SIGLA[liv] || liv);
-      const wt = el("a", "wt", "sito WT ↗"); wt.href = `https://results.worldtaekwondo.org/competitions/${gSlug(g)}/results`; wt.target = "_blank"; wt.rel = "noopener";
-      meta.append(sl, `${giorno(gData(g))} · ${tabs.length} ${tabs.length === 1 ? "categoria" : "categorie"} · `, wt);
-      c.append(meta);
-      const mie = [];
-      tabs.forEach((t) => {
-        const r = el("div", "cat-riga"), cn = el("div", "cn");
-        if (OLIMP.has(t.k)) cn.append(el("span", "olimpica"));
-        cn.append(nomeCat(t.k));
-        const md = el("div", "med");
-        const riga = (ico, k) => { if (k == null) return; const a = AT[k], s = el("span", a.c === "ITA" ? "ita" : null, `${ico} ${flag(a.c)} ${nomeBreve(k)} ${a.c}`);
-          if (stato.trovati && stato.trovati.has(k)) s.classList.add("trov"); s.title = a.n; md.append(s); };
-        riga("🥇", t.oro); riga("🥈", t.arg); t.bro.forEach((k) => riga("🥉", k));
-        if (t.oro == null) md.append(el("span", null, "finale non registrata"));
-        r.append(cn, md); r.onclick = () => apri(t.i); c.append(r);
-        if (stato.trovati) [...t.partecipanti].filter((k) => stato.trovati.has(k)).forEach((k) => { const p = piazzamento(t, k); mie.push(`${nomeBreve(k)} ${p ? p + "°" : ""} (${catCorta(t.k)})`); });
-      });
-      if (mie.length) c.append(el("p", "mie", "🔎 " + mie.slice(0, 6).join(" · ") + (mie.length > 6 ? ` e altri ${mie.length - 6}` : "")));
-      G.append(c);
+      G.append(carta(g, tabs));
     });
     if (!mostrate) G.append(el("p", "vuoto", stato.liv === "principali" && stato.trovati ? "Nessuna gara principale: prova «Tutte»." : "Nessuna gara con questi filtri."));
+  }
+  // riquadro «Campioni della gara»: pulsanti delle categorie e podio di ognuna; la categoria scelta apre il tabellone
+  function dettaglio(g) {
+    const D = $("dettaglio"); D.hidden = false; D.innerHTML = "";
+    const tabs = tabDellaGara(g), liv = gLiv(g);
+    const testa = el("div", "det-testa"), h = el("h3", null, `${ALTI.has(liv) ? "🏆" : "🦶"} ${gNome(g)}`);
+    h.append(el("small", null, `${LIV_SIGLA[liv] || liv} (× ${String(COEFF[liv] ?? 1).replace(".", ",")} nell'ELO) · ${giorno(gData(g))} · ${tabs.length} categorie`));
+    const wt = el("a", null, "La gara sul sito WT ↗"); wt.href = `https://results.worldtaekwondo.org/competitions/${gSlug(g)}/results`; wt.target = "_blank"; wt.rel = "noopener";
+    testa.append(h, wt); D.append(testa);
+    // pulsanti delle categorie (bordo oro = olimpica, testo azzurro = con un italiano)
+    const pil = el("div", "pillole");
+    tabs.forEach((t) => {
+      const b = el("button", (OLIMP.has(t.k) ? "olimpica" : "") + ([...t.partecipanti].some((k) => AT[k].c === "ITA") ? " ita" : ""), catCorta(t.k));
+      b.type = "button"; b.setAttribute("aria-pressed", stato.aperto === t.i); b.title = nomeCat(t.k); b.onclick = () => apri(t.i);
+      pil.append(b);
+    });
+    D.append(pil);
+    // podi di tutte le categorie
+    const tab = el("table", "campioni-gara");
+    tab.innerHTML = "<thead><tr><th>Categoria</th><th>🥇 Oro</th><th>🥈 Argento</th><th class=\"col-bro\">🥉 Bronzi</th></tr></thead>";
+    const tb = el("tbody");
+    const nome = (k) => { if (k == null) return el("span", null, "—"); const a = AT[k], s = el("span", (a.c === "ITA" ? "ita" : "") + (stato.trovati && stato.trovati.has(k) ? " trov" : ""), `${flag(a.c)} ${nomeBreve(k)} ${a.c}`); s.title = a.n; return s; };
+    tabs.forEach((t) => {
+      const tr = el("tr", stato.aperto === t.i ? "aperta" : null), c = el("td");
+      if (OLIMP.has(t.k)) c.append(el("span", "olimpica"));
+      c.append(catCorta(t.k));
+      const o = el("td"), a = el("td"), b = el("td", "col-bro");
+      o.append(nome(t.oro)); if (t.oro == null) o.firstChild.textContent = "finale non registrata";
+      a.append(nome(t.arg));
+      t.bro.forEach((k, i) => { if (i) b.append(el("br")); b.append(nome(k)); }); if (!t.bro.length) b.append("—");
+      tr.append(c, o, a, b); tr.onclick = () => apri(t.i); tb.append(tr);
+    });
+    tab.append(tb); D.append(tab);
+  }
+  function apriGara(g, scorri) {
+    stato.gara = g;
+    const tabs = tabDellaGara(g);
+    // si apre la categoria con un atleta cercato, altrimenti la prima olimpica, altrimenti la prima
+    const t = (stato.trovati && tabs.find((x) => [...x.partecipanti].some((k) => stato.trovati.has(k)))) || tabs.find((x) => OLIMP.has(x.k)) || tabs[0];
+    apri(t.i, false);
+    if (scorri) $("dettaglio").scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
   // ---------------------------------------------------------------- tabellone ad albero
   function apri(i, scorri = true) {
     stato.aperto = i;
     const t = TB[i], P = $("tabellone"); P.hidden = false; P.innerHTML = "";
+    const cambiaGara = stato.gara !== t.g; stato.gara = t.g;
+    dettaglio(t.g); if (cambiaGara) disegnaGriglia(); else $("griglia").querySelectorAll(".carta").forEach((c) => c.setAttribute("aria-pressed", c.title.startsWith(gNome(t.g) + ":")));
     const testa = el("div", "tab-testa"), h = el("h3", null, `${nomeCat(t.k)}${OLIMP.has(t.k) ? " 🟡" : ""}`);
     h.append(el("small", null, `${gNome(t.g)} · ${LIV_SIGLA[gLiv(t.g)] || gLiv(t.g)} (× ${String(COEFF[gLiv(t.g)] ?? 1).replace(".", ",")} nell'ELO) · ${giorno(gData(t.g))}`));
     const com = el("div", "tab-comandi");
@@ -531,7 +628,7 @@ h1 { font: 600 2.1rem/1.2 var(--font); text-wrap: balance }
     bt.onclick = () => { stato.tutti = !stato.tutti; apri(i, false); };
     const pr = el("button", "bottone", "Stampa / PDF"); pr.type = "button";
     pr.onclick = () => { document.body.className = "stampa-tab"; print(); };
-    const chiudi = el("button", "bottone", "Chiudi"); chiudi.type = "button"; chiudi.onclick = () => { P.hidden = true; stato.aperto = null; history.replaceState(null, "", location.pathname); };
+    const chiudi = el("button", "bottone", "Chiudi"); chiudi.type = "button"; chiudi.onclick = () => { P.hidden = true; $("dettaglio").hidden = true; stato.aperto = null; stato.gara = null; history.replaceState(null, "", location.pathname); disegnaGriglia(); };
     com.append(sel); if (grande) com.append(bt); com.append(pr, chiudi);
     testa.append(h, com); P.append(testa);
     // podio: oro, argento e bronzi
@@ -683,6 +780,7 @@ h1 { font: 600 2.1rem/1.2 var(--font); text-wrap: balance }
     filtri();
     const tabs = tabVisibili();
     totali(tabs); fascia(tabs); disegnaGriglia(); disegnaMedagliere(tabs);
+    if (stato.gara != null) dettaglio(stato.gara);
   }
   disegna();
   // da un link come taekwondo-risultati.html#roma-2026-world-taekwondo-grand-prix~1 si apre quel tabellone (gara~categoria)

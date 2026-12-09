@@ -5,6 +5,9 @@ name: ELO Judo
 #   - da solo alla fine di ogni lancio vero dell'agente dei risultati (repo agente-judo),
 #     quindi ogni lunedì mattina grazie a cron-job.org (scheda 19 §5.10).
 #
+# Versione 4 (09/12/2026, scheda 74): dopo l'ELO prepara anche judo-risultati.json (tabelloni IJF per
+# judo-risultati.html) con risultati_judo.py, e lo salva nel repository insieme agli altri due file.
+#
 # Versione 3 (26/11/2026, scheda 13): salva nel repository anche judo-incontri.json, l'elenco degli
 # incontri per la scheda di ogni judoka in judo-performance.html.
 on:
@@ -42,6 +45,13 @@ jobs:
         # lo script scrive da solo il rapporto in rapporto_elo.txt
         run: python -u elo_judo.py
 
+      # NOVITÀ versione 4 (scheda 74): tabelloni IJF con l'ELO di partenza per judo-risultati.html.
+      # Legge l'IJF solo per i tornei nuovi o non conclusi; se qualcosa va storto non blocca l'ELO.
+      - name: Prepara i tabelloni IJF (judo-risultati.json)
+        if: always()
+        continue-on-error: true
+        run: python -u risultati_judo.py
+
       - name: Conserva rapporto ed elenchi (Artifacts in fondo alla pagina del lancio)
         if: always()
         uses: actions/upload-artifact@v4
@@ -54,6 +64,7 @@ jobs:
             elo_incerti.csv
             judo-elo.json
             judo-incontri.json
+            judo-risultati.json
           if-no-files-found: ignore
 
       - name: Salva judo-elo.json e judo-incontri.json nel repository (solo nel lancio vero)
@@ -65,6 +76,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add judo-elo.json 2>/dev/null || true
           git add judo-incontri.json 2>/dev/null || true     # versione 3 (scheda 13)
+          git add judo-risultati.json 2>/dev/null || true    # versione 4 (scheda 74)
           if git diff --cached --quiet; then
             echo "judo-elo.json e judo-incontri.json invariati"
             echo "salvato=0" >> "$GITHUB_OUTPUT"

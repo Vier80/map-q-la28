@@ -7,7 +7,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&display=swap">
 <style>
-/* boxing-risultati.html · versione 1.1 del 08/12/2026 (scheda 66 §12)
+/* boxing-risultati.html · versione 1.2 del 12/12/2026 (scheda 66 §12)
+   1.2: livelli nuovi «Campionati continentali U23» e «Tornei internazionali» nei filtri; i tornei con le sole
+        finali (Papp Cup) sono segnati «solo finali» nella carta e nel tabellone.
    1.1: carte dei tornei come quelle delle tappe di scherma-risultati.html (nome, livello, date, incontri,
         categorie, medaglie dell'Italia); un clic apre i pulsanti delle categorie e il tabellone.. Repo map-q-la28, cartella principale.
    Legge boxing-performance.json (lo stesso file della pagina performance), scritto da elo_boxing.py 0.4
@@ -280,9 +282,13 @@ h1 { font: 600 2.1rem/1.2 var(--font); text-wrap: balance }
   const tavolino = (m) => ESCLUSI.has(DEC[m[7]]);
   const gNome = (g) => GA[g][0], gLiv = (g) => GA[g][1], gInizio = (g) => GA[g][2], gData = (g) => GA[g][3], gIba = (g) => GA[g][4] === 1;
   const OLIMP = new Set(OLI.map((c) => CAT.indexOf(c)).filter((i) => i >= 0));
-  const LIVELLI = ["Olimpiadi", "Mondiali", "Finale di Coppa del Mondo", "Coppa del Mondo", "Campionati continentali", "Giochi continentali", "Altri tornei"];
+  const LIVELLI = ["Olimpiadi", "Mondiali", "Finale di Coppa del Mondo", "Coppa del Mondo", "Campionati continentali", "Giochi continentali", "Altri tornei",
+    "Campionati continentali U23", "Tornei internazionali"];                      // 1.2: livelli del 12/12/2026
   const LIV_SIGLA = { "Olimpiadi": "Olimpiadi", "Mondiali": "Mondiali", "Finale di Coppa del Mondo": "WB Cup Finals", "Coppa del Mondo": "WB Cup",
-    "Campionati continentali": "Continentali", "Giochi continentali": "Giochi", "Altri tornei": "Altri" };
+    "Campionati continentali": "Continentali", "Giochi continentali": "Giochi", "Altri tornei": "Altri",
+    "Campionati continentali U23": "U23", "Tornei internazionali": "Tornei" };
+  // 1.2: tornei con le sole finali (es. Papp Cup, sfida Europa - Panamerica): tutti gli incontri sono finali
+  const SOLO_FINALI = new Set(GA.map((g, i) => i).filter((g) => { const t = IN.filter((m) => m[0] === g); return t.length && t.every((m) => TURNI[m[2]] === "Finale"); }));
   const flag = (c) => BAND[c] || BAND[(c || "").split("-").pop()] || "";      // IBN-IND / IBP-RUS: bandiera del paese
   // «Men's 63.5kg» -> «Uomini 63,5 kg»
   const nomeCat = (ci) => (CAT[ci] || "").replace(/^Men's /, "Uomini ").replace(/^Women's /, "Donne ").replace(/kg$/, " kg").replace(".", ",");
@@ -463,7 +469,7 @@ h1 { font: 600 2.1rem/1.2 var(--font); text-wrap: balance }
     const b = el("button", "carta" + (alta ? " alta" : "")); b.type = "button"; b.setAttribute("aria-pressed", stato.gara === g);
     const ic = el("span", "icona", alta ? "🏆" : "🥊"); ic.setAttribute("aria-hidden", "true");
     const h = el("h3", null, gNome(g)), sm = el("small");
-    sm.append(el("i", "pallino " + classeLiv(liv)), `${LIV_SIGLA[liv] || liv}${gIba(g) ? " IBA" : ""} · ${giorno(gInizio(g), "2-digit")} – ${giorno(gData(g))}`);
+    sm.append(el("i", "pallino " + classeLiv(liv)), `${LIV_SIGLA[liv] || liv}${gIba(g) ? " IBA" : ""}${SOLO_FINALI.has(g) ? " · solo finali" : ""} · ${giorno(gInizio(g), "2-digit")} – ${giorno(gData(g))}`);
     h.prepend(sm);
     // anello piccolo: numero di incontri; la parte colorata = incontri validi per l'ELO (senza WO, NC e non stampati)
     const inc = tabs.reduce((s, t) => s + t.n, 0);
@@ -518,7 +524,7 @@ h1 { font: 600 2.1rem/1.2 var(--font); text-wrap: balance }
     const t = TB[i], P = $("tabellone"); P.hidden = false; P.innerHTML = "";
     if (stato.gara !== t.g) { stato.gara = t.g; filtri(); const tabs = tabVisibili(); fascia(tabs); disegnaGriglia(); }   // aperto da un link o dai campioni
     const testa = el("div", "tab-testa"), h = el("h3", null, `${nomeCat(t.k)}${OLIMP.has(t.k) ? " 🟡" : ""}`);
-    h.append(el("small", null, `${gNome(t.g)} · ${LIV_SIGLA[gLiv(t.g)] || gLiv(t.g)}${gIba(t.g) ? " (IBA)" : ""} · ${giorno(gInizio(t.g), "2-digit")} – ${giorno(gData(t.g))}`));
+    h.append(el("small", null, `${gNome(t.g)} · ${LIV_SIGLA[gLiv(t.g)] || gLiv(t.g)}${gIba(t.g) ? " (IBA)" : ""}${SOLO_FINALI.has(t.g) ? " · solo finali" : ""} · ${giorno(gInizio(t.g), "2-digit")} – ${giorno(gData(t.g))}`));
     const com = el("div", "tab-comandi");
     // pulsanti delle categorie del torneo (uomini, poi donne), come i pulsanti delle gare nella scherma
     const cb = el("div", "cat-bottoni"); cb.setAttribute("role", "group"); cb.setAttribute("aria-label", "Categorie del torneo");
@@ -586,6 +592,7 @@ h1 { font: 600 2.1rem/1.2 var(--font); text-wrap: balance }
     });
     scorri2.append(alb); P.append(scorri2);
     if (grande && !stato.tutti) P.append(el("p", "sotto", `Il tabellone parte dai ${nomeFase(fasi[0])}: «Tutti i turni» mostra anche i turni prima degli ottavi (sotto trovi comunque l'elenco completo).`));
+    if (SOLO_FINALI.has(t.g)) P.append(el("p", "sotto", "ℹ️ Torneo con le sole finali: c'è un solo incontro per categoria (nessun bronzo)."));
     if (!t.haFinale) P.append(el("p", "sotto", "⚠️ La finale di questa categoria non è registrata: il tabellone parte dall'ultimo incontro disponibile."));
     if (t.fuori.length) P.append(el("p", "sotto", `⚠️ ${t.fuori.length} ${t.fuori.length === 1 ? "incontro non trova posto" : "incontri non trovano posto"} nell'albero (un incontro manca anche nel PDF del torneo): ${t.fuori.length === 1 ? "è" : "sono"} in fondo all'elenco.`));
     // elenco di tutti gli incontri, turno per turno

@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """ELO Boxing (scheda 66) – repo map-q-la28
 
+Versione 0.5 (12/12/2026): livelli nuovi decisi da Gualtiero: «Campionati continentali U23» × 0,6
+(Europei U23 2026) e «Tornei internazionali» × 0,5 (Papp Cup 2026, Golden Gong Skopje 2026).
 Versione 0.4 (07/12/2026): codici nazione IBP-XXX (IBA President Cup 2026) trattati come IBA-XXX
 e IBN-XXX: IBP-RUS = RUS; IBP-NEUTRAL come i codici IBA senza paese.
 Versione 0.3 (02/12/2026): legge da Athletes anche "🥊WB" (formula, solo lettura) e lo mette nel
@@ -20,7 +22,8 @@ Che cosa fa
      - probabilità attesa E = 1 / (1 + 10^((Rb - Ra)/400)), partenza 1500;
      - K = 40 × coefficiente del livello × 0,8 se il torneo è IBA × 1,5 nei primi 8 incontri;
      - coefficienti: Olimpiadi 1,4 · Mondiali 1,3 · Finale di Coppa del Mondo 1,2 ·
-       Campionati continentali 1,05 · Coppa del Mondo 1 · Giochi continentali 1 · Altri tornei 0,9;
+       Campionati continentali 1,05 · Coppa del Mondo 1 · Giochi continentali 1 · Altri tornei 0,9 ·
+       Campionati continentali U23 0,6 · Tornei internazionali 0,5 (dalla 0.5);
      - esclusi i walkover (WO), i no contest (NC) e gli incontri senza tipo di risultato;
      - nessun margine di vittoria.
 4. Misura quanto bene l'ELO prevede i risultati e confronta alcune varianti.
@@ -61,7 +64,7 @@ from pathlib import Path
 
 AVVIO = time.monotonic()
 CARTELLA = Path(__file__).resolve().parent
-VERSIONE = "0.4"
+VERSIONE = "0.5"
 
 # ====================================================================== IMPOSTAZIONI
 NOTION_VERSION = "2025-09-03"   # stessa versione degli altri script del repo map-q-la28
@@ -89,6 +92,8 @@ COEFF_LIVELLO = {                            # chiave = valore della colonna "Li
     "Olimpiadi": 1.4, "Mondiali": 1.3, "Finale di Coppa del Mondo": 1.2,
     "Campionati continentali": 1.05, "Coppa del Mondo": 1.0, "Giochi continentali": 1.0,
     "Altri tornei": 0.9,
+    # 0.5 (12/12/2026, Gualtiero): tornei giovanili e tornei minori
+    "Campionati continentali U23": 0.6, "Tornei internazionali": 0.5,
 }
 # World Boxing pesa di più (decisione D8/E2): i tornei IBA hanno il K moltiplicato per 0,8.
 # Un torneo è IBA se il suo nome contiene "IBA" (es. «Mondiali IBA maschili Dubai 2025»).

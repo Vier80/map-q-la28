@@ -7,7 +7,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&display=swap">
 <style>
-/* boxing-performance.html · versione 1.1 del 08/12/2026 (scheda 66 §11-12). Repo map-q-la28, cartella principale.
+/* boxing-performance.html · versione 1.2 del 12/12/2026 (scheda 66 §11-12). Repo map-q-la28, cartella principale.
+   1.2: sigle dei livelli nuovi «Campionati continentali U23» (U23) e «Tornei internazionali» (Tornei).
    1.1: pulsante «Risultati» nella testata, verso boxing-risultati.html (tabelloni dei tornei).
    Legge boxing-performance.json, scritto da elo_boxing.py 0.3 (workflow «ELO Boxing»).
    Stessa struttura della pagina del taekwondo (1.1): classifica ELO, ELO e WB a confronto, andamento dei primi 5,
@@ -365,7 +366,8 @@ button.avv:hover { color: var(--ink-t); border-bottom-color: var(--ink-t) }
   const SIGLA = { "Finale": "F", "Semifinale": "SF", "Quarti di finale": "QF", "Tabellone da 16": "R16", "Tabellone da 32": "R32", "Tabellone da 64": "R64", "Tabellone da 128": "R128", "Preliminari": "Pre." };
   // piazzamento di chi perde in quel turno: nel pugilato non c'è la finale per il bronzo, i due semifinalisti sconfitti sono 3°
   const POSTO_SCONFITTA = { "Finale": 2, "Semifinale": 3, "Quarti di finale": 5, "Tabellone da 16": 9, "Tabellone da 32": 17, "Tabellone da 64": 33, "Tabellone da 128": 65, "Preliminari": 129 };
-  const LIV_SIGLA = { "Olimpiadi": "Olimpiadi", "Mondiali": "Mondiali", "Finale di Coppa del Mondo": "WB Cup Fin.", "Coppa del Mondo": "WB Cup", "Campionati continentali": "Continentali", "Giochi continentali": "Giochi", "Altri tornei": "Altro" };
+  const LIV_SIGLA = { "Olimpiadi": "Olimpiadi", "Mondiali": "Mondiali", "Finale di Coppa del Mondo": "WB Cup Fin.", "Coppa del Mondo": "WB Cup", "Campionati continentali": "Continentali", "Giochi continentali": "Giochi", "Altri tornei": "Altro",
+    "Campionati continentali U23": "U23", "Tornei internazionali": "Tornei" };
   const COEFF = REG.coefficienti || {}, F_IBA = REG.fattore_iba || 0.8;
   // incontri che non contano nell'ELO: walkover (WO), no contest (NC) e incontri senza tipo di risultato
   const ESCLUSI = new Set([...(REG.esclusi || ["WO", "NC"]), ""]);

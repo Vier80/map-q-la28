@@ -7,7 +7,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&display=swap">
 <style>
-/* wrestling-performance.html · versione 3.0 del 01/12/2026 (scheda 18). Repo map-q-la28, cartella principale.
+/* wrestling-performance.html · versione 3.1 del 12/12/2026 (scheda 18). Repo map-q-la28, cartella principale.
+   3.1: due edizioni dello stesso torneo (es. Mondiali 2025 e 2026) hanno nella mappa anche l'anno («Mondiali 25»);
+        i nomi distinti per anno arrivano da aggiorna_wrestling_performance.py 2.2.
    3.0: stessa impostazione della pagina del taekwondo (scheda 62 §10): classifica della categoria ordinata per ELO,
    N° 1 e top 10 ELO, «ELO e dominio a confronto», andamento dei primi 5, mappa dei piazzamenti, testa a testa con
    probabilità ELO, Focus Italia, Forza delle nazioni; in fondo i campioni dei tornei e il percorso del campione.
@@ -444,7 +446,10 @@ button.avv:hover { color: var(--ink-t); border-bottom-color: var(--ink-t) }
     return n;
   };
   // nome brevissimo per le colonne della mappa (es. "Mondiali", "Zagreb", "Asian Games")
-  const sigla = (n) => breve(n).replace(/\b(19|20)\d{2}\b/g, "").replace(/\b(Open|Memorial|Senior|Championships)\b/gi, "").replace(/Islamic Solidarity Games/i, "Isl. Solidarity").replace(/\s+/g, " ").trim() || n;
+  const siglaBase = (n) => breve(n).replace(/\b(19|20)\d{2}\b/g, "").replace(/\b(Open|Memorial|Senior|Championships)\b/gi, "").replace(/Islamic Solidarity Games/i, "Isl. Solidarity").replace(/\s+/g, " ").trim() || n;
+  // se due tornei hanno lo stesso nome breve (es. Mondiali 2025 e 2026) si aggiunge l'anno a due cifre: «Mondiali 25»
+  const sigla = (n) => { const b = siglaBase(n), t = T.find((x) => x.nome === n);
+    return T.filter((x) => siglaBase(x.nome) === b).length > 1 && t && t.dal ? `${b} ${t.dal.slice(2, 4)}` : b; };
   // cognome = le parole tutte MAIUSCOLE (se lo sono tutte, l'ultima)
   const cognome = (n) => { const p = n.split(" "); const up = p.filter((w) => w.length > 1 && w === w.toUpperCase() && /[A-Z]/.test(w)); return up.length && up.length < p.length ? up.join(" ") : p[p.length - 1]; };
   const chiave = (...k) => k.join("|");

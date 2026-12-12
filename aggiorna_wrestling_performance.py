@@ -3,6 +3,14 @@
 (popolato dall'agente wrestling con i risultati UWW) e scrive wrestling-performance.json,
 che userà la pagina wrestling-performance.html.
 
+Versione 2.2 del 12/12/2026 (scheda 18):
+  - il torneo si riconosce dallo slug UWW, cioè dalla prima parte di "ID Univoco"
+    (es. "senior-world-championships" = Mondiali 2025, "senior-world-championships-0" = Mondiali 2026),
+    e non più dal nome della colonna "Torneo", che è uguale per tutte le edizioni;
+  - se due tornei hanno lo stesso nome, nella pagina il nome prende l'anno
+    (es. "Senior World Championships 2025" e "Senior World Championships 2026");
+  - anche i nomi dei tornei dell'ELO (storico dei lottatori) usano questi nomi.
+
 Versione 2.1 del 16/11/2026 (limite di 10.000 righe dell'API Notion, scheda 28 §3):
   - una ricerca dell'API Notion restituisce al massimo 10.000 righe: la lettura (leggi_notion)
     è ora divisa per Stile (Freestyle, Greco-Roman, Women's Wrestling, più due ricerche di
@@ -240,6 +248,33 @@ def kg(categoria):
     return int(m.group()) if m else 999
 
 
+def distingui_edizioni(incontri):
+    """Versione 2.2: separa le edizioni di un torneo che in Notion hanno lo stesso nome.
+
+    In Notion la colonna "Torneo" è uguale per tutte le edizioni (es. "Senior World Championships"
+    per i Mondiali 2025 e per quelli 2026): il torneo vero è lo slug UWW. Se un nome corrisponde
+    a più slug, a ogni edizione si aggiunge l'anno del primo giorno di gara
+    ("Senior World Championships 2025"); se due edizioni sono nello stesso anno, anche lo slug.
+    I tornei con un nome unico restano come sono.
+    """
+    slug_per_nome, anno_di = {}, {}
+    for inc in incontri:
+        slug_per_nome.setdefault(inc["torneo"], set()).add(inc["slug"])
+        if inc["data"]:
+            anno_di[inc["slug"]] = min(anno_di.get(inc["slug"], "9999"), inc["data"][:4])
+    nuovo = {}
+    for nome, slugs in slug_per_nome.items():
+        if len(slugs) < 2:
+            continue
+        anni = [anno_di.get(s, "") for s in slugs]
+        for s in slugs:
+            anno = anno_di.get(s, "")
+            nuovo[s] = f"{nome} {anno}".strip() if anni.count(anno) == 1 else f"{nome} {anno} ({s})".strip()
+        print(f"NOTA «{nome}»: {len(slugs)} edizioni distinte per anno: " + ", ".join(sorted(nuovo[s] for s in slugs)))
+    for inc in incontri:
+        inc["torneo"] = nuovo.get(inc["slug"], inc["torneo"])
+
+
 def prepara(righe, avvisi):
     """Controlla ogni riga e la trasforma in un "incontro" con il vincitore già individuato."""
     incontri = []
@@ -271,8 +306,12 @@ def prepara(righe, avvisi):
             pv, pp = (s1, s2) if chi_vince == 1 else (s2, s1)
             if pv < pp:
                 avvisi.append(f"Il vincitore ha meno punti ({r.get('Score')}) in una vittoria {tipo}: {etichetta}")
+        # slug UWW dell'edizione del torneo = prima parte di "ID Univoco" ("slug|id-incontro");
+        # se manca, si usa il nome del torneo (versione 2.2)
+        nome_torneo = pulisci(r.get("Torneo")) or "?"
+        slug = pulisci(r.get("ID Univoco")).split("|")[0] or nome_torneo
         incontri.append({
-            "torneo": pulisci(r.get("Torneo")) or "?", "stile": r.get("Stile") or "?",
+            "torneo": nome_torneo, "slug": slug, "stile": r.get("Stile") or "?",
             "cat": pulisci(r.get("Categoria")) or "?", "turno": pulisci(r.get("Turno")),
             "data": (r.get("Data") or "")[:10],
             "p": [p1, p2], "noc": [pulisci(r.get("NOC 1")), pulisci(r.get("NOC 2"))],
@@ -280,6 +319,7 @@ def prepara(righe, avvisi):
             "punti": [s1, s2], "tipo": tipo, "w": chi_vince, "con_punti": con_punti})
     for tipo, n in sorted(tipi_parziali.items()):
         print(f"NOTA {n} incontri {tipo} hanno un punteggio parziale: i punti sono esclusi dalle statistiche")
+    distingui_edizioni(incontri)
     # ordine cronologico: data, poi turno
     incontri.sort(key=lambda b: (b["data"], b["torneo"], b["stile"], kg(b["cat"]),
                                  ordine_turno(b["turno"])))
@@ -498,7 +538,9 @@ def unisci_elo(incontri, avvisi):
     mostrati = sum(1 for r in record if r["livello"] != "nascosto")
     print(f"ELO: {len(record)} record in {FILE_ELO} (aggiornato al {elo.get('aggiornato')}), {mostrati} mostrati; "
           f"collegati alla pagina {len(atleti)} lottatori")
-    tornei = {slug: t.get("nome", slug) for slug, t in (elo.get("tornei") or {}).items()}
+    # nomi dei tornei dello storico ELO: gli stessi della pagina (con l'anno se il nome si ripete, versione 2.2)
+    nome_pagina = {inc["slug"]: inc["torneo"] for inc in incontri}
+    tornei = {slug: nome_pagina.get(slug, t.get("nome", slug)) for slug, t in (elo.get("tornei") or {}).items()}
     return {"aggiornato": elo.get("aggiornato"), "n": len(record), "mostrati": mostrati,
             "regole": elo.get("regole", {}), "tornei": tornei, "atleti": atleti, "top": top}
 

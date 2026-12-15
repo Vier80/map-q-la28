@@ -1,5 +1,5 @@
 {
- "aggiornato": "2026-12-14 05:45 UTC",
+ "aggiornato": "2026-12-15 05:45 UTC",
  "totali": {
   "Certo": 5,
   "Probabile": 93,
@@ -2159,7 +2159,7 @@
    "nome": "Simone SPERANZA",
    "tipo": "Atleta",
    "livello": "Remoto",
-   "p": 8.2,
+   "p": 8.1,
    "via": "Ranking da punteggi Athletes",
    "rank": 36,
    "margine": -19,
@@ -2639,7 +2639,7 @@
    "nome": "Italia",
    "tipo": "Squadra",
    "livello": "Probabile",
-   "p": 70.6,
+   "p": 70.7,
    "via": "Ranking da punteggi Athletes",
    "rank": 5,
    "margine": 2,
@@ -2654,7 +2654,7 @@
    "nome": "Italia",
    "tipo": "Squadra",
    "livello": "Probabile",
-   "p": 70.6,
+   "p": 70.7,
    "via": "Ranking da punteggi Athletes",
    "rank": 5,
    "margine": 2,
@@ -2669,7 +2669,7 @@
    "nome": "Italia",
    "tipo": "Squadra",
    "livello": "Probabile",
-   "p": 70.6,
+   "p": 70.7,
    "via": "Ranking da punteggi Athletes",
    "rank": 5,
    "margine": 2,
@@ -2714,7 +2714,7 @@
    "nome": "Sarah Maria RIZEA/Flaminia VERNICE",
    "tipo": "Squadra",
    "livello": "Possibile",
-   "p": 35.8,
+   "p": 35.7,
    "via": "Ranking da punteggi Athletes",
    "rank": 18,
    "margine": -5,
@@ -2764,7 +2764,7 @@
    "rank": 9,
    "margine": 11,
    "stato": "Stima da punteggi",
-   "nota": "PFM 1:42.67, posizione 9 su 31 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine +11); 19 mesi alla fine del periodo.",
+   "nota": "PFM 1:42.67, posizione 9 su 31 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine +11); 18 mesi alla fine del periodo.",
    "pass": "",
    "fine": "2028-06-29"
   },
@@ -2779,7 +2779,7 @@
    "rank": 12,
    "margine": 8,
    "stato": "Stima da punteggi",
-   "nota": "PFM 6413, posizione 12 su 33 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine +8); 19 mesi alla fine del periodo.",
+   "nota": "PFM 6413, posizione 12 su 33 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine +8); 18 mesi alla fine del periodo.",
    "pass": "",
    "fine": "2028-06-29"
   },
@@ -2794,7 +2794,7 @@
    "rank": 1,
    "margine": 19,
    "stato": "Stima da punteggi",
-   "nota": "PFM 18.15, posizione 1 su 22 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine +19); 19 mesi alla fine del periodo. Nel db ci sono solo 22 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
+   "nota": "PFM 18.15, posizione 1 su 22 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine +19); 18 mesi alla fine del periodo. Nel db ci sono solo 22 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
    "pass": "",
    "fine": "2028-06-29"
   },
@@ -2809,7 +2809,7 @@
    "rank": 1,
    "margine": 19,
    "stato": "Stima da punteggi",
-   "nota": "PFM 2.37, posizione 1 su 26 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine +19); 19 mesi alla fine del periodo. Nel db ci sono solo 26 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
+   "nota": "PFM 2.37, posizione 1 su 26 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine +19); 18 mesi alla fine del periodo. Nel db ci sono solo 26 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
    "pass": "",
    "fine": "2028-06-29"
   },
@@ -2824,7 +2824,7 @@
    "rank": 1,
    "margine": 7,
    "stato": "Stima da punteggi",
-   "nota": "54 pt, posizione 1 su 8 in classifica per questa prova; posti decisi dal ranking 8 su 16 (margine +7); 19 mesi alla fine del periodo. Nel db ci sono solo 8 atleti con punteggio per questa prova (posti da ranking: 8): stima prudente, migliora quando si aggiungono i risultati.",
+   "nota": "54 pt, posizione 1 su 8 in classifica per questa prova; posti decisi dal ranking 8 su 16 (margine +7); 18 mesi alla fine del periodo. Nel db ci sono solo 8 atleti con punteggio per questa prova (posti da ranking: 8): stima prudente, migliora quando si aggiungono i risultati.",
    "pass": "",
    "fine": "2028-06-29"
   },
@@ -2839,7 +2839,7 @@
    "rank": 2,
    "margine": 18,
    "stato": "Stima da punteggi",
-   "nota": "PFM 7.12, posizione 2 su 25 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine +18); 19 mesi alla fine del periodo. Nel db ci sono solo 25 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
+   "nota": "PFM 7.12, posizione 2 su 25 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine +18); 18 mesi alla fine del periodo. Nel db ci sono solo 25 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
    "pass": "",
    "fine": "2028-06-29"
   },
@@ -2854,7 +2854,7 @@
    "rank": 2,
    "margine": 18,
    "stato": "Stima da punteggi",
-   "nota": "PFM 22.74, posizione 2 su 20 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine +18); 19 mesi alla fine del periodo. Nel db ci sono solo 20 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
+   "nota": "PFM 22.74, posizione 2 su 20 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine +18); 18 mesi alla fine del periodo. Nel db ci sono solo 20 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
    "pass": "",
    "fine": "2028-06-29"
   },
@@ -2869,7 +2869,7 @@
    "rank": 18,
    "margine": 2,
    "stato": "Stima da punteggi",
-   "nota": "PFM 8318, posizione 18 su 30 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine +2); 19 mesi alla fine del periodo.",
+   "nota": "PFM 8318, posizione 18 su 30 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine +2); 18 mesi alla fine del periodo.",
    "pass": "",
    "fine": "2028-06-29"
   },
@@ -2884,7 +2884,7 @@
    "rank": 2,
    "margine": 33,
    "stato": "Stima da punteggi",
-   "nota": "PFM 2:09.18, posizione 2 su 11 in classifica per questa prova; posti decisi dal ranking 35 su 70 (margine +33); 19 mesi alla fine del periodo. Nel db ci sono solo 11 atleti con punteggio per questa prova (posti da ranking: 35): stima prudente, migliora quando si aggiungono i risultati.",
+   "nota": "PFM 2:09.18, posizione 2 su 11 in classifica per questa prova; posti decisi dal ranking 35 su 70 (margine +33); 18 mesi alla fine del periodo. Nel db ci sono solo 11 atleti con punteggio per questa prova (posti da ranking: 35): stima prudente, migliora quando si aggiungono i risultati.",
    "pass": "",
    "fine": "2028-06-29"
   },
@@ -2899,7 +2899,7 @@
    "rank": 3,
    "margine": 17,
    "stato": "Stima da punteggi",
-   "nota": "PFM 30:38.23, posizione 3 su 16 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine +17); 19 mesi alla fine del periodo. Nel db ci sono solo 16 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
+   "nota": "PFM 30:38.23, posizione 3 su 16 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine +17); 18 mesi alla fine del periodo. Nel db ci sono solo 16 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
    "pass": "",
    "fine": "2028-06-29"
   },
@@ -2914,7 +2914,7 @@
    "rank": 5,
    "margine": 15,
    "stato": "Stima da punteggi",
-   "nota": "PFM 17.64, posizione 5 su 22 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine +15); 19 mesi alla fine del periodo. Nel db ci sono solo 22 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
+   "nota": "PFM 17.64, posizione 5 su 22 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine +15); 18 mesi alla fine del periodo. Nel db ci sono solo 22 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
    "pass": "",
    "fine": "2028-06-29"
   },
@@ -2929,7 +2929,7 @@
    "rank": 6,
    "margine": 14,
    "stato": "Stima da punteggi",
-   "nota": "PFM 8.43, posizione 6 su 25 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine +14); 19 mesi alla fine del periodo. Nel db ci sono solo 25 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
+   "nota": "PFM 8.43, posizione 6 su 25 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine +14); 18 mesi alla fine del periodo. Nel db ci sono solo 25 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
    "pass": "",
    "fine": "2028-06-29"
   },
@@ -2944,7 +2944,7 @@
    "rank": 22,
    "margine": -2,
    "stato": "Stima da punteggi",
-   "nota": "PFM 4:01.64, posizione 22 su 31 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine -2); 19 mesi alla fine del periodo.",
+   "nota": "PFM 4:01.64, posizione 22 su 31 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine -2); 18 mesi alla fine del periodo.",
    "pass": "",
    "fine": "2028-06-29"
   },
@@ -2959,7 +2959,7 @@
    "rank": 5,
    "margine": 15,
    "stato": "Stima da punteggi",
-   "nota": "PFM 1:23.36, posizione 5 su 18 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine +15); 19 mesi alla fine del periodo. Nel db ci sono solo 18 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
+   "nota": "PFM 1:23.36, posizione 5 su 18 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine +15); 18 mesi alla fine del periodo. Nel db ci sono solo 18 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
    "pass": "",
    "fine": "2028-06-29"
   },
@@ -2974,7 +2974,7 @@
    "rank": 7,
    "margine": 13,
    "stato": "Stima da punteggi",
-   "nota": "PFM 14.60, posizione 7 su 24 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine +13); 19 mesi alla fine del periodo. Nel db ci sono solo 24 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
+   "nota": "PFM 14.60, posizione 7 su 24 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine +13); 18 mesi alla fine del periodo. Nel db ci sono solo 24 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
    "pass": "",
    "fine": "2028-06-29"
   },
@@ -2989,7 +2989,7 @@
    "rank": 3,
    "margine": 5,
    "stato": "Stima da punteggi",
-   "nota": "32.4 pt, posizione 3 su 8 in classifica per questa prova; posti decisi dal ranking 8 su 16 (margine +5); 19 mesi alla fine del periodo. Nel db ci sono solo 8 atleti con punteggio per questa prova (posti da ranking: 8): stima prudente, migliora quando si aggiungono i risultati.",
+   "nota": "32.4 pt, posizione 3 su 8 in classifica per questa prova; posti decisi dal ranking 8 su 16 (margine +5); 18 mesi alla fine del periodo. Nel db ci sono solo 8 atleti con punteggio per questa prova (posti da ranking: 8): stima prudente, migliora quando si aggiungono i risultati.",
    "pass": "",
    "fine": "2028-06-29"
   },
@@ -3004,7 +3004,7 @@
    "rank": 20,
    "margine": 0,
    "stato": "Stima da punteggi",
-   "nota": "PFM 20.26, posizione 20 su 33 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine +0); 19 mesi alla fine del periodo.",
+   "nota": "PFM 20.26, posizione 20 su 33 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine +0); 18 mesi alla fine del periodo.",
    "pass": "",
    "fine": "2028-06-29"
   },
@@ -3019,7 +3019,7 @@
    "rank": 6,
    "margine": 14,
    "stato": "Stima da punteggi",
-   "nota": "PFM 1:23.49, posizione 6 su 18 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine +14); 19 mesi alla fine del periodo. Nel db ci sono solo 18 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
+   "nota": "PFM 1:23.49, posizione 6 su 18 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine +14); 18 mesi alla fine del periodo. Nel db ci sono solo 18 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
    "pass": "",
    "fine": "2028-06-29"
   },
@@ -3034,7 +3034,7 @@
    "rank": 10,
    "margine": 10,
    "stato": "Stima da punteggi",
-   "nota": "PFM 11.01, posizione 10 su 29 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine +10); 19 mesi alla fine del periodo. Nel db ci sono solo 29 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
+   "nota": "PFM 11.01, posizione 10 su 29 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine +10); 18 mesi alla fine del periodo. Nel db ci sono solo 29 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
    "pass": "",
    "fine": "2028-06-29"
   },
@@ -3049,7 +3049,7 @@
    "rank": 10,
    "margine": 10,
    "stato": "Stima da punteggi",
-   "nota": "PFM 2.29, posizione 10 su 26 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine +10); 19 mesi alla fine del periodo. Nel db ci sono solo 26 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
+   "nota": "PFM 2.29, posizione 10 su 26 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine +10); 18 mesi alla fine del periodo. Nel db ci sono solo 26 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
    "pass": "",
    "fine": "2028-06-29"
   },
@@ -3064,7 +3064,7 @@
    "rank": 12,
    "margine": 8,
    "stato": "Stima da punteggi",
-   "nota": "PFM 9.96, posizione 12 su 28 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine +8); 19 mesi alla fine del periodo. Nel db ci sono solo 28 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
+   "nota": "PFM 9.96, posizione 12 su 28 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine +8); 18 mesi alla fine del periodo. Nel db ci sono solo 28 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
    "pass": "",
    "fine": "2028-06-29"
   },
@@ -3079,7 +3079,7 @@
    "rank": 3,
    "margine": 17,
    "stato": "Stima da punteggi",
-   "nota": "PFM 22.96, posizione 3 su 5 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine +17); 19 mesi alla fine del periodo. Nel db ci sono solo 5 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
+   "nota": "PFM 22.96, posizione 3 su 5 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine +17); 18 mesi alla fine del periodo. Nel db ci sono solo 5 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
    "pass": "",
    "fine": "2028-06-29"
   },
@@ -3094,7 +3094,7 @@
    "rank": 9,
    "margine": 11,
    "stato": "Stima da punteggi",
-   "nota": "PFM 21.13, posizione 9 su 20 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine +11); 19 mesi alla fine del periodo. Nel db ci sono solo 20 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
+   "nota": "PFM 21.13, posizione 9 su 20 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine +11); 18 mesi alla fine del periodo. Nel db ci sono solo 20 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
    "pass": "",
    "fine": "2028-06-29"
   },
@@ -3109,7 +3109,7 @@
    "rank": 25,
    "margine": -5,
    "stato": "Stima da punteggi",
-   "nota": "PFM 20.42, posizione 25 su 33 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine -5); 19 mesi alla fine del periodo.",
+   "nota": "PFM 20.42, posizione 25 su 33 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine -5); 18 mesi alla fine del periodo.",
    "pass": "",
    "fine": "2028-06-29"
   },
@@ -3124,7 +3124,7 @@
    "rank": 9,
    "margine": 11,
    "stato": "Stima da punteggi",
-   "nota": "PFM 74.35, posizione 9 su 19 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine +11); 19 mesi alla fine del periodo. Nel db ci sono solo 19 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
+   "nota": "PFM 74.35, posizione 9 su 19 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine +11); 18 mesi alla fine del periodo. Nel db ci sono solo 19 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
    "pass": "",
    "fine": "2028-06-29"
   },
@@ -3139,7 +3139,7 @@
    "rank": 4,
    "margine": 4,
    "stato": "Stima da punteggi",
-   "nota": "16.2 pt, posizione 4 su 7 in classifica per questa prova; posti decisi dal ranking 8 su 16 (margine +4); 19 mesi alla fine del periodo. Nel db ci sono solo 7 atleti con punteggio per questa prova (posti da ranking: 8): stima prudente, migliora quando si aggiungono i risultati.",
+   "nota": "16.2 pt, posizione 4 su 7 in classifica per questa prova; posti decisi dal ranking 8 su 16 (margine +4); 18 mesi alla fine del periodo. Nel db ci sono solo 7 atleti con punteggio per questa prova (posti da ranking: 8): stima prudente, migliora quando si aggiungono i risultati.",
    "pass": "",
    "fine": "2028-06-29"
   },
@@ -3154,7 +3154,7 @@
    "rank": 11,
    "margine": 9,
    "stato": "Stima da punteggi",
-   "nota": "PFM 1:31.04, posizione 11 su 23 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine +9); 19 mesi alla fine del periodo. Nel db ci sono solo 23 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
+   "nota": "PFM 1:31.04, posizione 11 su 23 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine +9); 18 mesi alla fine del periodo. Nel db ci sono solo 23 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
    "pass": "",
    "fine": "2028-06-29"
   },
@@ -3169,7 +3169,7 @@
    "rank": 14,
    "margine": 6,
    "stato": "Stima da punteggi",
-   "nota": "PFM 13.22, posizione 14 su 27 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine +6); 19 mesi alla fine del periodo. Nel db ci sono solo 27 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
+   "nota": "PFM 13.22, posizione 14 su 27 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine +6); 18 mesi alla fine del periodo. Nel db ci sono solo 27 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
    "pass": "",
    "fine": "2028-06-29"
   },
@@ -3184,7 +3184,7 @@
    "rank": 14,
    "margine": 6,
    "stato": "Stima da punteggi",
-   "nota": "PFM 8.04, posizione 14 su 25 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine +6); 19 mesi alla fine del periodo. Nel db ci sono solo 25 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
+   "nota": "PFM 8.04, posizione 14 su 25 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine +6); 18 mesi alla fine del periodo. Nel db ci sono solo 25 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
    "pass": "",
    "fine": "2028-06-29"
   },
@@ -3199,7 +3199,7 @@
    "rank": 27,
    "margine": -7,
    "stato": "Stima da punteggi",
-   "nota": "PFM 4:06.24, posizione 27 su 31 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine -7); 19 mesi alla fine del periodo.",
+   "nota": "PFM 4:06.24, posizione 27 su 31 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine -7); 18 mesi alla fine del periodo.",
    "pass": "",
    "fine": "2028-06-29"
   },
@@ -3214,7 +3214,7 @@
    "rank": 12,
    "margine": 8,
    "stato": "Stima da punteggi",
-   "nota": "PFM 14:40.05, posizione 12 su 20 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine +8); 19 mesi alla fine del periodo. Nel db ci sono solo 20 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
+   "nota": "PFM 14:40.05, posizione 12 su 20 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine +8); 18 mesi alla fine del periodo. Nel db ci sono solo 20 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
    "pass": "",
    "fine": "2028-06-29"
   },
@@ -3229,7 +3229,7 @@
    "rank": 14,
    "margine": 6,
    "stato": "Stima da punteggi",
-   "nota": "PFM 1:32.10, posizione 14 su 23 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine +6); 19 mesi alla fine del periodo. Nel db ci sono solo 23 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
+   "nota": "PFM 1:32.10, posizione 14 su 23 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine +6); 18 mesi alla fine del periodo. Nel db ci sono solo 23 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
    "pass": "",
    "fine": "2028-06-29"
   },
@@ -3244,7 +3244,7 @@
    "rank": 28,
    "margine": -8,
    "stato": "Stima da punteggi",
-   "nota": "PFM 4:06.25, posizione 28 su 31 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine -8); 19 mesi alla fine del periodo.",
+   "nota": "PFM 4:06.25, posizione 28 su 31 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine -8); 18 mesi alla fine del periodo.",
    "pass": "",
    "fine": "2028-06-29"
   },
@@ -3259,7 +3259,7 @@
    "rank": 15,
    "margine": 5,
    "stato": "Stima da punteggi",
-   "nota": "PFM 54.29, posizione 15 su 24 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine +5); 19 mesi alla fine del periodo. Nel db ci sono solo 24 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
+   "nota": "PFM 54.29, posizione 15 su 24 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine +5); 18 mesi alla fine del periodo. Nel db ci sono solo 24 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
    "pass": "",
    "fine": "2028-06-29"
   },
@@ -3274,7 +3274,7 @@
    "rank": 13,
    "margine": 7,
    "stato": "Stima da punteggi",
-   "nota": "PFM 20.76, posizione 13 su 20 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine +7); 19 mesi alla fine del periodo. Nel db ci sono solo 20 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
+   "nota": "PFM 20.76, posizione 13 su 20 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine +7); 18 mesi alla fine del periodo. Nel db ci sono solo 20 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
    "pass": "",
    "fine": "2028-06-29"
   },
@@ -3289,7 +3289,7 @@
    "rank": 4,
    "margine": 16,
    "stato": "Stima da punteggi",
-   "nota": "PFM 23.25, posizione 4 su 5 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine +16); 19 mesi alla fine del periodo. Nel db ci sono solo 5 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
+   "nota": "PFM 23.25, posizione 4 su 5 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine +16); 18 mesi alla fine del periodo. Nel db ci sono solo 5 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
    "pass": "",
    "fine": "2028-06-29"
   },
@@ -3304,7 +3304,7 @@
    "rank": 9,
    "margine": 26,
    "stato": "Stima da punteggi",
-   "nota": "PFM 2:27.55, posizione 9 su 13 in classifica per questa prova; posti decisi dal ranking 35 su 70 (margine +26); 19 mesi alla fine del periodo. Nel db ci sono solo 13 atleti con punteggio per questa prova (posti da ranking: 35): stima prudente, migliora quando si aggiungono i risultati.",
+   "nota": "PFM 2:27.55, posizione 9 su 13 in classifica per questa prova; posti decisi dal ranking 35 su 70 (margine +26); 18 mesi alla fine del periodo. Nel db ci sono solo 13 atleti con punteggio per questa prova (posti da ranking: 35): stima prudente, migliora quando si aggiungono i risultati.",
    "pass": "",
    "fine": "2028-06-29"
   },
@@ -3319,7 +3319,7 @@
    "rank": 6,
    "margine": 2,
    "stato": "Stima da punteggi",
-   "nota": "11.3 pt, posizione 6 su 8 in classifica per questa prova; posti decisi dal ranking 8 su 16 (margine +2); 19 mesi alla fine del periodo. Nel db ci sono solo 8 atleti con punteggio per questa prova (posti da ranking: 8): stima prudente, migliora quando si aggiungono i risultati.",
+   "nota": "11.3 pt, posizione 6 su 8 in classifica per questa prova; posti decisi dal ranking 8 su 16 (margine +2); 18 mesi alla fine del periodo. Nel db ci sono solo 8 atleti con punteggio per questa prova (posti da ranking: 8): stima prudente, migliora quando si aggiungono i risultati.",
    "pass": "",
    "fine": "2028-06-29"
   },
@@ -3334,7 +3334,7 @@
    "rank": 18,
    "margine": 2,
    "stato": "Stima da punteggi",
-   "nota": "PFM 50.62, posizione 18 su 27 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine +2); 19 mesi alla fine del periodo. Nel db ci sono solo 27 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
+   "nota": "PFM 50.62, posizione 18 su 27 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine +2); 18 mesi alla fine del periodo. Nel db ci sono solo 27 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
    "pass": "",
    "fine": "2028-06-29"
   },
@@ -3349,7 +3349,7 @@
    "rank": 18,
    "margine": 2,
    "stato": "Stima da punteggi",
-   "nota": "PFM 1.88, posizione 18 su 27 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine +2); 19 mesi alla fine del periodo. Nel db ci sono solo 27 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
+   "nota": "PFM 1.88, posizione 18 su 27 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine +2); 18 mesi alla fine del periodo. Nel db ci sono solo 27 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
    "pass": "",
    "fine": "2028-06-29"
   },
@@ -3364,7 +3364,7 @@
    "rank": 30,
    "margine": -10,
    "stato": "Stima da punteggi",
-   "nota": "PFM 7495, posizione 30 su 30 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine -10); 19 mesi alla fine del periodo.",
+   "nota": "PFM 7495, posizione 30 su 30 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine -10); 18 mesi alla fine del periodo.",
    "pass": "",
    "fine": "2028-06-29"
   },
@@ -3379,7 +3379,7 @@
    "rank": 30,
    "margine": -10,
    "stato": "Stima da punteggi",
-   "nota": "PFM 20.58, posizione 30 su 33 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine -10); 19 mesi alla fine del periodo.",
+   "nota": "PFM 20.58, posizione 30 su 33 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine -10); 18 mesi alla fine del periodo.",
    "pass": "",
    "fine": "2028-06-29"
   },
@@ -3394,7 +3394,7 @@
    "rank": 30,
    "margine": -10,
    "stato": "Stima da punteggi",
-   "nota": "PFM 1:46.10, posizione 30 su 31 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine -10); 19 mesi alla fine del periodo.",
+   "nota": "PFM 1:46.10, posizione 30 su 31 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine -10); 18 mesi alla fine del periodo.",
    "pass": "",
    "fine": "2028-06-29"
   },
@@ -3409,7 +3409,7 @@
    "rank": 19,
    "margine": 1,
    "stato": "Stima da punteggi",
-   "nota": "PFM 1.88, posizione 19 su 27 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine +1); 19 mesi alla fine del periodo. Nel db ci sono solo 27 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
+   "nota": "PFM 1.88, posizione 19 su 27 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine +1); 18 mesi alla fine del periodo. Nel db ci sono solo 27 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
    "pass": "",
    "fine": "2028-06-29"
   },
@@ -3424,7 +3424,7 @@
    "rank": 31,
    "margine": -11,
    "stato": "Stima da punteggi",
-   "nota": "PFM 1:46.44, posizione 31 su 31 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine -11); 19 mesi alla fine del periodo.",
+   "nota": "PFM 1:46.44, posizione 31 su 31 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine -11); 18 mesi alla fine del periodo.",
    "pass": "",
    "fine": "2028-06-29"
   },
@@ -3439,7 +3439,7 @@
    "rank": 10,
    "margine": 25,
    "stato": "Stima da punteggi",
-   "nota": "PFM 2:28.02, posizione 10 su 13 in classifica per questa prova; posti decisi dal ranking 35 su 70 (margine +25); 19 mesi alla fine del periodo. Nel db ci sono solo 13 atleti con punteggio per questa prova (posti da ranking: 35): stima prudente, migliora quando si aggiungono i risultati.",
+   "nota": "PFM 2:28.02, posizione 10 su 13 in classifica per questa prova; posti decisi dal ranking 35 su 70 (margine +25); 18 mesi alla fine del periodo. Nel db ci sono solo 13 atleti con punteggio per questa prova (posti da ranking: 35): stima prudente, migliora quando si aggiungono i risultati.",
    "pass": "",
    "fine": "2028-06-29"
   },
@@ -3454,7 +3454,7 @@
    "rank": 17,
    "margine": 3,
    "stato": "Stima da punteggi",
-   "nota": "PFM 12.90, posizione 17 su 23 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine +3); 19 mesi alla fine del periodo. Nel db ci sono solo 23 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
+   "nota": "PFM 12.90, posizione 17 su 23 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine +3); 18 mesi alla fine del periodo. Nel db ci sono solo 23 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
    "pass": "",
    "fine": "2028-06-29"
   },
@@ -3469,7 +3469,7 @@
    "rank": 15,
    "margine": 5,
    "stato": "Stima da punteggi",
-   "nota": "PFM 15:40.65, posizione 15 su 20 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine +5); 19 mesi alla fine del periodo. Nel db ci sono solo 20 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
+   "nota": "PFM 15:40.65, posizione 15 su 20 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine +5); 18 mesi alla fine del periodo. Nel db ci sono solo 20 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
    "pass": "",
    "fine": "2028-06-29"
   },
@@ -3484,7 +3484,7 @@
    "rank": 20,
    "margine": 0,
    "stato": "Stima da punteggi",
-   "nota": "PFM 1:58.42, posizione 20 su 27 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine +0); 19 mesi alla fine del periodo. Nel db ci sono solo 27 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
+   "nota": "PFM 1:58.42, posizione 20 su 27 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine +0); 18 mesi alla fine del periodo. Nel db ci sono solo 27 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
    "pass": "",
    "fine": "2028-06-29"
   },
@@ -3499,7 +3499,7 @@
    "rank": 21,
    "margine": -1,
    "stato": "Stima da punteggi",
-   "nota": "PFM 58.91, posizione 21 su 28 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine -1); 19 mesi alla fine del periodo. Nel db ci sono solo 28 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
+   "nota": "PFM 58.91, posizione 21 su 28 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine -1); 18 mesi alla fine del periodo. Nel db ci sono solo 28 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
    "pass": "",
    "fine": "2028-06-29"
   },
@@ -3514,7 +3514,7 @@
    "rank": 13,
    "margine": 7,
    "stato": "Stima da punteggi",
-   "nota": "PFM 32:00.06, posizione 13 su 16 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine +7); 19 mesi alla fine del periodo. Nel db ci sono solo 16 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
+   "nota": "PFM 32:00.06, posizione 13 su 16 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine +7); 18 mesi alla fine del periodo. Nel db ci sono solo 16 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
    "pass": "",
    "fine": "2028-06-29"
   },
@@ -3529,7 +3529,7 @@
    "rank": 22,
    "margine": -2,
    "stato": "Stima da punteggi",
-   "nota": "PFM 77.56, posizione 22 su 28 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine -2); 19 mesi alla fine del periodo. Nel db ci sono solo 28 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
+   "nota": "PFM 77.56, posizione 22 su 28 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine -2); 18 mesi alla fine del periodo. Nel db ci sono solo 28 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
    "pass": "",
    "fine": "2028-06-29"
   },
@@ -3544,7 +3544,7 @@
    "rank": 22,
    "margine": -2,
    "stato": "Stima da punteggi",
-   "nota": "PFM 4.45, posizione 22 su 28 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine -2); 19 mesi alla fine del periodo. Nel db ci sono solo 28 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
+   "nota": "PFM 4.45, posizione 22 su 28 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine -2); 18 mesi alla fine del periodo. Nel db ci sono solo 28 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
    "pass": "",
    "fine": "2028-06-29"
   },
@@ -3559,7 +3559,7 @@
    "rank": 22,
    "margine": -2,
    "stato": "Stima da punteggi",
-   "nota": "PFM 51.42, posizione 22 su 27 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine -2); 19 mesi alla fine del periodo. Nel db ci sono solo 27 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
+   "nota": "PFM 51.42, posizione 22 su 27 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine -2); 18 mesi alla fine del periodo. Nel db ci sono solo 27 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
    "pass": "",
    "fine": "2028-06-29"
   },
@@ -3574,7 +3574,7 @@
    "rank": 19,
    "margine": 1,
    "stato": "Stima da punteggi",
-   "nota": "PFM 12.93, posizione 19 su 23 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine +1); 19 mesi alla fine del periodo. Nel db ci sono solo 23 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
+   "nota": "PFM 12.93, posizione 19 su 23 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine +1); 18 mesi alla fine del periodo. Nel db ci sono solo 23 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
    "pass": "",
    "fine": "2028-06-29"
   },
@@ -3589,7 +3589,7 @@
    "rank": 19,
    "margine": 1,
    "stato": "Stima da punteggi",
-   "nota": "PFM 1:35.36, posizione 19 su 23 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine +1); 19 mesi alla fine del periodo. Nel db ci sono solo 23 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
+   "nota": "PFM 1:35.36, posizione 19 su 23 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine +1); 18 mesi alla fine del periodo. Nel db ci sono solo 23 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
    "pass": "",
    "fine": "2028-06-29"
   },
@@ -3604,7 +3604,7 @@
    "rank": 23,
    "margine": -3,
    "stato": "Stima da punteggi",
-   "nota": "PFM 4.45, posizione 23 su 28 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine -3); 19 mesi alla fine del periodo. Nel db ci sono solo 28 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
+   "nota": "PFM 4.45, posizione 23 su 28 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine -3); 18 mesi alla fine del periodo. Nel db ci sono solo 28 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
    "pass": "",
    "fine": "2028-06-29"
   },
@@ -3619,7 +3619,7 @@
    "rank": 23,
    "margine": -3,
    "stato": "Stima da punteggi",
-   "nota": "PFM 76.56, posizione 23 su 28 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine -3); 19 mesi alla fine del periodo. Nel db ci sono solo 28 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
+   "nota": "PFM 76.56, posizione 23 su 28 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine -3); 18 mesi alla fine del periodo. Nel db ci sono solo 28 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
    "pass": "",
    "fine": "2028-06-29"
   },
@@ -3634,7 +3634,7 @@
    "rank": 24,
    "margine": -4,
    "stato": "Stima da punteggi",
-   "nota": "PFM 45.32, posizione 24 su 29 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine -4); 19 mesi alla fine del periodo. Nel db ci sono solo 29 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
+   "nota": "PFM 45.32, posizione 24 su 29 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine -4); 18 mesi alla fine del periodo. Nel db ci sono solo 29 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
    "pass": "",
    "fine": "2028-06-29"
   },
@@ -3649,7 +3649,7 @@
    "rank": 21,
    "margine": -1,
    "stato": "Stima da punteggi",
-   "nota": "PFM 49.83, posizione 21 su 25 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine -1); 19 mesi alla fine del periodo. Nel db ci sono solo 25 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
+   "nota": "PFM 49.83, posizione 21 su 25 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine -1); 18 mesi alla fine del periodo. Nel db ci sono solo 25 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
    "pass": "",
    "fine": "2028-06-29"
   },
@@ -3664,7 +3664,7 @@
    "rank": 5,
    "margine": 15,
    "stato": "Stima da punteggi",
-   "nota": "PFM 23.70, posizione 5 su 5 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine +15); 19 mesi alla fine del periodo. Nel db ci sono solo 5 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
+   "nota": "PFM 23.70, posizione 5 su 5 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine +15); 18 mesi alla fine del periodo. Nel db ci sono solo 5 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
    "pass": "",
    "fine": "2028-06-29"
   },
@@ -3679,7 +3679,7 @@
    "rank": 14,
    "margine": 6,
    "stato": "Stima da punteggi",
-   "nota": "PFM 32:01.42, posizione 14 su 16 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine +6); 19 mesi alla fine del periodo. Nel db ci sono solo 16 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
+   "nota": "PFM 32:01.42, posizione 14 su 16 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine +6); 18 mesi alla fine del periodo. Nel db ci sono solo 16 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
    "pass": "",
    "fine": "2028-06-29"
   },
@@ -3694,7 +3694,7 @@
    "rank": 10,
    "margine": 25,
    "stato": "Stima da punteggi",
-   "nota": "PFM 2:11.45, posizione 10 su 11 in classifica per questa prova; posti decisi dal ranking 35 su 70 (margine +25); 19 mesi alla fine del periodo. Nel db ci sono solo 11 atleti con punteggio per questa prova (posti da ranking: 35): stima prudente, migliora quando si aggiungono i risultati.",
+   "nota": "PFM 2:11.45, posizione 10 su 11 in classifica per questa prova; posti decisi dal ranking 35 su 70 (margine +25); 18 mesi alla fine del periodo. Nel db ci sono solo 11 atleti con punteggio per questa prova (posti da ranking: 35): stima prudente, migliora quando si aggiungono i risultati.",
    "pass": "",
    "fine": "2028-06-29"
   },
@@ -3709,7 +3709,7 @@
    "rank": 22,
    "margine": -2,
    "stato": "Stima da punteggi",
-   "nota": "PFM 50.12, posizione 22 su 25 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine -2); 19 mesi alla fine del periodo. Nel db ci sono solo 25 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
+   "nota": "PFM 50.12, posizione 22 su 25 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine -2); 18 mesi alla fine del periodo. Nel db ci sono solo 25 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
    "pass": "",
    "fine": "2028-06-29"
   },
@@ -3724,7 +3724,7 @@
    "rank": 22,
    "margine": -2,
    "stato": "Stima da punteggi",
-   "nota": "PFM 57.41, posizione 22 su 25 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine -2); 19 mesi alla fine del periodo. Nel db ci sono solo 25 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
+   "nota": "PFM 57.41, posizione 22 su 25 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine -2); 18 mesi alla fine del periodo. Nel db ci sono solo 25 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
    "pass": "",
    "fine": "2028-06-29"
   },
@@ -3739,7 +3739,7 @@
    "rank": 23,
    "margine": -3,
    "stato": "Stima da punteggi",
-   "nota": "PFM 59.52, posizione 23 su 25 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine -3); 19 mesi alla fine del periodo. Nel db ci sono solo 25 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
+   "nota": "PFM 59.52, posizione 23 su 25 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine -3); 18 mesi alla fine del periodo. Nel db ci sono solo 25 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
    "pass": "",
    "fine": "2028-06-29"
   },
@@ -3754,7 +3754,7 @@
    "rank": 25,
    "margine": -5,
    "stato": "Stima da punteggi",
-   "nota": "PFM 51.47, posizione 25 su 27 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine -5); 19 mesi alla fine del periodo. Nel db ci sono solo 27 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
+   "nota": "PFM 51.47, posizione 25 su 27 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine -5); 18 mesi alla fine del periodo. Nel db ci sono solo 27 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
    "pass": "",
    "fine": "2028-06-29"
   },
@@ -3769,7 +3769,7 @@
    "rank": 25,
    "margine": -5,
    "stato": "Stima da punteggi",
-   "nota": "PFM 13:33.30, posizione 25 su 27 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine -5); 19 mesi alla fine del periodo. Nel db ci sono solo 27 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
+   "nota": "PFM 13:33.30, posizione 25 su 27 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine -5); 18 mesi alla fine del periodo. Nel db ci sono solo 27 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
    "pass": "",
    "fine": "2028-06-29"
   },
@@ -3784,7 +3784,7 @@
    "rank": 25,
    "margine": -5,
    "stato": "Stima da punteggi",
-   "nota": "PFM 1.83, posizione 25 su 27 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine -5); 19 mesi alla fine del periodo. Nel db ci sono solo 27 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
+   "nota": "PFM 1.83, posizione 25 su 27 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine -5); 18 mesi alla fine del periodo. Nel db ci sono solo 27 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
    "pass": "",
    "fine": "2028-06-29"
   },
@@ -3799,7 +3799,7 @@
    "rank": 25,
    "margine": -5,
    "stato": "Stima da punteggi",
-   "nota": "PFM 8:33.25, posizione 25 su 27 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine -5); 19 mesi alla fine del periodo. Nel db ci sono solo 27 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
+   "nota": "PFM 8:33.25, posizione 25 su 27 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine -5); 18 mesi alla fine del periodo. Nel db ci sono solo 27 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
    "pass": "",
    "fine": "2028-06-29"
   },
@@ -3814,7 +3814,7 @@
    "rank": 26,
    "margine": -6,
    "stato": "Stima da punteggi",
-   "nota": "PFM 10.34, posizione 26 su 28 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine -6); 19 mesi alla fine del periodo. Nel db ci sono solo 28 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
+   "nota": "PFM 10.34, posizione 26 su 28 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine -6); 18 mesi alla fine del periodo. Nel db ci sono solo 28 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
    "pass": "",
    "fine": "2028-06-29"
   },
@@ -3829,7 +3829,7 @@
    "rank": 27,
    "margine": -7,
    "stato": "Stima da punteggi",
-   "nota": "PFM 11.37, posizione 27 su 29 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine -7); 19 mesi alla fine del periodo. Nel db ci sono solo 29 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
+   "nota": "PFM 11.37, posizione 27 su 29 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine -7); 18 mesi alla fine del periodo. Nel db ci sono solo 29 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
    "pass": "",
    "fine": "2028-06-29"
   },
@@ -3844,7 +3844,7 @@
    "rank": 11,
    "margine": 24,
    "stato": "Stima da punteggi",
-   "nota": "PFM 2:14.33, posizione 11 su 11 in classifica per questa prova; posti decisi dal ranking 35 su 70 (margine +24); 19 mesi alla fine del periodo. Nel db ci sono solo 11 atleti con punteggio per questa prova (posti da ranking: 35): stima prudente, migliora quando si aggiungono i risultati.",
+   "nota": "PFM 2:14.33, posizione 11 su 11 in classifica per questa prova; posti decisi dal ranking 35 su 70 (margine +24); 18 mesi alla fine del periodo. Nel db ci sono solo 11 atleti con punteggio per questa prova (posti da ranking: 35): stima prudente, migliora quando si aggiungono i risultati.",
    "pass": "",
    "fine": "2028-06-29"
   },
@@ -3859,7 +3859,7 @@
    "rank": 21,
    "margine": -1,
    "stato": "Stima da punteggi",
-   "nota": "PFM 23.27, posizione 21 su 22 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine -1); 19 mesi alla fine del periodo. Nel db ci sono solo 22 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
+   "nota": "PFM 23.27, posizione 21 su 22 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine -1); 18 mesi alla fine del periodo. Nel db ci sono solo 22 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
    "pass": "",
    "fine": "2028-06-29"
   },
@@ -3874,7 +3874,7 @@
    "rank": 22,
    "margine": -2,
    "stato": "Stima da punteggi",
-   "nota": "PFM 15.69, posizione 22 su 23 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine -2); 19 mesi alla fine del periodo. Nel db ci sono solo 23 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
+   "nota": "PFM 15.69, posizione 22 su 23 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine -2); 18 mesi alla fine del periodo. Nel db ci sono solo 23 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
    "pass": "",
    "fine": "2028-06-29"
   },
@@ -3889,7 +3889,7 @@
    "rank": 23,
    "margine": -3,
    "stato": "Stima da punteggi",
-   "nota": "PFM 55.50, posizione 23 su 24 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine -3); 19 mesi alla fine del periodo. Nel db ci sono solo 24 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
+   "nota": "PFM 55.50, posizione 23 su 24 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine -3); 18 mesi alla fine del periodo. Nel db ci sono solo 24 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
    "pass": "",
    "fine": "2028-06-29"
   },
@@ -3904,7 +3904,7 @@
    "rank": 23,
    "margine": -3,
    "stato": "Stima da punteggi",
-   "nota": "PFM 13.48, posizione 23 su 24 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine -3); 19 mesi alla fine del periodo. Nel db ci sono solo 24 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
+   "nota": "PFM 13.48, posizione 23 su 24 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine -3); 18 mesi alla fine del periodo. Nel db ci sono solo 24 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
    "pass": "",
    "fine": "2028-06-29"
   },
@@ -3919,7 +3919,7 @@
    "rank": 24,
    "margine": -4,
    "stato": "Stima da punteggi",
-   "nota": "PFM 50.41, posizione 24 su 25 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine -4); 19 mesi alla fine del periodo. Nel db ci sono solo 25 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
+   "nota": "PFM 50.41, posizione 24 su 25 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine -4); 18 mesi alla fine del periodo. Nel db ci sono solo 25 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
    "pass": "",
    "fine": "2028-06-29"
   },
@@ -3934,7 +3934,7 @@
    "rank": 25,
    "margine": -5,
    "stato": "Stima da punteggi",
-   "nota": "PFM 2.18, posizione 25 su 26 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine -5); 19 mesi alla fine del periodo. Nel db ci sono solo 26 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
+   "nota": "PFM 2.18, posizione 25 su 26 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine -5); 18 mesi alla fine del periodo. Nel db ci sono solo 26 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
    "pass": "",
    "fine": "2028-06-29"
   },
@@ -3949,7 +3949,7 @@
    "rank": 13,
    "margine": 22,
    "stato": "Stima da punteggi",
-   "nota": "PFM 2:33.02, posizione 13 su 13 in classifica per questa prova; posti decisi dal ranking 35 su 70 (margine +22); 19 mesi alla fine del periodo. Nel db ci sono solo 13 atleti con punteggio per questa prova (posti da ranking: 35): stima prudente, migliora quando si aggiungono i risultati.",
+   "nota": "PFM 2:33.02, posizione 13 su 13 in classifica per questa prova; posti decisi dal ranking 35 su 70 (margine +22); 18 mesi alla fine del periodo. Nel db ci sono solo 13 atleti con punteggio per questa prova (posti da ranking: 35): stima prudente, migliora quando si aggiungono i risultati.",
    "pass": "",
    "fine": "2028-06-29"
   },
@@ -3964,7 +3964,7 @@
    "rank": 25,
    "margine": -5,
    "stato": "Stima da punteggi",
-   "nota": "PFM 5.55, posizione 25 su 26 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine -5); 19 mesi alla fine del periodo. Nel db ci sono solo 26 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
+   "nota": "PFM 5.55, posizione 25 su 26 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine -5); 18 mesi alla fine del periodo. Nel db ci sono solo 26 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
    "pass": "",
    "fine": "2028-06-29"
   },
@@ -3979,7 +3979,7 @@
    "rank": 25,
    "margine": -5,
    "stato": "Stima da punteggi",
-   "nota": "PFM 3:38.15, posizione 25 su 26 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine -5); 19 mesi alla fine del periodo. Nel db ci sono solo 26 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
+   "nota": "PFM 3:38.15, posizione 25 su 26 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine -5); 18 mesi alla fine del periodo. Nel db ci sono solo 26 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
    "pass": "",
    "fine": "2028-06-29"
   },
@@ -3994,7 +3994,7 @@
    "rank": 26,
    "margine": -6,
    "stato": "Stima da punteggi",
-   "nota": "PFM 8:34.65, posizione 26 su 27 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine -6); 19 mesi alla fine del periodo. Nel db ci sono solo 27 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
+   "nota": "PFM 8:34.65, posizione 26 su 27 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine -6); 18 mesi alla fine del periodo. Nel db ci sono solo 27 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
    "pass": "",
    "fine": "2028-06-29"
   },
@@ -4009,7 +4009,7 @@
    "rank": 26,
    "margine": -6,
    "stato": "Stima da punteggi",
-   "nota": "PFM 13:39.79, posizione 26 su 27 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine -6); 19 mesi alla fine del periodo. Nel db ci sono solo 27 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
+   "nota": "PFM 13:39.79, posizione 26 su 27 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine -6); 18 mesi alla fine del periodo. Nel db ci sono solo 27 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
    "pass": "",
    "fine": "2028-06-29"
   },
@@ -4024,7 +4024,7 @@
    "rank": 27,
    "margine": -7,
    "stato": "Stima da punteggi",
-   "nota": "PFM 10.58, posizione 27 su 28 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine -7); 19 mesi alla fine del periodo. Nel db ci sono solo 28 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
+   "nota": "PFM 10.58, posizione 27 su 28 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine -7); 18 mesi alla fine del periodo. Nel db ci sono solo 28 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
    "pass": "",
    "fine": "2028-06-29"
   },
@@ -4039,7 +4039,7 @@
    "rank": 18,
    "margine": 2,
    "stato": "Stima da punteggi",
-   "nota": "PFM 1:29.14, posizione 18 su 18 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine +2); 19 mesi alla fine del periodo. Nel db ci sono solo 18 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
+   "nota": "PFM 1:29.14, posizione 18 su 18 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine +2); 18 mesi alla fine del periodo. Nel db ci sono solo 18 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
    "pass": "",
    "fine": "2028-06-29"
   },
@@ -4054,7 +4054,7 @@
    "rank": 19,
    "margine": 1,
    "stato": "Stima da punteggi",
-   "nota": "PFM 60.25, posizione 19 su 19 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine +1); 19 mesi alla fine del periodo. Nel db ci sono solo 19 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
+   "nota": "PFM 60.25, posizione 19 su 19 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine +1); 18 mesi alla fine del periodo. Nel db ci sono solo 19 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
    "pass": "",
    "fine": "2028-06-29"
   },
@@ -4069,7 +4069,7 @@
    "rank": 20,
    "margine": 0,
    "stato": "Stima da punteggi",
-   "nota": "PFM 15:49.11, posizione 20 su 20 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine +0); 19 mesi alla fine del periodo. Nel db ci sono solo 20 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
+   "nota": "PFM 15:49.11, posizione 20 su 20 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine +0); 18 mesi alla fine del periodo. Nel db ci sono solo 20 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
    "pass": "",
    "fine": "2028-06-29"
   },
@@ -4084,7 +4084,7 @@
    "rank": 20,
    "margine": 0,
    "stato": "Stima da punteggi",
-   "nota": "PFM 29:33.43, posizione 20 su 20 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine +0); 19 mesi alla fine del periodo. Nel db ci sono solo 20 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
+   "nota": "PFM 29:33.43, posizione 20 su 20 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine +0); 18 mesi alla fine del periodo. Nel db ci sono solo 20 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
    "pass": "",
    "fine": "2028-06-29"
   },
@@ -4099,7 +4099,7 @@
    "rank": 21,
    "margine": -1,
    "stato": "Stima da punteggi",
-   "nota": "PFM 71.83, posizione 21 su 21 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine -1); 19 mesi alla fine del periodo. Nel db ci sono solo 21 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
+   "nota": "PFM 71.83, posizione 21 su 21 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine -1); 18 mesi alla fine del periodo. Nel db ci sono solo 21 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
    "pass": "",
    "fine": "2028-06-29"
   },
@@ -4114,7 +4114,7 @@
    "rank": 22,
    "margine": -2,
    "stato": "Stima da punteggi",
-   "nota": "PFM 10:18.90, posizione 22 su 22 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine -2); 19 mesi alla fine del periodo. Nel db ci sono solo 22 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
+   "nota": "PFM 10:18.90, posizione 22 su 22 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine -2); 18 mesi alla fine del periodo. Nel db ci sono solo 22 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
    "pass": "",
    "fine": "2028-06-29"
   },
@@ -4129,7 +4129,7 @@
    "rank": 23,
    "margine": -3,
    "stato": "Stima da punteggi",
-   "nota": "PFM 13.19, posizione 23 su 23 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine -3); 19 mesi alla fine del periodo. Nel db ci sono solo 23 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
+   "nota": "PFM 13.19, posizione 23 su 23 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine -3); 18 mesi alla fine del periodo. Nel db ci sono solo 23 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
    "pass": "",
    "fine": "2028-06-29"
   },
@@ -4144,7 +4144,7 @@
    "rank": 23,
    "margine": -3,
    "stato": "Stima da punteggi",
-   "nota": "PFM 15.49, posizione 23 su 23 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine -3); 19 mesi alla fine del periodo. Nel db ci sono solo 23 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
+   "nota": "PFM 15.49, posizione 23 su 23 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine -3); 18 mesi alla fine del periodo. Nel db ci sono solo 23 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
    "pass": "",
    "fine": "2028-06-29"
   },
@@ -4159,7 +4159,7 @@
    "rank": 24,
    "margine": -4,
    "stato": "Stima da punteggi",
-   "nota": "PFM 56.24, posizione 24 su 24 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine -4); 19 mesi alla fine del periodo. Nel db ci sono solo 24 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
+   "nota": "PFM 56.24, posizione 24 su 24 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine -4); 18 mesi alla fine del periodo. Nel db ci sono solo 24 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
    "pass": "",
    "fine": "2028-06-29"
   },
@@ -4174,7 +4174,7 @@
    "rank": 25,
    "margine": -5,
    "stato": "Stima da punteggi",
-   "nota": "PFM 55.77, posizione 25 su 25 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine -5); 19 mesi alla fine del periodo. Nel db ci sono solo 25 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
+   "nota": "PFM 55.77, posizione 25 su 25 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine -5); 18 mesi alla fine del periodo. Nel db ci sono solo 25 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
    "pass": "",
    "fine": "2028-06-29"
   },
@@ -4189,7 +4189,7 @@
    "rank": 25,
    "margine": -5,
    "stato": "Stima da punteggi",
-   "nota": "PFM 58.35, posizione 25 su 25 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine -5); 19 mesi alla fine del periodo. Nel db ci sono solo 25 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
+   "nota": "PFM 58.35, posizione 25 su 25 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine -5); 18 mesi alla fine del periodo. Nel db ci sono solo 25 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
    "pass": "",
    "fine": "2028-06-29"
   },
@@ -4204,7 +4204,7 @@
    "rank": 26,
    "margine": -6,
    "stato": "Stima da punteggi",
-   "nota": "PFM 3:39.01, posizione 26 su 26 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine -6); 19 mesi alla fine del periodo. Nel db ci sono solo 26 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
+   "nota": "PFM 3:39.01, posizione 26 su 26 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine -6); 18 mesi alla fine del periodo. Nel db ci sono solo 26 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
    "pass": "",
    "fine": "2028-06-29"
   },
@@ -4219,7 +4219,7 @@
    "rank": 27,
    "margine": -7,
    "stato": "Stima da punteggi",
-   "nota": "PFM 14.03, posizione 27 su 27 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine -7); 19 mesi alla fine del periodo. Nel db ci sono solo 27 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
+   "nota": "PFM 14.03, posizione 27 su 27 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine -7); 18 mesi alla fine del periodo. Nel db ci sono solo 27 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
    "pass": "",
    "fine": "2028-06-29"
   },
@@ -4234,7 +4234,7 @@
    "rank": 27,
    "margine": -7,
    "stato": "Stima da punteggi",
-   "nota": "PFM 13:41.30, posizione 27 su 27 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine -7); 19 mesi alla fine del periodo. Nel db ci sono solo 27 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
+   "nota": "PFM 13:41.30, posizione 27 su 27 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine -7); 18 mesi alla fine del periodo. Nel db ci sono solo 27 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
    "pass": "",
    "fine": "2028-06-29"
   },
@@ -4249,7 +4249,7 @@
    "rank": 27,
    "margine": -7,
    "stato": "Stima da punteggi",
-   "nota": "PFM 8:36.15, posizione 27 su 27 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine -7); 19 mesi alla fine del periodo. Nel db ci sono solo 27 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
+   "nota": "PFM 8:36.15, posizione 27 su 27 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine -7); 18 mesi alla fine del periodo. Nel db ci sono solo 27 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
    "pass": "",
    "fine": "2028-06-29"
   },
@@ -4264,7 +4264,7 @@
    "rank": 28,
    "margine": -8,
    "stato": "Stima da punteggi",
-   "nota": "PFM 4.25, posizione 28 su 28 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine -8); 19 mesi alla fine del periodo. Nel db ci sono solo 28 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
+   "nota": "PFM 4.25, posizione 28 su 28 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine -8); 18 mesi alla fine del periodo. Nel db ci sono solo 28 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
    "pass": "",
    "fine": "2028-06-29"
   },
@@ -4279,7 +4279,7 @@
    "rank": 29,
    "margine": -9,
    "stato": "Stima da punteggi",
-   "nota": "PFM 46.23, posizione 29 su 29 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine -9); 19 mesi alla fine del periodo. Nel db ci sono solo 29 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
+   "nota": "PFM 46.23, posizione 29 su 29 in classifica per questa prova; posti decisi dal ranking 20 su 40 (margine -9); 18 mesi alla fine del periodo. Nel db ci sono solo 29 atleti con punteggio per questa prova (posti da ranking: 20): stima prudente, migliora quando si aggiungono i risultati.",
    "pass": "",
    "fine": "2028-06-29"
   },
@@ -5849,12 +5849,12 @@
    "nome": "Piergiorgio BUCCI",
    "tipo": "Atleta",
    "livello": "Possibile",
-   "p": 46.9,
+   "p": 43.0,
    "via": "Ranking da punteggi Athletes",
-   "rank": 15,
-   "margine": 45,
+   "rank": 19,
+   "margine": 41,
    "stato": "Stima da punteggi",
-   "nota": "25.7 pt, posizione 15 su 36 in classifica per questa prova; posti decisi dal ranking 60 su 75 (margine +45); 14 mesi alla fine del periodo. Nel db ci sono solo 36 atleti con punteggio per questa prova (posti da ranking: 60): stima prudente, migliora quando si aggiungono i risultati.",
+   "nota": "25.7 pt, posizione 19 su 37 in classifica per questa prova; posti decisi dal ranking 60 su 75 (margine +41); 14 mesi alla fine del periodo. Nel db ci sono solo 37 atleti con punteggio per questa prova (posti da ranking: 60): stima prudente, migliora quando si aggiungono i risultati.",
    "pass": "",
    "fine": "2028-02-08"
   },
@@ -5890,21 +5890,6 @@
   },
   {
    "sport": "Equestrian",
-   "disciplina": "Jumping Individual",
-   "nome": "Giulia MARTINENGO MARQUET",
-   "tipo": "Atleta",
-   "livello": "Remoto",
-   "p": 17.3,
-   "via": "Ranking da punteggi Athletes",
-   "rank": 34,
-   "margine": 26,
-   "stato": "Stima da punteggi",
-   "nota": "4.7 pt, posizione 34 su 36 in classifica per questa prova; posti decisi dal ranking 60 su 75 (margine +26); 14 mesi alla fine del periodo. Nel db ci sono solo 36 atleti con punteggio per questa prova (posti da ranking: 60): stima prudente, migliora quando si aggiungono i risultati.",
-   "pass": "",
-   "fine": "2028-02-08"
-  },
-  {
-   "sport": "Equestrian",
    "disciplina": "Eventing Individual",
    "nome": "Andrea CINCINNATI",
    "tipo": "Atleta",
@@ -5915,6 +5900,21 @@
    "margine": 32,
    "stato": "Stima da punteggi",
    "nota": "0.7 pt, posizione 28 su 29 in classifica per questa prova; posti decisi dal ranking 60 su 75 (margine +32); 14 mesi alla fine del periodo. Nel db ci sono solo 29 atleti con punteggio per questa prova (posti da ranking: 60): stima prudente, migliora quando si aggiungono i risultati.",
+   "pass": "",
+   "fine": "2028-02-08"
+  },
+  {
+   "sport": "Equestrian",
+   "disciplina": "Jumping Individual",
+   "nome": "Giulia MARTINENGO MARQUET",
+   "tipo": "Atleta",
+   "livello": "Remoto",
+   "p": 13.9,
+   "via": "Ranking da punteggi Athletes",
+   "rank": 36,
+   "margine": 24,
+   "stato": "Stima da punteggi",
+   "nota": "4.7 pt, posizione 36 su 37 in classifica per questa prova; posti decisi dal ranking 60 su 75 (margine +24); 14 mesi alla fine del periodo. Nel db ci sono solo 37 atleti con punteggio per questa prova (posti da ranking: 60): stima prudente, migliora quando si aggiungono i risultati.",
    "pass": "",
    "fine": "2028-02-08"
   },
@@ -5954,12 +5954,12 @@
    "nome": "Riccardo PISANI",
    "tipo": "Atleta",
    "livello": "Remoto",
-   "p": 10.0,
+   "p": 9.9,
    "via": "Ranking da punteggi Athletes",
-   "rank": 36,
-   "margine": 24,
+   "rank": 37,
+   "margine": 23,
    "stato": "Stima da punteggi",
-   "nota": "2.4 pt, posizione 36 su 36 in classifica per questa prova; posti decisi dal ranking 60 su 75 (margine +24); 14 mesi alla fine del periodo. Nel db ci sono solo 36 atleti con punteggio per questa prova (posti da ranking: 60): stima prudente, migliora quando si aggiungono i risultati.",
+   "nota": "2.4 pt, posizione 37 su 37 in classifica per questa prova; posti decisi dal ranking 60 su 75 (margine +23); 14 mesi alla fine del periodo. Nel db ci sono solo 37 atleti con punteggio per questa prova (posti da ranking: 60): stima prudente, migliora quando si aggiungono i risultati.",
    "pass": "",
    "fine": "2028-02-08"
   },
@@ -6164,7 +6164,7 @@
    "nome": "Arianna ERRIGO [L] ²ˣʷᶜ",
    "tipo": "Atleta",
    "livello": "Probabile",
-   "p": 89.6,
+   "p": 89.7,
    "via": "Ranking da punteggi Athletes",
    "rank": 4,
    "margine": 20,
@@ -6284,7 +6284,7 @@
    "nome": "Tommaso MARINI [R]",
    "tipo": "Atleta",
    "livello": "Probabile",
-   "p": 83.6,
+   "p": 83.7,
    "via": "Ranking da punteggi Athletes",
    "rank": 9,
    "margine": 15,
@@ -7274,7 +7274,7 @@
    "nome": "ACCOGLI Valerio",
    "tipo": "Atleta",
    "livello": "Probabile",
-   "p": 87.9,
+   "p": 88.0,
    "via": "Qualificazione diretta (ranking olimpico)",
    "rank": 21.0,
    "margine": 7.0,
@@ -8414,7 +8414,7 @@
    "nome": "Andrea FILADELLI",
    "tipo": "Atleta",
    "livello": "Probabile",
-   "p": 82.4,
+   "p": 82.5,
    "via": "Ranking da punteggi Athletes",
    "rank": 3,
    "margine": 4,
@@ -9644,7 +9644,7 @@
    "nome": "Diana BACOSI",
    "tipo": "Atleta",
    "livello": "Probabile",
-   "p": 77.9,
+   "p": 78.0,
    "via": "Ranking da punteggi Athletes",
    "rank": 9,
    "margine": 8,
@@ -10649,7 +10649,7 @@
    "nome": "Camilla MORONI",
    "tipo": "Atleta",
    "livello": "Remoto",
-   "p": 27.4,
+   "p": 27.3,
    "via": "Ranking da punteggi Athletes",
    "rank": 12,
    "margine": -5,
@@ -14264,7 +14264,7 @@
    "nome": "Nikoloz KAKHELASHVILI",
    "tipo": "Atleta",
    "livello": "Fuori",
-   "p": 4.8,
+   "p": 4.7,
    "via": "Ranking da punteggi Athletes",
    "rank": 25,
    "margine": -15,

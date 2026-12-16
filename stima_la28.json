@@ -1,5 +1,5 @@
 {
- "aggiornato": "2026-12-15 05:45 UTC",
+ "aggiornato": "2026-12-16 05:45 UTC",
  "totali": {
   "Certo": 5,
   "Probabile": 93,
@@ -1604,7 +1604,7 @@
    "nome": "Giulia PEROTTI",
    "tipo": "Atleta",
    "livello": "Probabile",
-   "p": 86.1,
+   "p": 86.2,
    "via": "Ranking da punteggi Athletes",
    "rank": 5,
    "margine": 12,
@@ -1619,7 +1619,7 @@
    "nome": "Manila ESPOSITO",
    "tipo": "Atleta",
    "livello": "Probabile",
-   "p": 86.1,
+   "p": 86.2,
    "via": "Ranking da punteggi Athletes",
    "rank": 5,
    "margine": 12,
@@ -2729,7 +2729,7 @@
    "nome": "Enrica PICCOLI/Sarah Maria RIZEA",
    "tipo": "Squadra",
    "livello": "Remoto",
-   "p": 32.3,
+   "p": 32.2,
    "via": "Ranking da punteggi Athletes",
    "rank": 19,
    "margine": -6,
@@ -3359,7 +3359,7 @@
    "nome": "Alberto NONINO",
    "tipo": "Atleta",
    "livello": "Possibile",
-   "p": 35.3,
+   "p": 35.2,
    "via": "Ranking da punteggi Athletes",
    "rank": 30,
    "margine": -10,
@@ -3374,7 +3374,7 @@
    "nome": "Filippo DEZZA",
    "tipo": "Atleta",
    "livello": "Possibile",
-   "p": 35.3,
+   "p": 35.2,
    "via": "Ranking da punteggi Athletes",
    "rank": 30,
    "margine": -10,
@@ -3389,7 +3389,7 @@
    "nome": "Giovanni LAZZARO",
    "tipo": "Atleta",
    "livello": "Possibile",
-   "p": 35.3,
+   "p": 35.2,
    "via": "Ranking da punteggi Athletes",
    "rank": 30,
    "margine": -10,
@@ -4564,7 +4564,7 @@
    "rank": 21,
    "margine": 11,
    "stato": "Stima da punteggi",
-   "nota": "9.19 WON, posizione 21 su 27 in classifica per questa prova; posti decisi dal ranking 32 su 35 (margine +11); 17 mesi alla fine del periodo. Nel db ci sono solo 27 atleti con punteggio per questa prova (posti da ranking: 32): stima prudente, migliora quando si aggiungono i risultati.",
+   "nota": "9.19 WON, posizione 21 su 27 in classifica per questa prova; posti decisi dal ranking 32 su 35 (margine +11); 16 mesi alla fine del periodo. Nel db ci sono solo 27 atleti con punteggio per questa prova (posti da ranking: 32): stima prudente, migliora quando si aggiungono i risultati.",
    "pass": "",
    "fine": "2028-04-30"
   },
@@ -4579,7 +4579,7 @@
    "rank": 25,
    "margine": 7,
    "stato": "Stima da punteggi",
-   "nota": "10.24 WON, posizione 25 su 32 in classifica per questa prova; posti decisi dal ranking 32 su 35 (margine +7); 17 mesi alla fine del periodo. Nel db ci sono solo 32 atleti con punteggio per questa prova (posti da ranking: 32): stima prudente, migliora quando si aggiungono i risultati.",
+   "nota": "10.24 WON, posizione 25 su 32 in classifica per questa prova; posti decisi dal ranking 32 su 35 (margine +7); 16 mesi alla fine del periodo. Nel db ci sono solo 32 atleti con punteggio per questa prova (posti da ranking: 32): stima prudente, migliora quando si aggiungono i risultati.",
    "pass": "",
    "fine": "2028-04-30"
   },
@@ -4594,7 +4594,7 @@
    "rank": 21,
    "margine": -7,
    "stato": "Stima da punteggi",
-   "nota": "5.95 pt, posizione 21 su 26 in classifica per questa prova; posti decisi dal ranking 14 su 16 (margine -7); 17 mesi alla fine del periodo.",
+   "nota": "5.95 pt, posizione 21 su 26 in classifica per questa prova; posti decisi dal ranking 14 su 16 (margine -7); 16 mesi alla fine del periodo.",
    "pass": "",
    "fine": "2028-04-30"
   },
@@ -4609,7 +4609,7 @@
    "rank": 28,
    "margine": 4,
    "stato": "Stima da punteggi",
-   "nota": "7.03 WON, posizione 28 su 32 in classifica per questa prova; posti decisi dal ranking 32 su 35 (margine +4); 17 mesi alla fine del periodo. Nel db ci sono solo 32 atleti con punteggio per questa prova (posti da ranking: 32): stima prudente, migliora quando si aggiungono i risultati.",
+   "nota": "7.03 WON, posizione 28 su 32 in classifica per questa prova; posti decisi dal ranking 32 su 35 (margine +4); 16 mesi alla fine del periodo. Nel db ci sono solo 32 atleti con punteggio per questa prova (posti da ranking: 32): stima prudente, migliora quando si aggiungono i risultati.",
    "pass": "",
    "fine": "2028-04-30"
   },
@@ -4624,7 +4624,7 @@
    "rank": 27,
    "margine": 5,
    "stato": "Stima da punteggi",
-   "nota": "1.16 WON, posizione 27 su 27 in classifica per questa prova; posti decisi dal ranking 32 su 35 (margine +5); 17 mesi alla fine del periodo. Nel db ci sono solo 27 atleti con punteggio per questa prova (posti da ranking: 32): stima prudente, migliora quando si aggiungono i risultati.",
+   "nota": "1.16 WON, posizione 27 su 27 in classifica per questa prova; posti decisi dal ranking 32 su 35 (margine +5); 16 mesi alla fine del periodo. Nel db ci sono solo 27 atleti con punteggio per questa prova (posti da ranking: 32): stima prudente, migliora quando si aggiungono i risultati.",
    "pass": "",
    "fine": "2028-04-30"
   },
@@ -4684,7 +4684,7 @@
    "rank": 4,
    "margine": -2,
    "stato": "Stima da punteggi",
-   "nota": "49.8 pt, posizione 4 su 22 in classifica per questa prova; posti decisi dal ranking 2 su 6 (margine -2); 16 mesi alla fine del periodo.",
+   "nota": "49.8 pt, posizione 4 su 22 in classifica per questa prova; posti decisi dal ranking 2 su 6 (margine -2); 15 mesi alla fine del periodo.",
    "pass": "",
    "fine": "2028-03-31"
   },
@@ -4769,7 +4769,7 @@
    "nome": "Cottafava / Dal Corso",
    "tipo": "Squadra",
    "livello": "Probabile",
-   "p": 94.9,
+   "p": 95.0,
    "via": "Ranking olimpico",
    "rank": 12.0,
    "margine": 7.0,
@@ -4784,7 +4784,7 @@
    "nome": "Scampoli / Bianchi",
    "tipo": "Squadra",
    "livello": "Probabile",
-   "p": 92.6,
+   "p": 92.7,
    "via": "Ranking olimpico",
    "rank": 15.0,
    "margine": 7.0,
@@ -5194,7 +5194,7 @@
    "rank": 6.0,
    "margine": 10.0,
    "stato": "Qualificato",
-   "nota": "ranking 6, ultimo posto utile 16: margine +10; 19 mesi alla fine del periodo",
+   "nota": "ranking 6, ultimo posto utile 16: margine +10; 18 mesi alla fine del periodo",
    "pass": "",
    "fine": "2028-06-30"
   },
@@ -5209,7 +5209,7 @@
    "rank": 1.0,
    "margine": 7.0,
    "stato": "Qualificato",
-   "nota": "ranking 1, ultimo posto utile 8: margine +7; 19 mesi alla fine del periodo",
+   "nota": "ranking 1, ultimo posto utile 8: margine +7; 18 mesi alla fine del periodo",
    "pass": "",
    "fine": "2028-06-30"
   },
@@ -5224,7 +5224,7 @@
    "rank": 4.0,
    "margine": 5.0,
    "stato": "Qualificato",
-   "nota": "ranking 4, ultimo posto utile 9: margine +5; 19 mesi alla fine del periodo",
+   "nota": "ranking 4, ultimo posto utile 9: margine +5; 18 mesi alla fine del periodo",
    "pass": "",
    "fine": "2028-06-30"
   },
@@ -5239,7 +5239,7 @@
    "rank": 4.0,
    "margine": 4.0,
    "stato": "Qualificato",
-   "nota": "ranking 4, ultimo posto utile 8: margine +4; 19 mesi alla fine del periodo",
+   "nota": "ranking 4, ultimo posto utile 8: margine +4; 18 mesi alla fine del periodo",
    "pass": "",
    "fine": "2028-06-30"
   },
@@ -5254,7 +5254,7 @@
    "rank": 15.0,
    "margine": 0.0,
    "stato": "Qualificato",
-   "nota": "ranking 15, ultimo posto utile 15: margine +0; 19 mesi alla fine del periodo",
+   "nota": "ranking 15, ultimo posto utile 15: margine +0; 18 mesi alla fine del periodo",
    "pass": "",
    "fine": "2028-06-30"
   },
@@ -5269,7 +5269,7 @@
    "rank": 4.0,
    "margine": 2.0,
    "stato": "Qualificato",
-   "nota": "ranking 4, ultimo posto utile 6: margine +2; 19 mesi alla fine del periodo",
+   "nota": "ranking 4, ultimo posto utile 6: margine +2; 18 mesi alla fine del periodo",
    "pass": "",
    "fine": "2028-06-30"
   },
@@ -5284,7 +5284,7 @@
    "rank": 11.0,
    "margine": 0.0,
    "stato": "Qualificato",
-   "nota": "ranking 11, ultimo posto utile 11: margine +0; 19 mesi alla fine del periodo",
+   "nota": "ranking 11, ultimo posto utile 11: margine +0; 18 mesi alla fine del periodo",
    "pass": "",
    "fine": "2028-06-30"
   },
@@ -5299,7 +5299,7 @@
    "rank": 12.0,
    "margine": 4.0,
    "stato": "Riserva",
-   "nota": "riserva: ranking 12, ultimo posto utile 16 (margine +4); 19 mesi alla fine del periodo",
+   "nota": "riserva: ranking 12, ultimo posto utile 16 (margine +4); 18 mesi alla fine del periodo",
    "pass": "",
    "fine": "2028-06-30"
   },
@@ -5329,7 +5329,7 @@
    "rank": 35.0,
    "margine": -28.0,
    "stato": "Riserva",
-   "nota": "riserva: ranking 35, ultimo posto utile 7 (margine -28); 19 mesi alla fine del periodo",
+   "nota": "riserva: ranking 35, ultimo posto utile 7 (margine -28); 18 mesi alla fine del periodo",
    "pass": "",
    "fine": "2028-06-30"
   },
@@ -5344,7 +5344,7 @@
    "rank": 13.0,
    "margine": -7.0,
    "stato": "Riserva",
-   "nota": "riserva: ranking 13, ultimo posto utile 6 (margine -7); 19 mesi alla fine del periodo",
+   "nota": "riserva: ranking 13, ultimo posto utile 6 (margine -7); 18 mesi alla fine del periodo",
    "pass": "",
    "fine": "2028-06-30"
   },
@@ -5404,7 +5404,7 @@
    "rank": 6.0,
    "margine": 11.0,
    "stato": "Qualificato",
-   "nota": "ranking 6, ultimo posto utile 17: margine +11; 19 mesi alla fine del periodo",
+   "nota": "ranking 6, ultimo posto utile 17: margine +11; 18 mesi alla fine del periodo",
    "pass": "",
    "fine": "2028-06-30"
   },
@@ -5419,7 +5419,7 @@
    "rank": 2.0,
    "margine": 6.0,
    "stato": "Qualificato",
-   "nota": "ranking 2, ultimo posto utile 8: margine +6; 19 mesi alla fine del periodo; candidati (i punti UCI sono della nazione, formazione non determinabile): Elisa BALSAMO, Vittoria GUAZZINI, Chiara CONSONNI, Martina FIDANZA",
+   "nota": "ranking 2, ultimo posto utile 8: margine +6; 18 mesi alla fine del periodo; candidati (i punti UCI sono della nazione, formazione non determinabile): Elisa BALSAMO, Vittoria GUAZZINI, Chiara CONSONNI, Martina FIDANZA",
    "pass": "",
    "fine": "2028-06-30"
   },
@@ -5434,7 +5434,7 @@
    "rank": 2.0,
    "margine": 6.0,
    "stato": "Qualificato",
-   "nota": "ranking 2, ultimo posto utile 8: margine +6; 19 mesi alla fine del periodo; candidati (i punti UCI sono della nazione, formazione non determinabile): Francesco LAMON, Filippo GANNA, Jonathan MILAN, Alessio MAGAGNOTTI",
+   "nota": "ranking 2, ultimo posto utile 8: margine +6; 18 mesi alla fine del periodo; candidati (i punti UCI sono della nazione, formazione non determinabile): Francesco LAMON, Filippo GANNA, Jonathan MILAN, Alessio MAGAGNOTTI",
    "pass": "",
    "fine": "2028-06-30"
   },
@@ -5449,7 +5449,7 @@
    "rank": 3.0,
    "margine": 16.0,
    "stato": "Qualificato",
-   "nota": "ranking 3, ultimo posto utile 19: margine +16; 19 mesi alla fine del periodo",
+   "nota": "ranking 3, ultimo posto utile 19: margine +16; 18 mesi alla fine del periodo",
    "pass": "",
    "fine": "2028-06-30"
   },
@@ -5464,7 +5464,7 @@
    "rank": 2.0,
    "margine": 17.0,
    "stato": "Qualificato",
-   "nota": "ranking 2, ultimo posto utile 19: margine +17; 19 mesi alla fine del periodo",
+   "nota": "ranking 2, ultimo posto utile 19: margine +17; 18 mesi alla fine del periodo",
    "pass": "",
    "fine": "2028-06-30"
   },
@@ -5479,7 +5479,7 @@
    "rank": 3.0,
    "margine": 16.0,
    "stato": "Qualificato",
-   "nota": "ranking 3, ultimo posto utile 19: margine +16; 19 mesi alla fine del periodo",
+   "nota": "ranking 3, ultimo posto utile 19: margine +16; 18 mesi alla fine del periodo",
    "pass": "",
    "fine": "2028-06-30"
   },
@@ -5494,7 +5494,7 @@
    "rank": 5.0,
    "margine": 14.0,
    "stato": "Qualificato",
-   "nota": "ranking 5, ultimo posto utile 19: margine +14; 19 mesi alla fine del periodo",
+   "nota": "ranking 5, ultimo posto utile 19: margine +14; 18 mesi alla fine del periodo",
    "pass": "",
    "fine": "2028-06-30"
   },
@@ -5509,7 +5509,7 @@
    "rank": 2.0,
    "margine": 17.0,
    "stato": "Qualificato",
-   "nota": "ranking 2, ultimo posto utile 19: margine +17; 19 mesi alla fine del periodo",
+   "nota": "ranking 2, ultimo posto utile 19: margine +17; 18 mesi alla fine del periodo",
    "pass": "",
    "fine": "2028-06-30"
   },
@@ -5519,12 +5519,12 @@
    "nome": "Mattia PREDOMO",
    "tipo": "Atleta",
    "livello": "Probabile",
-   "p": 93.3,
+   "p": 93.4,
    "via": "Ranking olimpico",
    "rank": 21.0,
    "margine": 11.0,
    "stato": "Qualificato",
-   "nota": "ranking 21, ultimo posto utile 32: margine +11; 19 mesi alla fine del periodo",
+   "nota": "ranking 21, ultimo posto utile 32: margine +11; 18 mesi alla fine del periodo",
    "pass": "",
    "fine": "2028-06-30"
   },
@@ -5569,7 +5569,7 @@
    "rank": 34.0,
    "margine": -4.0,
    "stato": "Riserva",
-   "nota": "riserva: ranking 34, ultimo posto utile 30 (margine -4); 19 mesi alla fine del periodo",
+   "nota": "riserva: ranking 34, ultimo posto utile 30 (margine -4); 18 mesi alla fine del periodo",
    "pass": "",
    "fine": "2028-06-30"
   },
@@ -5584,7 +5584,7 @@
    "rank": 10.0,
    "margine": -2.0,
    "stato": "Riserva",
-   "nota": "riserva: ranking 10, ultimo posto utile 8 (margine -2); 19 mesi alla fine del periodo",
+   "nota": "riserva: ranking 10, ultimo posto utile 8 (margine -2); 18 mesi alla fine del periodo",
    "pass": "",
    "fine": "2028-06-30"
   },
@@ -5654,7 +5654,7 @@
    "nome": "Sarah JODOIN di MARIA",
    "tipo": "Atleta",
    "livello": "Probabile",
-   "p": 71.7,
+   "p": 71.8,
    "via": "Ranking da punteggi Athletes",
    "rank": 8,
    "margine": 4,
@@ -6109,7 +6109,7 @@
    "rank": 2,
    "margine": 22,
    "stato": "Stima da punteggi",
-   "nota": "318 FEN, posizione 2 su 50 in classifica per questa prova; posti decisi dal ranking 24 su 34 (margine +22); 17 mesi alla fine del periodo.",
+   "nota": "318 FEN, posizione 2 su 50 in classifica per questa prova; posti decisi dal ranking 24 su 34 (margine +22); 16 mesi alla fine del periodo.",
    "pass": "",
    "fine": "2028-04-30"
   },
@@ -6124,7 +6124,7 @@
    "rank": 3,
    "margine": 21,
    "stato": "Stima da punteggi",
-   "nota": "273.84 FEN, posizione 3 su 37 in classifica per questa prova; posti decisi dal ranking 24 su 34 (margine +21); 17 mesi alla fine del periodo.",
+   "nota": "273.84 FEN, posizione 3 su 37 in classifica per questa prova; posti decisi dal ranking 24 su 34 (margine +21); 16 mesi alla fine del periodo.",
    "pass": "",
    "fine": "2028-04-30"
   },
@@ -6139,7 +6139,7 @@
    "rank": 1,
    "margine": 23,
    "stato": "Stima da punteggi",
-   "nota": "341.8 FEN, posizione 1 su 37 in classifica per questa prova; posti decisi dal ranking 24 su 34 (margine +23); 17 mesi alla fine del periodo.",
+   "nota": "341.8 FEN, posizione 1 su 37 in classifica per questa prova; posti decisi dal ranking 24 su 34 (margine +23); 16 mesi alla fine del periodo.",
    "pass": "",
    "fine": "2028-04-30"
   },
@@ -6154,7 +6154,7 @@
    "rank": 3,
    "margine": 21,
    "stato": "Stima da punteggi",
-   "nota": "208.66 FEN, posizione 3 su 57 in classifica per questa prova; posti decisi dal ranking 24 su 34 (margine +21); 17 mesi alla fine del periodo.",
+   "nota": "208.66 FEN, posizione 3 su 57 in classifica per questa prova; posti decisi dal ranking 24 su 34 (margine +21); 16 mesi alla fine del periodo.",
    "pass": "",
    "fine": "2028-04-30"
   },
@@ -6169,7 +6169,7 @@
    "rank": 4,
    "margine": 20,
    "stato": "Stima da punteggi",
-   "nota": "257.73 FEN, posizione 4 su 37 in classifica per questa prova; posti decisi dal ranking 24 su 34 (margine +20); 17 mesi alla fine del periodo.",
+   "nota": "257.73 FEN, posizione 4 su 37 in classifica per questa prova; posti decisi dal ranking 24 su 34 (margine +20); 16 mesi alla fine del periodo.",
    "pass": "",
    "fine": "2028-04-30"
   },
@@ -6184,7 +6184,7 @@
    "rank": 5,
    "margine": 19,
    "stato": "Stima da punteggi",
-   "nota": "221.1 FEN, posizione 5 su 42 in classifica per questa prova; posti decisi dal ranking 24 su 34 (margine +19); 17 mesi alla fine del periodo.",
+   "nota": "221.1 FEN, posizione 5 su 42 in classifica per questa prova; posti decisi dal ranking 24 su 34 (margine +19); 16 mesi alla fine del periodo.",
    "pass": "",
    "fine": "2028-04-30"
   },
@@ -6199,7 +6199,7 @@
    "rank": 5,
    "margine": 19,
    "stato": "Stima da punteggi",
-   "nota": "178.5 FEN, posizione 5 su 50 in classifica per questa prova; posti decisi dal ranking 24 su 34 (margine +19); 17 mesi alla fine del periodo.",
+   "nota": "178.5 FEN, posizione 5 su 50 in classifica per questa prova; posti decisi dal ranking 24 su 34 (margine +19); 16 mesi alla fine del periodo.",
    "pass": "",
    "fine": "2028-04-30"
   },
@@ -6214,7 +6214,7 @@
    "rank": 5,
    "margine": 19,
    "stato": "Stima da punteggi",
-   "nota": "168.53 FEN, posizione 5 su 57 in classifica per questa prova; posti decisi dal ranking 24 su 34 (margine +19); 17 mesi alla fine del periodo.",
+   "nota": "168.53 FEN, posizione 5 su 57 in classifica per questa prova; posti decisi dal ranking 24 su 34 (margine +19); 16 mesi alla fine del periodo.",
    "pass": "",
    "fine": "2028-04-30"
   },
@@ -6229,7 +6229,7 @@
    "rank": 1,
    "margine": 5,
    "stato": "Stima da punteggi",
-   "nota": "248.4 pt, posizione 1 su 16 in classifica per questa prova; posti decisi dal ranking 6 su 8 (margine +5); 17 mesi alla fine del periodo.",
+   "nota": "248.4 pt, posizione 1 su 16 in classifica per questa prova; posti decisi dal ranking 6 su 8 (margine +5); 16 mesi alla fine del periodo.",
    "pass": "",
    "fine": "2028-04-30"
   },
@@ -6244,7 +6244,7 @@
    "rank": 1,
    "margine": 5,
    "stato": "Stima da punteggi",
-   "nota": "245.7 pt, posizione 1 su 19 in classifica per questa prova; posti decisi dal ranking 6 su 8 (margine +5); 17 mesi alla fine del periodo.",
+   "nota": "245.7 pt, posizione 1 su 19 in classifica per questa prova; posti decisi dal ranking 6 su 8 (margine +5); 16 mesi alla fine del periodo.",
    "pass": "",
    "fine": "2028-04-30"
   },
@@ -6259,7 +6259,7 @@
    "rank": 7,
    "margine": 17,
    "stato": "Stima da punteggi",
-   "nota": "182.76 FEN, posizione 7 su 42 in classifica per questa prova; posti decisi dal ranking 24 su 34 (margine +17); 17 mesi alla fine del periodo.",
+   "nota": "182.76 FEN, posizione 7 su 42 in classifica per questa prova; posti decisi dal ranking 24 su 34 (margine +17); 16 mesi alla fine del periodo.",
    "pass": "",
    "fine": "2028-04-30"
   },
@@ -6269,12 +6269,12 @@
    "nome": "Davide di VEROLI [L]",
    "tipo": "Atleta",
    "livello": "Probabile",
-   "p": 85.0,
+   "p": 85.1,
    "via": "Ranking da punteggi Athletes",
    "rank": 8,
    "margine": 16,
    "stato": "Stima da punteggi",
-   "nota": "139.98 FEN, posizione 8 su 57 in classifica per questa prova; posti decisi dal ranking 24 su 34 (margine +16); 17 mesi alla fine del periodo.",
+   "nota": "139.98 FEN, posizione 8 su 57 in classifica per questa prova; posti decisi dal ranking 24 su 34 (margine +16); 16 mesi alla fine del periodo.",
    "pass": "",
    "fine": "2028-04-30"
   },
@@ -6289,7 +6289,7 @@
    "rank": 9,
    "margine": 15,
    "stato": "Stima da punteggi",
-   "nota": "164.52 FEN, posizione 9 su 42 in classifica per questa prova; posti decisi dal ranking 24 su 34 (margine +15); 17 mesi alla fine del periodo.",
+   "nota": "164.52 FEN, posizione 9 su 42 in classifica per questa prova; posti decisi dal ranking 24 su 34 (margine +15); 16 mesi alla fine del periodo.",
    "pass": "",
    "fine": "2028-04-30"
   },
@@ -6304,7 +6304,7 @@
    "rank": 2,
    "margine": 4,
    "stato": "Stima da punteggi",
-   "nota": "143.4 pt, posizione 2 su 21 in classifica per questa prova; posti decisi dal ranking 6 su 8 (margine +4); 17 mesi alla fine del periodo.",
+   "nota": "143.4 pt, posizione 2 su 21 in classifica per questa prova; posti decisi dal ranking 6 su 8 (margine +4); 16 mesi alla fine del periodo.",
    "pass": "",
    "fine": "2028-04-30"
   },
@@ -6319,7 +6319,7 @@
    "rank": 3,
    "margine": 3,
    "stato": "Stima da punteggi",
-   "nota": "118.3 pt, posizione 3 su 24 in classifica per questa prova; posti decisi dal ranking 6 su 8 (margine +3); 17 mesi alla fine del periodo.",
+   "nota": "118.3 pt, posizione 3 su 24 in classifica per questa prova; posti decisi dal ranking 6 su 8 (margine +3); 16 mesi alla fine del periodo.",
    "pass": "",
    "fine": "2028-04-30"
   },
@@ -6334,7 +6334,7 @@
    "rank": 17,
    "margine": 7,
    "stato": "Stima da punteggi",
-   "nota": "99.56 FEN, posizione 17 su 44 in classifica per questa prova; posti decisi dal ranking 24 su 34 (margine +7); 17 mesi alla fine del periodo.",
+   "nota": "99.56 FEN, posizione 17 su 44 in classifica per questa prova; posti decisi dal ranking 24 su 34 (margine +7); 16 mesi alla fine del periodo.",
    "pass": "",
    "fine": "2028-04-30"
   },
@@ -6349,7 +6349,7 @@
    "rank": 22,
    "margine": 2,
    "stato": "Stima da punteggi",
-   "nota": "58.17 FEN, posizione 22 su 50 in classifica per questa prova; posti decisi dal ranking 24 su 34 (margine +2); 17 mesi alla fine del periodo.",
+   "nota": "58.17 FEN, posizione 22 su 50 in classifica per questa prova; posti decisi dal ranking 24 su 34 (margine +2); 16 mesi alla fine del periodo.",
    "pass": "",
    "fine": "2028-04-30"
   },
@@ -6364,7 +6364,7 @@
    "rank": 25,
    "margine": -1,
    "stato": "Stima da punteggi",
-   "nota": "55.98 FEN, posizione 25 su 44 in classifica per questa prova; posti decisi dal ranking 24 su 34 (margine -1); 17 mesi alla fine del periodo.",
+   "nota": "55.98 FEN, posizione 25 su 44 in classifica per questa prova; posti decisi dal ranking 24 su 34 (margine -1); 16 mesi alla fine del periodo.",
    "pass": "",
    "fine": "2028-04-30"
   },
@@ -6379,7 +6379,7 @@
    "rank": 25,
    "margine": -1,
    "stato": "Stima da punteggi",
-   "nota": "60.09 FEN, posizione 25 su 44 in classifica per questa prova; posti decisi dal ranking 24 su 34 (margine -1); 17 mesi alla fine del periodo.",
+   "nota": "60.09 FEN, posizione 25 su 44 in classifica per questa prova; posti decisi dal ranking 24 su 34 (margine -1); 16 mesi alla fine del periodo.",
    "pass": "",
    "fine": "2028-04-30"
   },
@@ -6394,7 +6394,7 @@
    "rank": 26,
    "margine": -2,
    "stato": "Stima da punteggi",
-   "nota": "58.26 FEN, posizione 26 su 44 in classifica per questa prova; posti decisi dal ranking 24 su 34 (margine -2); 17 mesi alla fine del periodo.",
+   "nota": "58.26 FEN, posizione 26 su 44 in classifica per questa prova; posti decisi dal ranking 24 su 34 (margine -2); 16 mesi alla fine del periodo.",
    "pass": "",
    "fine": "2028-04-30"
   },
@@ -6409,7 +6409,7 @@
    "rank": 7,
    "margine": -1,
    "stato": "Stima da punteggi",
-   "nota": "91 pt, posizione 7 su 20 in classifica per questa prova; posti decisi dal ranking 6 su 8 (margine -1); 17 mesi alla fine del periodo.",
+   "nota": "91 pt, posizione 7 su 20 in classifica per questa prova; posti decisi dal ranking 6 su 8 (margine -1); 16 mesi alla fine del periodo.",
    "pass": "",
    "fine": "2028-04-30"
   },
@@ -6424,7 +6424,7 @@
    "rank": 28,
    "margine": -4,
    "stato": "Stima da punteggi",
-   "nota": "50.7 FEN, posizione 28 su 44 in classifica per questa prova; posti decisi dal ranking 24 su 34 (margine -4); 17 mesi alla fine del periodo.",
+   "nota": "50.7 FEN, posizione 28 su 44 in classifica per questa prova; posti decisi dal ranking 24 su 34 (margine -4); 16 mesi alla fine del periodo.",
    "pass": "",
    "fine": "2028-04-30"
   },
@@ -6439,7 +6439,7 @@
    "rank": 8,
    "margine": -2,
    "stato": "Stima da punteggi",
-   "nota": "63.5 pt, posizione 8 su 18 in classifica per questa prova; posti decisi dal ranking 6 su 8 (margine -2); 17 mesi alla fine del periodo.",
+   "nota": "63.5 pt, posizione 8 su 18 in classifica per questa prova; posti decisi dal ranking 6 su 8 (margine -2); 16 mesi alla fine del periodo.",
    "pass": "",
    "fine": "2028-04-30"
   },
@@ -6454,7 +6454,7 @@
    "rank": 40,
    "margine": -16,
    "stato": "Stima da punteggi",
-   "nota": "28.89 FEN, posizione 40 su 44 in classifica per questa prova; posti decisi dal ranking 24 su 34 (margine -16); 17 mesi alla fine del periodo.",
+   "nota": "28.89 FEN, posizione 40 su 44 in classifica per questa prova; posti decisi dal ranking 24 su 34 (margine -16); 16 mesi alla fine del periodo.",
    "pass": "",
    "fine": "2028-04-30"
   },
@@ -7289,7 +7289,7 @@
    "nome": "STANGHERLIN Giorgia",
    "tipo": "Atleta",
    "livello": "Probabile",
-   "p": 81.0,
+   "p": 81.1,
    "via": "Qualificazione diretta (ranking olimpico)",
    "rank": 19.0,
    "margine": 4.0,
@@ -8209,7 +8209,7 @@
    "rank": 9,
    "margine": 4,
    "stato": "Stima da punteggi",
-   "nota": "37.4 pt, posizione 9 su 27 in classifica per questa prova; posti decisi dal ranking 13 su 32 (margine +4); 19 mesi alla fine del periodo.",
+   "nota": "37.4 pt, posizione 9 su 27 in classifica per questa prova; posti decisi dal ranking 13 su 32 (margine +4); 18 mesi alla fine del periodo.",
    "pass": "",
    "fine": "2028-06-30"
   },
@@ -8224,7 +8224,7 @@
    "rank": 18,
    "margine": -5,
    "stato": "Stima da punteggi",
-   "nota": "9.9 pt, posizione 18 su 26 in classifica per questa prova; posti decisi dal ranking 13 su 32 (margine -5); 19 mesi alla fine del periodo.",
+   "nota": "9.9 pt, posizione 18 su 26 in classifica per questa prova; posti decisi dal ranking 13 su 32 (margine -5); 18 mesi alla fine del periodo.",
    "pass": "",
    "fine": "2028-06-30"
   },
@@ -8239,7 +8239,7 @@
    "rank": 19,
    "margine": -6,
    "stato": "Stima da punteggi",
-   "nota": "8.5 pt, posizione 19 su 26 in classifica per questa prova; posti decisi dal ranking 13 su 32 (margine -6); 19 mesi alla fine del periodo.",
+   "nota": "8.5 pt, posizione 19 su 26 in classifica per questa prova; posti decisi dal ranking 13 su 32 (margine -6); 18 mesi alla fine del periodo.",
    "pass": "",
    "fine": "2028-06-30"
   },
@@ -8254,7 +8254,7 @@
    "rank": 22,
    "margine": -9,
    "stato": "Stima da punteggi",
-   "nota": "7.7 pt, posizione 22 su 27 in classifica per questa prova; posti decisi dal ranking 13 su 32 (margine -9); 19 mesi alla fine del periodo.",
+   "nota": "7.7 pt, posizione 22 su 27 in classifica per questa prova; posti decisi dal ranking 13 su 32 (margine -9); 18 mesi alla fine del periodo.",
    "pass": "",
    "fine": "2028-06-30"
   },
@@ -8404,7 +8404,7 @@
    "rank": 1,
    "margine": 6,
    "stato": "Stima da punteggi",
-   "nota": "154 pt, posizione 1 su 18 in classifica per questa prova; posti decisi dal ranking 7 su 22 (margine +6); 20 mesi alla fine del periodo.",
+   "nota": "154 pt, posizione 1 su 18 in classifica per questa prova; posti decisi dal ranking 7 su 22 (margine +6); 19 mesi alla fine del periodo.",
    "pass": "",
    "fine": "2028-07-30"
   },
@@ -8419,7 +8419,7 @@
    "rank": 3,
    "margine": 4,
    "stato": "Stima da punteggi",
-   "nota": "43.4 pt, posizione 3 su 13 in classifica per questa prova; posti decisi dal ranking 7 su 22 (margine +4); 20 mesi alla fine del periodo.",
+   "nota": "43.4 pt, posizione 3 su 13 in classifica per questa prova; posti decisi dal ranking 7 su 22 (margine +4); 19 mesi alla fine del periodo.",
    "pass": "",
    "fine": "2028-07-30"
   },
@@ -8434,7 +8434,7 @@
    "rank": 5,
    "margine": 2,
    "stato": "Stima da punteggi",
-   "nota": "27.9 pt, posizione 5 su 13 in classifica per questa prova; posti decisi dal ranking 7 su 22 (margine +2); 20 mesi alla fine del periodo.",
+   "nota": "27.9 pt, posizione 5 su 13 in classifica per questa prova; posti decisi dal ranking 7 su 22 (margine +2); 19 mesi alla fine del periodo.",
    "pass": "",
    "fine": "2028-07-30"
   },
@@ -8449,7 +8449,7 @@
    "rank": 6,
    "margine": 1,
    "stato": "Stima da punteggi",
-   "nota": "34.4 pt, posizione 6 su 18 in classifica per questa prova; posti decisi dal ranking 7 su 22 (margine +1); 20 mesi alla fine del periodo.",
+   "nota": "34.4 pt, posizione 6 su 18 in classifica per questa prova; posti decisi dal ranking 7 su 22 (margine +1); 19 mesi alla fine del periodo.",
    "pass": "",
    "fine": "2028-07-30"
   },
@@ -9599,7 +9599,7 @@
    "nome": "Gabriele ROSSETTI",
    "tipo": "Atleta",
    "livello": "Probabile",
-   "p": 88.1,
+   "p": 88.2,
    "via": "Ranking da punteggi Athletes",
    "rank": 4,
    "margine": 13,
@@ -9629,7 +9629,7 @@
    "nome": "Danilo Dennis SOLLAZZO",
    "tipo": "Atleta",
    "livello": "Probabile",
-   "p": 82.6,
+   "p": 82.7,
    "via": "Ranking da punteggi Athletes",
    "rank": 7,
    "margine": 10,
@@ -10579,7 +10579,7 @@
    "rank": 1,
    "margine": 1,
    "stato": "Stima da punteggi",
-   "nota": "76.6 pt, posizione 1 su 13 in classifica per questa prova; posti decisi dal ranking 2 su 6 (margine +1); 16 mesi alla fine del periodo.",
+   "nota": "76.6 pt, posizione 1 su 13 in classifica per questa prova; posti decisi dal ranking 2 su 6 (margine +1); 15 mesi alla fine del periodo.",
    "pass": "",
    "fine": "2028-03-31"
   },
@@ -10724,7 +10724,7 @@
    "nome": "Matteo REUSA",
    "tipo": "Atleta",
    "livello": "Fuori",
-   "p": 4.4,
+   "p": 4.3,
    "via": "Ranking da punteggi Athletes",
    "rank": 18,
    "margine": -11,
@@ -10739,7 +10739,7 @@
    "nome": "Stella GIACANI",
    "tipo": "Atleta",
    "livello": "Fuori",
-   "p": 4.4,
+   "p": 4.3,
    "via": "Ranking da punteggi Athletes",
    "rank": 18,
    "margine": -11,
@@ -13399,7 +13399,7 @@
    "rank": 7.0,
    "margine": 65.0,
    "stato": "Qualificato",
-   "nota": "ranking 7, ultimo posto utile 72: margine +65; 19 mesi alla fine del periodo; singolare 7, doppio 359",
+   "nota": "ranking 7, ultimo posto utile 72: margine +65; 18 mesi alla fine del periodo; singolare 7, doppio 359",
    "pass": "",
    "fine": "2028-06-30"
   },
@@ -13414,7 +13414,7 @@
    "rank": 21.0,
    "margine": 77.0,
    "stato": "Qualificato",
-   "nota": "ranking 21, ultimo posto utile 98: margine +77; 19 mesi alla fine del periodo; Flavio Cobolli (S7/D359) + Simone Bolelli (S-/D14); somma dei migliori ranking = 21 | ATP doppio: classifica LIVE (live-tennis.eu), non quella ufficiale",
+   "nota": "ranking 21, ultimo posto utile 98: margine +77; 18 mesi alla fine del periodo; Flavio Cobolli (S7/D359) + Simone Bolelli (S-/D14); somma dei migliori ranking = 21 | ATP doppio: classifica LIVE (live-tennis.eu), non quella ufficiale",
    "pass": "",
    "fine": "2028-06-30"
   },
@@ -13429,7 +13429,7 @@
    "rank": 2.0,
    "margine": 70.0,
    "stato": "Qualificato",
-   "nota": "ranking 2, ultimo posto utile 72: margine +70; 19 mesi alla fine del periodo; singolare 2",
+   "nota": "ranking 2, ultimo posto utile 72: margine +70; 18 mesi alla fine del periodo; singolare 2",
    "pass": "",
    "fine": "2028-06-30"
   },
@@ -13444,7 +13444,7 @@
    "rank": 12.0,
    "margine": 86.0,
    "stato": "Qualificato",
-   "nota": "ranking 12, ultimo posto utile 98: margine +86; 19 mesi alla fine del periodo; Jannik Sinner (S2/D-) + Andrea Vavassori (S594/D10); somma dei migliori ranking = 12 | ATP doppio: classifica LIVE (live-tennis.eu), non quella ufficiale",
+   "nota": "ranking 12, ultimo posto utile 98: margine +86; 18 mesi alla fine del periodo; Jannik Sinner (S2/D-) + Andrea Vavassori (S594/D10); somma dei migliori ranking = 12 | ATP doppio: classifica LIVE (live-tennis.eu), non quella ufficiale",
    "pass": "",
    "fine": "2028-06-30"
   },
@@ -13459,7 +13459,7 @@
    "rank": 35.0,
    "margine": 36.0,
    "stato": "Qualificato",
-   "nota": "ranking 35, ultimo posto utile 71: margine +36; 19 mesi alla fine del periodo; singolare 35, doppio 16",
+   "nota": "ranking 35, ultimo posto utile 71: margine +36; 18 mesi alla fine del periodo; singolare 35, doppio 16",
    "pass": "",
    "fine": "2028-06-30"
   },
@@ -13474,7 +13474,7 @@
    "rank": 27.0,
    "margine": 45.0,
    "stato": "Qualificato",
-   "nota": "ranking 27, ultimo posto utile 72: margine +45; 19 mesi alla fine del periodo; singolare 27, doppio 214",
+   "nota": "ranking 27, ultimo posto utile 72: margine +45; 18 mesi alla fine del periodo; singolare 27, doppio 214",
    "pass": "",
    "fine": "2028-06-30"
   },
@@ -13489,7 +13489,7 @@
    "rank": 21.0,
    "margine": 51.0,
    "stato": "Qualificato",
-   "nota": "ranking 21, ultimo posto utile 72: margine +51; 19 mesi alla fine del periodo; singolare 21, doppio 191",
+   "nota": "ranking 21, ultimo posto utile 72: margine +51; 18 mesi alla fine del periodo; singolare 21, doppio 191",
    "pass": "",
    "fine": "2028-06-30"
   },
@@ -13504,7 +13504,7 @@
    "rank": 25.0,
    "margine": 130.0,
    "stato": "Qualificato",
-   "nota": "ranking 25, ultimo posto utile 155: margine +130; 19 mesi alla fine del periodo; Sara Errani (S-/D9) + Jasmine Paolini (S35/D16); somma dei migliori ranking = 25",
+   "nota": "ranking 25, ultimo posto utile 155: margine +130; 18 mesi alla fine del periodo; Sara Errani (S-/D9) + Jasmine Paolini (S35/D16); somma dei migliori ranking = 25",
    "pass": "",
    "fine": "2028-06-30"
   },
@@ -13519,7 +13519,7 @@
    "rank": 73.0,
    "margine": -2.0,
    "stato": "Riserva",
-   "nota": "riserva: ranking 73, ultimo posto utile 71 (margine -2); 19 mesi alla fine del periodo; singolare 73",
+   "nota": "riserva: ranking 73, ultimo posto utile 71 (margine -2); 18 mesi alla fine del periodo; singolare 73",
    "pass": "",
    "fine": "2028-06-30"
   },
@@ -13669,7 +13669,7 @@
    "rank": 53.0,
    "margine": 4.0,
    "stato": "Provvisorio",
-   "nota": "posto ottenuto con la staffetta: squadra italiana 95.3% (ranking 7, ultimo posto utile 11: margine +4; 17 mesi alla fine del periodo); in alternativa ranking olimpico individuale 64.4% (ranking 53, ultimo posto utile 57: margine +4; 17 mesi alla fine del periodo); il margine e' quello della squadra; n.7 del ranking olimpico di staffetta; secondo atleta ITA nel ranking olimpico (n.53)",
+   "nota": "posto ottenuto con la staffetta: squadra italiana 95.3% (ranking 7, ultimo posto utile 11: margine +4; 17 mesi alla fine del periodo); in alternativa ranking olimpico individuale 64.5% (ranking 53, ultimo posto utile 57: margine +4; 17 mesi alla fine del periodo); il margine e' quello della squadra; n.7 del ranking olimpico di staffetta; secondo atleta ITA nel ranking olimpico (n.53)",
    "pass": "",
    "fine": "2028-05-18"
   },
@@ -13804,7 +13804,7 @@
    "rank": 5,
    "margine": 0,
    "stato": "Stima da punteggi",
-   "nota": "52.4 pt, posizione 5 su 16 in classifica per questa prova; posti decisi dal ranking 5 su 12 (margine +0); 20 mesi alla fine del periodo.",
+   "nota": "52.4 pt, posizione 5 su 16 in classifica per questa prova; posti decisi dal ranking 5 su 12 (margine +0); 19 mesi alla fine del periodo.",
    "pass": "",
    "fine": "2028-07-30"
   },
@@ -13819,7 +13819,7 @@
    "rank": 7,
    "margine": -2,
    "stato": "Stima da punteggi",
-   "nota": "42.4 pt, posizione 7 su 16 in classifica per questa prova; posti decisi dal ranking 5 su 12 (margine -2); 20 mesi alla fine del periodo.",
+   "nota": "42.4 pt, posizione 7 su 16 in classifica per questa prova; posti decisi dal ranking 5 su 12 (margine -2); 19 mesi alla fine del periodo.",
    "pass": "",
    "fine": "2028-07-30"
   },
@@ -14119,7 +14119,7 @@
    "rank": 9,
    "margine": 1,
    "stato": "Stima da punteggi",
-   "nota": "33.12 UWW, posizione 9 su 22 in classifica per questa prova; posti decisi dal ranking 10 su 16 (margine +1); 19 mesi alla fine del periodo.",
+   "nota": "33.12 UWW, posizione 9 su 22 in classifica per questa prova; posti decisi dal ranking 10 su 16 (margine +1); 18 mesi alla fine del periodo.",
    "pass": "",
    "fine": "2028-06-30"
   },
@@ -14134,7 +14134,7 @@
    "rank": 10,
    "margine": 0,
    "stato": "Stima da punteggi",
-   "nota": "24.8 UWW, posizione 10 su 30 in classifica per questa prova; posti decisi dal ranking 10 su 16 (margine +0); 19 mesi alla fine del periodo.",
+   "nota": "24.8 UWW, posizione 10 su 30 in classifica per questa prova; posti decisi dal ranking 10 su 16 (margine +0); 18 mesi alla fine del periodo.",
    "pass": "",
    "fine": "2028-06-30"
   },
@@ -14149,7 +14149,7 @@
    "rank": 12,
    "margine": -2,
    "stato": "Stima da punteggi",
-   "nota": "29 UWW, posizione 12 su 25 in classifica per questa prova; posti decisi dal ranking 10 su 16 (margine -2); 19 mesi alla fine del periodo.",
+   "nota": "29 UWW, posizione 12 su 25 in classifica per questa prova; posti decisi dal ranking 10 su 16 (margine -2); 18 mesi alla fine del periodo.",
    "pass": "",
    "fine": "2028-06-30"
   },
@@ -14164,7 +14164,7 @@
    "rank": 12,
    "margine": -2,
    "stato": "Stima da punteggi",
-   "nota": "23.5 UWW, posizione 12 su 22 in classifica per questa prova; posti decisi dal ranking 10 su 16 (margine -2); 19 mesi alla fine del periodo.",
+   "nota": "23.5 UWW, posizione 12 su 22 in classifica per questa prova; posti decisi dal ranking 10 su 16 (margine -2); 18 mesi alla fine del periodo.",
    "pass": "",
    "fine": "2028-06-30"
   },
@@ -14179,7 +14179,7 @@
    "rank": 15,
    "margine": -5,
    "stato": "Stima da punteggi",
-   "nota": "17.4 UWW, posizione 15 su 25 in classifica per questa prova; posti decisi dal ranking 10 su 16 (margine -5); 19 mesi alla fine del periodo.",
+   "nota": "17.4 UWW, posizione 15 su 25 in classifica per questa prova; posti decisi dal ranking 10 su 16 (margine -5); 18 mesi alla fine del periodo.",
    "pass": "",
    "fine": "2028-06-30"
   },
@@ -14194,7 +14194,7 @@
    "rank": 18,
    "margine": -8,
    "stato": "Stima da punteggi",
-   "nota": "16.1 UWW, posizione 18 su 28 in classifica per questa prova; posti decisi dal ranking 10 su 16 (margine -8); 19 mesi alla fine del periodo.",
+   "nota": "16.1 UWW, posizione 18 su 28 in classifica per questa prova; posti decisi dal ranking 10 su 16 (margine -8); 18 mesi alla fine del periodo.",
    "pass": "",
    "fine": "2028-06-30"
   },
@@ -14209,7 +14209,7 @@
    "rank": 19,
    "margine": -9,
    "stato": "Stima da punteggi",
-   "nota": "17.4 UWW, posizione 19 su 25 in classifica per questa prova; posti decisi dal ranking 10 su 16 (margine -9); 19 mesi alla fine del periodo.",
+   "nota": "17.4 UWW, posizione 19 su 25 in classifica per questa prova; posti decisi dal ranking 10 su 16 (margine -9); 18 mesi alla fine del periodo.",
    "pass": "",
    "fine": "2028-06-30"
   },
@@ -14224,7 +14224,7 @@
    "rank": 20,
    "margine": -10,
    "stato": "Stima da punteggi",
-   "nota": "10 UWW, posizione 20 su 24 in classifica per questa prova; posti decisi dal ranking 10 su 16 (margine -10); 19 mesi alla fine del periodo.",
+   "nota": "10 UWW, posizione 20 su 24 in classifica per questa prova; posti decisi dal ranking 10 su 16 (margine -10); 18 mesi alla fine del periodo.",
    "pass": "",
    "fine": "2028-06-30"
   },
@@ -14234,12 +14234,12 @@
    "nome": "Daniele GUBBIOTTI",
    "tipo": "Atleta",
    "livello": "Fuori",
-   "p": 7.6,
+   "p": 7.5,
    "via": "Ranking da punteggi Athletes",
    "rank": 22,
    "margine": -12,
    "stato": "Stima da punteggi",
-   "nota": "7 UWW, posizione 22 su 27 in classifica per questa prova; posti decisi dal ranking 10 su 16 (margine -12); 19 mesi alla fine del periodo.",
+   "nota": "7 UWW, posizione 22 su 27 in classifica per questa prova; posti decisi dal ranking 10 su 16 (margine -12); 18 mesi alla fine del periodo.",
    "pass": "",
    "fine": "2028-06-30"
   },
@@ -14254,7 +14254,7 @@
    "rank": 24,
    "margine": -14,
    "stato": "Stima da punteggi",
-   "nota": "9.4 UWW, posizione 24 su 29 in classifica per questa prova; posti decisi dal ranking 10 su 16 (margine -14); 19 mesi alla fine del periodo.",
+   "nota": "9.4 UWW, posizione 24 su 29 in classifica per questa prova; posti decisi dal ranking 10 su 16 (margine -14); 18 mesi alla fine del periodo.",
    "pass": "",
    "fine": "2028-06-30"
   },
@@ -14269,7 +14269,7 @@
    "rank": 25,
    "margine": -15,
    "stato": "Stima da punteggi",
-   "nota": "8.5 UWW, posizione 25 su 31 in classifica per questa prova; posti decisi dal ranking 10 su 16 (margine -15); 19 mesi alla fine del periodo.",
+   "nota": "8.5 UWW, posizione 25 su 31 in classifica per questa prova; posti decisi dal ranking 10 su 16 (margine -15); 18 mesi alla fine del periodo.",
    "pass": "",
    "fine": "2028-06-30"
   },
@@ -14279,12 +14279,12 @@
    "nome": "Simone PIRODDU",
    "tipo": "Atleta",
    "livello": "Fuori",
-   "p": 3.1,
+   "p": 3.0,
    "via": "Ranking da punteggi Athletes",
    "rank": 29,
    "margine": -19,
    "stato": "Stima da punteggi",
-   "nota": "2.7 pt, posizione 29 su 29 in classifica per questa prova; posti decisi dal ranking 10 su 16 (margine -19); 19 mesi alla fine del periodo.",
+   "nota": "2.7 pt, posizione 29 su 29 in classifica per questa prova; posti decisi dal ranking 10 su 16 (margine -19); 18 mesi alla fine del periodo.",
    "pass": "",
    "fine": "2028-06-30"
   },

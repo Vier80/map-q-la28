@@ -1,0 +1,74 @@
+name: ELO Surfing
+
+# Repo map-q-la28, file .github/workflows/elo-surfing.yml
+# Versione 1 del 16/12/2026 (scheda 76 §9).
+# Parte a mano: Actions -> ELO Surfing -> Run workflow.
+#   solo_prova = true  (predefinito): calcola l'ELO, prepara rapporto, elenchi e surfing-performance.json
+#                                     negli Artifacts; NON scrive su Notion e NON tocca il repository.
+#   solo_prova = false: come sopra, in più scrive in Athletes "ELO Surf" e "ID WSL" (solo se queste
+#                       colonne esistono: oggi NON esistono, vedi scheda 76 §9) e salva
+#                       surfing-performance.json nel repository (servirà alle pagine del surf).
+on:
+  workflow_dispatch:
+    inputs:
+      solo_prova:
+        description: "Solo prova: calcola l'ELO senza scrivere su Notion né nel repository"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write          # serve per salvare surfing-performance.json (solo nel lancio vero)
+
+concurrency:
+  group: elo-surfing
+  cancel-in-progress: false
+
+jobs:
+  elo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Calcola l'ELO del surf
+        env:
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+          DRY_RUN: ${{ inputs.solo_prova }}
+        run: python -u elo_surfing.py
+
+      - name: Conserva rapporto, elenchi e json (Artifacts in fondo alla pagina del lancio)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: elo-surfing
+          path: |
+            rapporto_elo_surfing.txt
+            surfing_elo_classifica.csv
+            surfing_elo_simili.csv
+            surfing_elo_abbinati.csv
+            surfing_elo_incerti.csv
+            surfing_elo_da_creare.csv
+            surfing-performance.json
+          if-no-files-found: ignore
+
+      - name: Salva surfing-performance.json nel repository (solo nel lancio vero)
+        if: always() && format('{0}', inputs.solo_prova) == 'false'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add surfing-performance.json 2>/dev/null || true
+          if git diff --cached --quiet; then
+            echo "surfing-performance.json invariato"
+            exit 0
+          fi
+          git commit -m "Aggiorna l'ELO del surf"
+          # il workflow della mappa salva file ogni 15 minuti: prima di salvare prendo le sue modifiche
+          for tentativo in 1 2 3; do
+            if git pull --rebase && git push; then exit 0; fi
+            sleep 10
+          done
+          echo "Non sono riuscito a salvare surfing-performance.json"
+          exit 1

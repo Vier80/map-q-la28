@@ -1,7 +1,11 @@
 #!/usr/bin/env python3
 """ELO Surfing (scheda 76, sessione 3) – repo map-q-la28
 
-Versione 0.1 (16/12/2026). Regole PROPOSTE da Claude, da confermare con Gualtiero (scheda 76 §9).
+Versione 0.2 (16/12/2026). Regole PROPOSTE da Claude, da confermare con Gualtiero (scheda 76 §9).
+NOVITÀ 0.2: la heat si riconosce da Torneo + Gender + Turno + Heat (la 0.1 la ricavava dall'ID univoco
+e nel lancio di prova del 16/12/2026 ha unito per errore righe di heat diverse: una "heat" da 12 e una
+da 24 surfisti); elenco delle heat con più di 4 surfisti; confronto con K più bassi (8, 12, 16, 20)
+perché con i dati veri K 32 prevede peggio del caso; nel rapporto la riga «a caso» e il K migliore.
 
 Che cosa fa
 -----------
@@ -59,7 +63,7 @@ import urllib.request
 from collections import Counter, defaultdict
 from pathlib import Path
 
-VERSIONE = "0.1"
+VERSIONE = "0.2"
 AVVIO = time.monotonic()
 _righe_log = []
 
@@ -98,6 +102,7 @@ STATI_ESCLUSI = {"DNS", "WD", "Non disputata"}
 USA_INATTIVITA, MESI_SENZA_EFFETTO, CALO_MENSILE = True, 6, 0.02
 SOGLIA_MOSTRA, SOGLIA_STABILE, MIN_GARE = 10, 20, 3   # heat (in almeno 3 gare) per mostrare l'ELO
 DATA_VERIFICA = "2026-03-01"                # da qui si misura la bontà delle previsioni
+GRANDI = []                                 # heat con più di 4 surfisti (per il rapporto)
 
 # ====================================================================== SERVIZIO
 def log(testo=""):
@@ -224,11 +229,11 @@ def leggi_da_csv(percorso):
                 for d in csv.DictReader(f, delimiter=";")]
 
 
-def chiave_heat(uid):
-    """La heat di una riga: 'WSL|104750|2656' → 'WSL|104750';
-    'ISA|PER2026ISAWSG|27|Men|NOME|NOC' → 'ISA|PER2026ISAWSG|27|Men'."""
-    parti = uid.split("|")
-    return "|".join(parti[:2] if parti[0] == "WSL" else parti[:4])
+def chiave_heat(r):
+    """La heat di una riga = Circuito + Torneo + Gender + Turno + numero della heat
+    (es. 'WSL|Lexus Pipe Pro 2025|Men|Final|1'). Dalla 0.2 non si usa più l'ID univoco."""
+    n = int(r["heat"]) if r["heat"] is not None else 0
+    return "|".join([r["circuito"], r["torneo"], r["gender"], r["turno"], str(n)])
 
 
 # ====================================================================== RICONOSCIMENTO SURFISTI
@@ -349,7 +354,7 @@ def prepara_heat(righe):
     Restituisce (heat valide in ordine, tutte le heat in ordine, scarti per motivo)."""
     gruppi = defaultdict(list)
     for r in righe:
-        gruppi[chiave_heat(r["uid"])].append(r)
+        gruppi[chiave_heat(r)].append(r)
     tutte, valide, scarti = [], [], Counter()
     for k, rr in gruppi.items():
         r0 = rr[0]
@@ -367,6 +372,10 @@ def prepara_heat(righe):
                 buone.append(r)
         if len(buone) < 2:
             scarti["heat con meno di 2 surfisti validi"] += 1
+            continue
+        if len(buone) > 4:                    # nel surf una heat ha al massimo 4 surfisti
+            scarti["heat con più di 4 surfisti (dati da controllare)"] += 1
+            GRANDI.append((k, len(buone), sorted({r["uid"].rsplit("|", 1)[0] for r in rr})[:6]))
             continue
         if r0["livello"] not in COEFF_LIVELLO:
             scarti[f"livello sconosciuto: {r0['livello']}"] += 1
@@ -621,6 +630,8 @@ def main():
     log(f"Heat: {len(tutte)} · valide per l'ELO {len(valide)} · alias a mano {len(alias)}")
     for motivo, n in scarti.most_common():
         log(f"  scartati: {motivo}: {n}")
+    for k, n, uids in GRANDI:
+        log(f"  ! heat con {n} surfisti: {k} · ID: {', '.join(uids)}")
     per_n = Counter(len(h["buone"]) for h in valide)
     log("Heat valide per numero di surfisti: " + ", ".join(f"{k}: {v}" for k, v in sorted(per_n.items())))
 
@@ -635,14 +646,23 @@ def main():
     # --- confronto delle varianti
     log("")
     log(f"BONTÀ DELLE PREVISIONI (uno contro uno dal {DATA_VERIFICA}, surfisti con almeno {SOGLIA_MOSTRA} heat)")
+    log("  a caso (riferimento): favorito vincente 50% · Brier 0.2500 · log-loss 0.6931")
     log(f"  regole proposte (K {K_BASE}): {testo_prev(prev)}")
-    varianti = [(f"K {k}", {"k_base": k}) for k in (24, 40, 48)]
-    varianti += [("senza coefficienti del livello", {"coeff": {k: 1.0 for k in COEFF_LIVELLO}}),
-                 ("senza ×1,5 nelle prime 8 heat", {"molt_nuovo": 1.0}),
-                 ("heat multiple senza dividere il K", {"dividi": False})]
+    senza_c = {k: 1.0 for k in COEFF_LIVELLO}
+    varianti = [(f"K {k}", {"k_base": k}) for k in (8, 12, 16, 20, 24, 40)]
+    varianti += [(f"K {k} senza coefficienti del livello", {"k_base": k, "coeff": senza_c}) for k in (12, 16, 32)]
+    varianti += [("K 16 senza ×1,5 nelle prime 8 heat", {"k_base": 16, "molt_nuovo": 1.0}),
+                 ("K 16 heat multiple senza dividere il K", {"k_base": 16, "dividi": False})]
+    risultati = [(f"K {K_BASE} (regole proposte)", prev)]
     for nome, kw in varianti:
         _, pv = calcola_elo(valide, oggi, verifica_da=DATA_VERIFICA, **kw)
+        risultati.append((nome, pv))
         log(f"  {nome}: {testo_prev(pv)}")
+    validi_r = [(n, p) for n, p in risultati if p["n"]]
+    if validi_r:
+        nome_m, pm = min(validi_r, key=lambda x: x[1]["logloss"] / x[1]["n"])
+        log(f"  → MIGLIORE per log-loss: {nome_m}"
+            + ("  (meglio del caso)" if pm["logloss"] / pm["n"] < 0.6931 else "  (NON meglio del caso)"))
 
     # --- classifiche
     log("")

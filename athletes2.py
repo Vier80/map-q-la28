@@ -1,27 +1,35 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Athletes 2 · carica gli atleti dai risultati degli agenti – repo map-q-la28       versione 0.1 (17/12/2026)
+"""Athletes 2 · carica gli atleti dai risultati degli agenti – repo map-q-la28       versione 0.2 (17/12/2026)
 
 CHE COSA FA
   1. Legge i 25 database dei risultati («Agente Judo», «Agente Vela», ...) e ricava l'elenco degli atleti:
      nome, NOC, sport, discipline disputate, codice della federazione.
-  2. Legge Athletes (SOLO LETTURA) e ne prende UN SOLO dato: la data di nascita (DOB).
-     Nome, NOC, Disciplina e codici di Athletes servono solo a riconoscere la persona giusta.
+  2. Legge Athletes (SOLO LETTURA) e copia due cose: la data di nascita (DOB) e tutti gli ELO.
+     Nome, NOC, Disciplina e codici di Athletes servono solo a riconoscere la riga giusta.
   3. SOLO nel lancio vero (DRY_RUN=false) scrive in «Athletes 2»: crea gli atleti che mancano e, in quelli
-     che ci sono già, completa le celle vuote e aggiunge le discipline nuove. Non cancella mai nulla.
+     che ci sono già, completa le celle vuote, aggiunge le discipline nuove e aggiorna gli ELO cambiati.
+     Non cancella mai nulla.
+
+NOVITÀ DELLA 0.2
+  - Le coppie restano una riga sola («Nome COGNOME/Nome COGNOME»), senza data di nascita.
+  - Copia tutti gli ELO da Athletes; quelli rimasti fuori sono elencati in athletes2_elo_mancanti.csv.
+  - Equitazione: il suo db non ha la colonna Gender e la 0.1 lo saltava.
+  - Codici dei tornei IBA: «IBN-IND» = «IND».
+  - Lancio automatico ogni giorno (workflow 2): se trova troppi atleti nuovi si ferma senza scrivere.
 
 SICUREZZA: ATHLETES NON PUÒ ESSERE TOCCATO
   Tutte le chiamate a Notion passano da chiama(). Prima di ogni scrittura controlla_scrittura() verifica che la
   destinazione sia «Athletes 2»: qualunque altra scrittura ferma il programma.
 
 REGOLE
-  - Una riga per PERSONA. I doppi (badminton, tennistavolo, vela) e le staffette con i nomi dei componenti
-    si dividono nelle singole persone. Fa eccezione il beach volley: la fonte dà solo i cognomi, quindi
-    resta una riga per coppia, come in Athletes.
+  - Una riga per atleta nelle gare individuali, una riga per COPPIA nelle gare a due: doppi di badminton e
+    tennistavolo, barche a due, beach volley, Madison, squadre miste di tiro e tiro con l'arco.
+  - Squadre di 3 o più (arco, inseguimento, velocità a squadre, staffetta): la disciplina va ai singoli componenti.
   - Le squadre nazionali senza nomi (es. scherma a squadre) non si scrivono.
   - Il NOC usa il valore esatto con la bandiera. Se il codice non esiste (AIN, UWW...), la cella resta vuota.
   - Disciplina usa solo opzioni già esistenti in Athletes: quelle che mancano finiscono nel rapporto.
-  - DOB: se in Athletes ci sono più candidati con date diverse la cella resta vuota.
+  - DOB solo per i singoli: se in Athletes ci sono più candidati con date diverse la cella resta vuota.
     Nel BMX, se in Athletes manca, si usa la data di nascita scritta dall'agente.
 
 USO
@@ -51,6 +59,7 @@ DS_ATHLETES2 = "439f48c9-aad9-81ec-bf27-000b32e7ba50"    # l'unico database in c
 DS_NATIONS = "2c6f48c9-aad9-803e-aec2-000bfad9cd3a"      # solo lettura: bandiere che mancano in Athletes
 TEMPO_MAX_MINUTI = float(os.getenv("TEMPO_MAX_MINUTI") or 320)
 FINESTRA = 9000                # una ricerca di Notion dà al massimo 10.000 righe: dopo 9.000 si riparte
+MAX_NUOVI_AUTOMATICO = 3000    # nel lancio automatico, oltre questo numero di righe nuove non si scrive
 INTERVALLO = 0.36              # secondi tra due chiamate: Notion ne accetta circa 3 al secondo
 NEUTRI = {"", "AIN", "UWW", "IJF", "NEU"}                # neutrali: possono essere atleti RUS o BLR
 SENZA_NAZIONE = NEUTRI | {"EOR", "IRT", "TRT", "RTA", "BRT", "REF", "TRI"}      # e squadre dei rifugiati
@@ -71,6 +80,7 @@ ARCO = {"Recurve Men": "Men's Recurve Individual", "Recurve Women": "Women's Rec
 ARMI = {"Fioretto": "Foil", "Spada": "Epee", "Sciabola": "Sabre"}
 DOPPI = {"MS": "Men's Singles", "WS": "Women's Singles", "MD": "Men's Doubles", "WD": "Women's Doubles",
          "XD": "Mixed Doubles"}
+BARCHE_A_DUE = ("Men's 49er", "Women's 49er FX", "Mixed 470", "Nacra 17")
 STILI = {"Freestyle": "FS", "Greco-Roman": "GR", "Women's Wrestling": "WW"}
 
 
@@ -89,14 +99,15 @@ def con_genere(testo):
 #   chi      (colonna nome, NOC, codice, componenti)        id       colonna di Athletes 2 per il codice (o None)
 #   disc     funzione riga -> Disciplina come in Athletes   altre    altre colonne da leggere
 #   tieni    righe da usare                                 nomecog  True se la fonte scrive «Nome Cognome»
-#   id_membri colonna con i codici dei componenti           coppia   True = la coppia resta una riga sola
+#   id_membri colonna con i codici dei componenti           coppia   righe che contengono una coppia
 AGENTI = [
     dict(nome="Archery", sport="Archery", ds="42af48c9-aad9-8148-ae97-000b3be5fc93", id="ID WA",
          chi=due(id_="ID WA", membri="Componenti"), altre=["Categoria"], disc=lambda r: ARCO.get(r["Categoria"]),
-         squadra=lambda r: "Team" in (r["Categoria"] or "")),
+         squadra=lambda r: "Team" in (r["Categoria"] or ""), coppia=lambda r: "Mixed" in (r["Categoria"] or "")),
     dict(nome="Badminton", sport="Badminton", ds="9889a589-1e47-4b81-ae82-d8efe957296e", id="ID BWF",
-         chi=due(id_="ID BWF"), altre=["Disciplina"], disc=lambda r: "🏸" + DOPPI.get(r["Disciplina"], "?")),
-    dict(nome="Beach Volley", sport="Beachvolley", ds="436f48c9-aad9-814f-be91-000beaf74974", id=None, coppia=True,
+         chi=due(id_="ID BWF"), altre=["Disciplina"], coppia=lambda r: r["Disciplina"] in ("MD", "WD", "XD"),
+         disc=lambda r: "🏸" + DOPPI.get(r["Disciplina"], "?")),
+    dict(nome="Beach Volley", sport="Beachvolley", ds="436f48c9-aad9-814f-be91-000beaf74974", id=None, coppia=lambda r: True,
          chi=due(nome="Coppia", id_="ID VIS"), disc=lambda r: f"Beach Volley {G.get(r['Gender'], '?')}"),
     dict(nome="BMX-Race", sport="Cycling", ds="430f48c9-aad9-812a-88d1-000b97829325", id=None,
          chi=[("Corridore", "NOC", None, None)], altre=["Data di nascita"], disc=con_genere("BMX Race")),
@@ -108,10 +119,12 @@ AGENTI = [
     dict(nome="Cycling Track", sport="Cycling Track", ds="437f48c9-aad9-81b5-b41b-000bec95a1e0", id=None,
          chi=[("Corridore", "NOC", "ID UCI", "Componenti")], id_membri="ID UCI componenti", altre=["Specialità"],
          disc=lambda r: f"{G.get(r['Gender'], '?')} {r['Specialità']}",
-         squadra=lambda r: r["Specialità"] in ("Team Sprint", "Team Pursuit", "Madison")),
+         squadra=lambda r: r["Specialità"] in ("Team Sprint", "Team Pursuit", "Madison"),
+         coppia=lambda r: r["Specialità"] == "Madison"),
     dict(nome="Equestrian", sport="Equestrian", ds="42ff48c9-aad9-8117-9df7-000be12ea38b", id="ID FEI",
          chi=[("Cavaliere", "NOC", "ID FEI", None)], altre=["Disciplina", "Tipo"],
-         tieni=lambda r: r["Tipo"] != "Squadra", disc=lambda r: f"{r['Disciplina']} Individual"),
+         tieni=lambda r: r["Tipo"] != "Squadra", disc=lambda r: f"{r['Disciplina']} Individual",
+         senza_genere=True),
     dict(nome="Judo", sport="Judo", ds="410f48c9-aad9-807c-a3ec-000b4d5ea2ab", id="ID IJF",
          chi=due(id_="ID IJF"), altre=["Categoria"],
          disc=lambda r: f"{G.get(r['Gender'], '?')} {(r['Categoria'] or '?').replace(' ', '')}"),
@@ -125,7 +138,7 @@ AGENTI = [
     dict(nome="Shooting", sport="Shooting", ds="425f48c9-aad9-813e-a856-000b9c9c8a64", id="ID ISSF",
          chi=[("Nome", "NOC", "ID ISSF", "Membri")], id_membri="ID ISSF membri", altre=["ID univoco"],
          disc=lambda r: TIRO.get(((r["ID univoco"] or "").replace("\\", "").split("|") + [""])[1]),
-         squadra=lambda r: r["Gender"] == "Mixed"),
+         squadra=lambda r: r["Gender"] == "Mixed", coppia=lambda r: r["Gender"] == "Mixed"),
     dict(nome="Sport Climbing", sport="Sport Climbing", ds="429f48c9-aad9-81ca-bd2c-000bcc149196", id="ID WC",
          chi=[("Player", "NOC", "ID WC", None)], altre=["Disciplina"],
          disc=lambda r: f"{G.get(r['Gender'], '?')} {r['Disciplina']}"),
@@ -141,7 +154,8 @@ AGENTI = [
     dict(nome="Tennis WTA", sport="Tennis", ds="438f48c9-aad9-8115-8dff-000b31ede64b", id="ID TML", nomecog=True,
          chi=due(id_="ID TML"), disc=lambda r: "🎾Women's Singles"),
     dict(nome="Tennis Tavolo", sport="Table Tennis", ds="41df48c9-aad9-817f-98ea-000bc2c69bc1", id="ID ITTF",
-         chi=due(id_="ID ITTF"), altre=["Disciplina"], disc=lambda r: "🏓" + DOPPI.get(r["Disciplina"], "?")),
+         chi=due(id_="ID ITTF"), altre=["Disciplina"], coppia=lambda r: r["Disciplina"] in ("MD", "WD", "XD"),
+         disc=lambda r: "🏓" + DOPPI.get(r["Disciplina"], "?")),
     dict(nome="Trampoline", sport="Trampoline", ds="438f48c9-aad9-81d2-aca5-000b1646f0bc", id="ID FIG",
          chi=[("Ginnasta", "NOC", "ID FIG", None)], disc=lambda r: f"Trampoline {r['Gender']}"),
     dict(nome="Triathlon", sport="Triathlon", ds="437f48c9-aad9-8181-9c3c-000b14d5a39b", id=None,
@@ -149,8 +163,8 @@ AGENTI = [
          disc=lambda r: "3️⃣MixedRelay" if r["Disciplina"] == "Staffetta mista" else f"{G.get(r['Gender'], '?')} Triathlon",
          squadra=lambda r: r["Disciplina"] == "Staffetta mista"),
     dict(nome="Vela", sport="Sailing", ds="41bf48c9-aad9-814c-a19a-000b29ce3118", id="ID WS",
-         chi=[("Timoniere", "NOC", "ID WS 1", None), ("Prodiere", "NOC", "ID WS 2", None)], altre=["Classe"],
-         disc=lambda r: r["Classe"], data="Data fine", senza_genere=True),
+         chi=[("Timoniere", "NOC", "ID WS 1", None)], altre=["Classe", "Prodiere", "ID WS 2"],
+         coppia=lambda r: bool(r["Prodiere"]) or r["Classe"] in BARCHE_A_DUE, secondo=("Prodiere", "ID WS 2"), disc=lambda r: r["Classe"], data="Data fine", senza_genere=True),
     dict(nome="Weightlifting", sport="Weightlifting", ds="430f48c9-aad9-81ea-b859-000b7f75116d", id=None,
          chi=[("Atleta", "NOC", None, None)], altre=["Categoria"],
          disc=lambda r: re.sub(r"^(Men|Women) ", r"\1's ", r["Categoria"] or "")),
@@ -158,6 +172,9 @@ AGENTI = [
          chi=due(id_="ID UWW"), altre=["Categoria", "Stile"],
          disc=lambda r: f"{G.get(r['Gender'], '?')} {(r['Categoria'] or '?').replace(' ', '')} {STILI.get(r['Stile'], '?')}"),
 ]
+COLONNE_ELO = ["ELO", "ELO ATP", "ELO Arc", "ELO Bad", "ELO Boulder", "ELO Box", "ELO Dressage", "ELO Eventing", "ELO FS",
+               "ELO Fen", "ELO GR", "ELO Jumping", "ELO Lead", "ELO Sho", "ELO Speed", "ELO Surf", "ELO TKD", "ELO TT",
+               "ELO Tramp", "ELO Vela", "ELO WTA"]
 COLONNE_ID = sorted({a["id"] for a in AGENTI if a["id"]})
 
 _log, _blocco, _prossima = [], threading.Lock(), [0.0]
@@ -288,10 +305,32 @@ def pulisci(nome):
 
 
 def chiave_nome(nome):
-    """«SEO Eun-su» e «Eunsu SEO» -> la stessa chiave: senza accenti, segni e ordine delle parole."""
+    """«SEO Eun-su» e «Eunsu SEO» -> la stessa chiave: senza accenti, segni e ordine delle parole.
+
+    Nelle coppie non conta nemmeno chi è scritto per primo."""
     t = re.sub(r"[-'’.]", "", pulisci(nome)).upper().translate(LETTERE)
     t = "".join(c for c in unicodedata.normalize("NFKD", t) if not unicodedata.combining(c))
-    return " ".join(sorted(re.sub(r"[^A-Z/ ]", " ", t).split()))
+    persone = [" ".join(sorted(re.sub(r"[^A-Z ]", " ", p).split())) for p in t.split("/")]
+    return "/".join(sorted(p for p in persone if p))
+
+
+def chiave_id(v):
+    """«61444/66513» e «66513/61444» sono la stessa coppia."""
+    return "/".join(sorted(x.strip() for x in (v or "").split("/") if x.strip()))
+
+
+def pulisci_noc(v):
+    """«IBN-IND» -> «IND» (squadre neutrali IBA, scheda 66); i codici IBA senza nazione diventano vuoti."""
+    v = (v or "").strip()
+    m = re.fullmatch(r"IB[ANP]-([A-Z]{3})", v)
+    return m.group(1) if m and m.group(1) != "PRO" else "" if v.startswith(("IBA-", "IBN-", "IBP-")) else v
+
+
+def noc_compatibili(a, b):
+    """Nazioni uguali, oppure una sconosciuta o neutrale, oppure Gran Bretagna e una sua nazione."""
+    britanniche = {"ENG", "SCO", "WAL", "NIR"}
+    return (a == b or a in SENZA_NAZIONE or b in SENZA_NAZIONE or (a == "GBR" and b in britanniche)
+            or (b == "GBR" and a in britanniche))
 
 
 def e_cognome(p):
@@ -332,32 +371,37 @@ def genere_di(discipline):
 
 # ====================================================================== GLI ATLETI DEGLI AGENTI
 def persone_della_riga(a, r):
-    """(nome, codice NOC, id, genere) di ogni persona nella riga di un agente."""
+    """(nome, codice NOC, id, genere) di ogni atleta, o coppia, nella riga di un agente."""
     squadra = a.get("squadra", lambda _: False)(r)
+    coppia = a.get("coppia", lambda _: False)(r)
+    genere = r.get("Gender") if r.get("Gender") in G else ""     # nelle gare miste il genere non si conosce
     for c_nome, c_noc, c_id, c_membri in a["chi"]:
-        noc, ident = (r.get(c_noc) or "").strip(), (r.get(c_id) or "").strip() if c_id else ""
-        testo = r.get(c_nome) or ""
+        noc, ident = pulisci_noc(r.get(c_noc)), (r.get(c_id) or "").strip() if c_id else ""
+        testo_nomi = r.get(c_nome) or ""
         if squadra:
-            testo = r.get(c_membri) or ""
+            testo_nomi = r.get(c_membri) or ""
             ident = (r.get(a["id_membri"]) or "").strip() if a.get("id_membri") else ident
-        if not testo.strip():
+        if coppia and a.get("secondo"):                  # vela: timoniere e prodiere in due colonne
+            testo_nomi = f"{testo_nomi}/{r.get(a['secondo'][0]) or ''}"
+            ident = f"{ident}/{(r.get(a['secondo'][1]) or '').strip()}"
+        # «O'BRIEN Emma 00:22:11» -> senza il tempo
+        nomi = [re.sub(r"\s+(\d[\d:.]*|DNF|DNS|DSQ|LAP)$", "", x.strip()) for x in testo_nomi.split("/")]
+        nomi = [n for n in nomi if chiave_nome(n)]
+        if not nomi:
             continue
-        if a.get("coppia"):
-            yield "/".join(x.strip() for x in testo.split("/")), noc, ident, r.get("Gender") or ""
+        ids = [x.strip() for x in re.split(r"[/,]", ident) if x.strip()]
+        if coppia:
+            if len(nomi) == 2:                           # una coppia incompleta non si scrive
+                nocs = set(noc.split("/"))
+                yield "/".join(nomi), noc if len(nocs) == 1 else "", "/".join(ids) if len(ids) == 2 else "", genere
             continue
-        nomi = [x.strip() for x in testo.split("/")]
-        if squadra:                                      # «O'BRIEN Emma 00:22:11» -> senza il tempo
-            nomi = [re.sub(r"\s+(\d[\d:.]*|DNF|DNS|DSQ|LAP)$", "", n) for n in nomi]
-        ids = [x.strip() for x in re.split(r"[/,]", ident)] if ident else []
         if len(ids) != len(nomi):
-            ids = [""] * len(nomi) if len(nomi) > 1 else [ident]
+            ids = [""] * len(nomi)
         nocs = noc.split("/")
         if len(nocs) != len(nomi):
             nocs = [noc if "/" not in noc else ""] * len(nomi)
         for n, i, c in zip(nomi, ids, nocs):
-            if chiave_nome(n):
-                # nelle gare miste il genere della persona non si conosce
-                yield n, c.strip(), i, r.get("Gender") if r.get("Gender") in G else ""
+            yield n, c.strip(), i, genere
 
 
 def raccogli(a, righe):
@@ -376,7 +420,7 @@ def raccogli(a, righe):
         k = chiave_nome(nome)
         nazioni[k].add(noc)
         if ident:
-            codici[k, noc].add(ident)
+            codici[k, noc].add(chiave_id(ident))
     atleti = {}
     for nome, noc, ident, genere, d, nato in voci:
         k = chiave_nome(nome)
@@ -387,10 +431,11 @@ def raccogli(a, righe):
                     noc = next(iter(altri))
         if usa_codice and not ident and len(codici[k, noc]) == 1:
             ident = next(iter(codici[k, noc]))
-        chiave = ("id", ident) if usa_codice and ident else ("nome", k, noc, "" if a.get("senza_genere") else genere)
+        chiave = ("id", chiave_id(ident)) if usa_codice and ident else ("nome", k, noc, "" if a.get("senza_genere") else genere)
         x = atleti.setdefault(chiave, {"sport": a["sport"], "col_id": a["id"], "id": "", "noc": "", "genere": "",
                                        "disc": set(), "nato": "", "agente": a["nome"]})
-        x["nome"], x["k"] = nome_athletes(nome, a.get("nomecog")), k          # vale il nome più recente
+        x["nome"] = "/".join(nome_athletes(n, a.get("nomecog")) for n in nome.split("/"))   # vale il più recente
+        x["k"], x["coppia"] = k, "/" in nome
         x["noc"] = noc if noc not in SENZA_NAZIONE else x["noc"] or noc
         x["id"] = ident if a["id"] and ident else x["id"]
         x["genere"], x["nato"] = genere or x["genere"], nato or x["nato"]
@@ -420,45 +465,97 @@ def unisci_agenti(elenco):
     return list(tutti.values()), fusi
 
 
-# ====================================================================== DATA DI NASCITA DA ATHLETES
-def indice_dob(righe):
+# ====================================================================== DATA DI NASCITA ED ELO DA ATHLETES
+def stesso_sport(sport):
+    return ("Cycling", "Cycling Track") if sport.startswith("Cycling") else (sport,)
+
+
+def compatibile(x, r):
+    """La riga r di Athletes può essere l'atleta x? Confronta nazione, genere e codice, non il nome."""
+    if not noc_compatibili(r["_noc"], x["noc"]) or (r["_gen"] and x["genere"] and r["_gen"] != x["genere"]):
+        return False
+    codice = chiave_id(r.get(x["col_id"])) if x["col_id"] else ""
+    return not (codice and x["id"] and codice != chiave_id(x["id"]))      # ha già il codice di un altro
+
+
+def somiglia(a, b):
+    """«Won Ho KIM» = «Wonho KIM»; «Ayoub GHADFA DRISSI» sta dentro «Ayoub GHADFA DRISSI EL AISSAOUI»."""
+    if a.count("/") != b.count("/"):
+        return False
+    if sorted(a.replace(" ", "")) == sorted(b.replace(" ", "")):
+        return True
+    pa, pb = set(a.split()), set(b.split())
+    return "/" not in a and min(len(pa), len(pb)) >= 2 and (pa <= pb or pb <= pa)
+
+
+def abbina(atleti, righe):
+    """Cerca per ogni atleta le sue righe di Athletes: x["righe_a"] e x["come"]. Restituisce quante per tipo.
+
+    1) codice federale; 2) stesso nome, nazione e genere; 3) nome quasi uguale, un solo candidato."""
     per_id, per_nome = defaultdict(list), defaultdict(list)
     for r in righe:
-        r["_noc"], r["_gen"] = codice_noc(r["NOC"]), genere_di(r["Disciplina"])
+        r["_noc"], r["_gen"], r["_k"] = codice_noc(r["NOC"]), genere_di(r["Disciplina"]), chiave_nome(r["Cognome e Nome"])
         for c in COLONNE_ID:
-            if r.get(c) and "/" not in r[c]:
-                per_id[c, r[c].strip()].append(r)
-        per_nome[r["Sport"], chiave_nome(r["Cognome e Nome"])].append(r)
-    return per_id, per_nome
+            if r.get(c):
+                per_id[c, chiave_id(r[c])].append(r)
+        per_nome[r["Sport"], r["_k"]].append(r)
+    prese = set()
+    for x in atleti:
+        x["righe_a"], x["come"] = per_id.get((x["col_id"], chiave_id(x["id"])), []) if x["id"] else [], "codice"
+        prese |= {r["_page"] for r in x["righe_a"]}
+    da_nome = defaultdict(list)
+    for x in atleti:
+        if not x["righe_a"]:
+            x["come"] = "nome"
+            x["righe_a"] = [r for s in stesso_sport(x["sport"]) for r in per_nome.get((s, x["k"]), [])
+                            if r["_page"] not in prese and compatibile(x, r)]
+            precise = [r for r in x["righe_a"] if r["_noc"] == x["noc"]]
+            x["righe_a"] = precise or x["righe_a"]
+            for r in x["righe_a"]:
+                da_nome[r["_page"]].append(x)
+    # una riga di Athletes trovata per nome da due atleti diversi: non si sa di chi è
+    for pagina, xx in da_nome.items():
+        if len(xx) > 1:
+            for x in xx:
+                x["righe_a"], x["come"] = [], "dubbio"
+        prese.add(pagina)
+    # nomi quasi uguali: solo per le righe rimaste libere, con nazione uguale e un solo candidato per parte
+    liberi = defaultdict(list)
+    for x in atleti:
+        if not x["righe_a"] and x["come"] == "nome" and x["noc"]:
+            for s in stesso_sport(x["sport"]):
+                liberi[s, x["noc"]].append(x)
+    coppie = [(x, r) for r in righe if r["_page"] not in prese and r["_noc"] and r["_k"]
+              for x in liberi.get((r["Sport"], r["_noc"]), []) if somiglia(x["k"], r["_k"]) and compatibile(x, r)]
+    volte_x, volte_r = Counter(id(x) for x, _ in coppie), Counter(r["_page"] for _, r in coppie)
+    for x, r in coppie:
+        if volte_x[id(x)] == 1 and volte_r[r["_page"]] == 1:
+            x["righe_a"], x["come"] = [r], "simile"
+    for x in atleti:
+        if not x["righe_a"] and x["come"] != "dubbio":
+            x["come"] = "assente"
 
 
-def trova_dob(x, per_id, per_nome):
-    """(data, motivo). Prima il codice federale, poi nome + NOC + genere nello stesso sport."""
-    candidati = per_id.get((x["col_id"], x["id"]), []) if x["id"] else []
-    come = "codice"
-    if not candidati:
-        come = "nome"
-        sport = ("Cycling", "Cycling Track") if x["sport"].startswith("Cycling") else (x["sport"],)
-        for s in sport:
-            for r in per_nome.get((s, x["k"]), []):
-                if r["_noc"] and x["noc"] not in SENZA_NAZIONE and r["_noc"] != x["noc"]:
-                    continue               # nazione diversa
-                if r["_gen"] and x["genere"] and r["_gen"] != x["genere"]:
-                    continue               # genere diverso
-                if x["id"] and x["col_id"] and r.get(x["col_id"]) and r[x["col_id"]].strip() != x["id"]:
-                    continue               # ha già il codice di un'altra persona
-                candidati.append(r)
-    if not candidati:
-        return "", "assente"
-    date = {r["DOB"] or "" for r in candidati}
-    if len(date) > 1:
-        # due righe della stessa persona, una senza data: va bene solo se la nazione è certa per tutte
-        piene = date - {""}
-        if len(piene) == 1 and come == "codice":
-            return next(iter(piene)), come
-        return "", "dubbio"
-    data = next(iter(date))
-    return (data, come) if data else ("", "vuota")
+def copia_da_athletes(x):
+    """Data di nascita (solo singoli) ed ELO dalle righe di Athletes trovate."""
+    x["dob"], x["dob_da"], x["elo"] = "", x["come"], {}
+    date = {r["DOB"] for r in x["righe_a"] if r["DOB"]}
+    if len(date) > 1:                      # due persone diverse con lo stesso nome: non si copia nulla
+        x["dob_da"] = "dubbio"
+        x["righe_a"] = []
+        return
+    if x["coppia"]:
+        x["dob_da"] = "coppia"
+    elif date:
+        x["dob"] = next(iter(date))
+    elif x["nato"]:
+        x["dob"], x["dob_da"] = x["nato"], "agente"
+    elif x["righe_a"]:
+        x["dob_da"] = "vuota"
+    for c in COLONNE_ELO:
+        valori = {r[c] for r in x["righe_a"] if r.get(c) is not None}
+        if len(valori) == 1:
+            x["elo"][c] = next(iter(valori))
 
 
 # ====================================================================== SCRITTURA IN ATHLETES 2
@@ -476,17 +573,22 @@ def proprieta_nuove(x):
         p["DOB"] = {"date": {"start": x["dob"]}}
     if x["id"]:
         p[x["col_id"]] = {"rich_text": testo(x["id"])}
+    for c, v in x["elo"].items():
+        p[c] = {"number": v}
     return p
 
 
 def proprieta_mancanti(x, riga):
-    """Per un atleta già presente: solo celle vuote e discipline nuove."""
+    """Per un atleta già presente: solo celle vuote, discipline nuove ed ELO cambiati."""
     p = proprieta_nuove(x)
     p.pop("Cognome e Nome")
     p.pop("Sport")
     for c in ("NOC", "DOB", x["col_id"]):
         if c and riga.get(c):
             p.pop(c, None)
+    for c in x["elo"]:
+        if riga.get(c) == x["elo"][c]:
+            p.pop(c)
     gia = riga["Disciplina"] or []
     nuove = [d for d in x["disc_val"] if d not in gia]
     p.pop("Disciplina", None)
@@ -501,29 +603,35 @@ def confronta(atleti, esistenti):
     for r in esistenti:
         for c in COLONNE_ID:
             if r.get(c):
-                per_id[r["Sport"], c, r[c]] = r
+                per_id[r["Sport"], c, chiave_id(r[c])] = r
         per_nome[r["Sport"], chiave_nome(r["Cognome e Nome"])].append(r)
-    usate, crea, completa = set(), [], []
-    for x in atleti:
-        riga = per_id.get((x["sport"], x["col_id"], x["id"])) if x["id"] else None
-        if not riga:
+    trovate, usate = {}, set()
+    for n, x in enumerate(atleti):
+        riga = per_id.get((x["sport"], x["col_id"], chiave_id(x["id"]))) if x["id"] else None
+        if riga:
+            trovate[n] = riga
+            usate.add(riga["_page"])
+    # poi per nome: prima con la nazione identica, poi se una delle due è vuota (es. NOC compilato più tardi)
+    for preciso in (True, False):
+        for n, x in enumerate(atleti):
+            if n in trovate:
+                continue
+            candidate = []
             for r in per_nome.get((x["sport"], x["k"]), []):
-                gen = genere_di(r["Disciplina"])
-                if r["_page"] in usate or codice_noc(r["NOC"]) != codice_noc(x["noc_val"]):
+                gen, a, b = genere_di(r["Disciplina"]), codice_noc(r["NOC"]), codice_noc(x["noc_val"])
+                if r["_page"] in usate or (a != b if preciso else bool(a and b)):
                     continue
                 if gen and x["genere"] and gen != x["genere"]:
                     continue
-                if x["id"] and r.get(x["col_id"]) and r[x["col_id"]] != x["id"] and x["sport"] != "Taekwondo":
+                if x["id"] and r.get(x["col_id"]) and chiave_id(r[x["col_id"]]) != chiave_id(x["id"]) \
+                        and x["sport"] != "Taekwondo":
                     continue               # stesso nome ma codice diverso: è un'altra persona
-                riga = r
-                break
-        if not riga:
-            crea.append(x)
-            continue
-        usate.add(riga["_page"])
-        p = proprieta_mancanti(x, riga)
-        if p:
-            completa.append((riga["_page"], p))
+                candidate.append(r)
+            if candidate and (preciso or len(candidate) == 1):
+                trovate[n] = candidate[0]
+                usate.add(candidate[0]["_page"])
+    crea = [x for n, x in enumerate(atleti) if n not in trovate]
+    completa = [(r["_page"], p) for n, r in sorted(trovate.items()) if (p := proprieta_mancanti(atleti[n], r))]
     return crea, completa
 
 
@@ -571,10 +679,10 @@ def main():
     agenti = [a for a in AGENTI if a["sport"] in sport_scelti]
     if not agenti:
         sys.exit(f"ERRORE: sport sconosciuto: {scelto}")
-    log(f"ATHLETES 2 · versione 0.1 · sport: {scelto} · " + ("SOLO PROVA (non scrivo)" if prova else "LANCIO VERO"))
+    log(f"ATHLETES 2 · versione 0.2 · sport: {scelto} · " + ("SOLO PROVA (non scrivo)" if prova else "LANCIO VERO"))
 
     # 1. Athletes 2, letto nei due versi: una riga nascosta in una lettura compare nell'altra (README, regola 12)
-    colonne2 = ["Cognome e Nome", "Sport", "NOC", "Disciplina", "DOB"] + COLONNE_ID
+    colonne2 = ["Cognome e Nome", "Sport", "NOC", "Disciplina", "DOB"] + COLONNE_ID + COLONNE_ELO
     esistenti = {r["_page"]: r for verso in ("ascending", "descending")
                  for r in leggi(DS_ATHLETES2, colonne2, "Athletes 2", verso)}
     PAGINE_SCRIVIBILI.update(esistenti)
@@ -592,7 +700,6 @@ def main():
         log("AVVISO: non leggo il db Nations; uso solo i NOC di Athletes.")
     righe_a = leggi(DS_ATHLETES, colonne2, "Athletes")
     log(f"Righe lette in Athletes (sola lettura): {len(righe_a)}")
-    per_id, per_nome = indice_dob(righe_a)
     usate = defaultdict(Counter)           # opzioni di Disciplina usate davvero in ogni sport
     for r in righe_a:
         for d in r["Disciplina"] or []:
@@ -616,7 +723,8 @@ def main():
     atleti, fusi = unisci_agenti(elenco)
     log(f"Atleti in tutto: {len(atleti)} (riuniti tra agenti diversi: {fusi})")
 
-    # 4. NOC con la bandiera, Disciplina esatta, data di nascita
+    # 4. NOC con la bandiera, Disciplina esatta, data di nascita ed ELO
+    abbina(atleti, righe_a)
     senza_noc, senza_disc, dob = Counter(), Counter(), defaultdict(Counter)
     for x in atleti:
         x["noc_val"] = noc_opz.get(x["noc"], "")
@@ -631,13 +739,26 @@ def main():
             else:
                 senza_disc[f"{x['sport']}: {d}"] += 1
         x["disc_val"] = sorted(valori)
-        x["dob"], x["dob_da"] = trova_dob(x, per_id, per_nome)
-        if not x["dob"] and x["nato"]:
-            x["dob"], x["dob_da"] = x["nato"], "agente"
-        dob[x["sport"]][x["dob_da"]] += 1
-    log("\nDATA DI NASCITA (trovata in Athletes per codice o per nome · dall'agente · non trovata · casi dubbi)")
+        copia_da_athletes(x)
+        dob[x["sport"]]["Athletes" if x["dob"] and x["dob_da"] != "agente" else x["dob_da"]] += 1
+    log("\nDATA DI NASCITA (da Athletes · dall'agente · non trovata · casi dubbi · coppie, senza data)")
     for s, c in sorted(dob.items()):
-        log(f"  {s:<18} {c['codice'] + c['nome']:>5} · {c['agente']:>4} · {c['assente'] + c['vuota']:>5} · {c['dubbio']:>3}")
+        log(f"  {s:<18} {c['Athletes']:>5} · {c['agente']:>4} · {c['assente'] + c['vuota']:>5} · {c['dubbio']:>3} · {c['coppia']:>4}")
+
+    log("\nELO (copiati in Athletes 2 · presenti in Athletes)")
+    copiate = {(r["_page"], c) for x in atleti for c in x["elo"] for r in x["righe_a"]}
+    mancanti = []
+    for c in COLONNE_ELO:
+        con_elo = [r for r in righe_a if r.get(c) is not None and r["Sport"] in sport_scelti]
+        fuori = [r for r in con_elo if (r["_page"], c) not in copiate]
+        mancanti += [[r["Cognome e Nome"], r["Sport"], r["NOC"] or "", c, r[c], f"https://app.notion.com/p/{r['_page'].replace('-', '')}"]
+                     for r in fuori]
+        if con_elo:
+            log(f"  {c:<14} {len(con_elo) - len(fuori):>5} · {len(con_elo):>5}")
+    log(f"  ELO rimasti fuori: {len(mancanti)} (elenco in athletes2_elo_mancanti.csv)")
+    with open(CARTELLA / "athletes2_elo_mancanti.csv", "w", newline="", encoding="utf-8-sig") as f:
+        w = csv.writer(f, delimiter=";")
+        w.writerows([["Nome in Athletes", "Sport", "NOC", "Colonna", "ELO", "Pagina"]] + mancanti)
     if senza_noc:
         log("\nNOC senza opzione (cella vuota): " + ", ".join(f"{k} {n}" for k, n in senza_noc.most_common()))
     if senza_disc:
@@ -645,10 +766,10 @@ def main():
 
     with open(CARTELLA / "athletes2_elenco.csv", "w", newline="", encoding="utf-8-sig") as f:
         w = csv.writer(f, delimiter=";")
-        w.writerow(["Nome", "Sport", "NOC", "Disciplina", "DOB", "DOB trovata per", "Colonna del codice", "Codice"])
+        w.writerow(["Nome", "Sport", "NOC", "Disciplina", "DOB", "Trovato in Athletes per", "Colonna del codice", "Codice", "ELO"])
         for x in sorted(atleti, key=lambda x: (x["sport"], x["nome"])):
             w.writerow([x["nome"], x["sport"], x["noc_val"] or x["noc"], " / ".join(x["disc_val"]), x["dob"], x["dob_da"],
-                        x["col_id"] or "", x["id"]])
+                        x["col_id"] or "", x["id"], " · ".join(f"{c} {v:g}" for c, v in x["elo"].items())])
 
     # 5. Confronto e scrittura
     crea, completa = confronta(atleti, [r for r in esistenti.values() if r["Sport"] in sport_scelti])
@@ -656,6 +777,10 @@ def main():
         f"tempo stimato: {(len(crea) + len(completa)) * INTERVALLO / 60:.0f} minuti")
     if prova:
         log("Prova terminata: in Notion non è stato scritto nulla.")
+        return 0
+    if os.getenv("AUTOMATICO", "").lower() == "true" and len(crea) > MAX_NUOVI_AUTOMATICO:
+        log(f"LANCIO AUTOMATICO FERMATO: più di {MAX_NUOVI_AUTOMATICO} righe nuove. Il primo carico si fa a mano "
+            "(Run workflow senza «Solo prova»). In Notion non è stato scritto nulla.")
         return 0
     riuscito = scrivi_tutto(crea, completa)
     return 0 if riuscito and not saltati else 1

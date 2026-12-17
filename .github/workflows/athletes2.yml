@@ -1,9 +1,12 @@
-# Workflow "Athletes 2" - versione 1 (17/12/2026)
+# Workflow "Athletes 2" - versione 2 (17/12/2026)
 # Posizione: repo map-q-la28, .github/workflows/athletes2.yml
-# Parte solo a mano: Actions -> Athletes 2 -> Run workflow
+# Parte a mano (Actions -> Athletes 2 -> Run workflow) e da solo ogni giorno, dopo gli agenti del mattino.
+# Il lancio automatico non fa mai il primo carico: se trova più di 3.000 atleti nuovi si ferma senza scrivere.
 name: Athletes 2
 
 on:
+  schedule:
+    - cron: "23 10 * * *"      # ogni giorno alle 10:23 UTC = 11:23 in Italia (12:23 con l'ora legale)
   workflow_dispatch:
     inputs:
       solo_prova:
@@ -38,8 +41,10 @@ jobs:
       - name: Raccoglie gli atleti (e, se non è una prova, scrive in Athletes 2)
         env:
           NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
-          DRY_RUN: ${{ inputs.solo_prova }}
-          SPORT: ${{ inputs.sport }}
+          # nel lancio automatico i campi qui sopra non esistono: scrive, per tutti gli sport
+          DRY_RUN: ${{ github.event_name == 'schedule' && 'false' || inputs.solo_prova }}
+          AUTOMATICO: ${{ github.event_name == 'schedule' }}
+          SPORT: ${{ inputs.sport || 'tutti' }}
         run: python -u athletes2.py
       - name: Conserva rapporto ed elenco (Artifacts)
         if: always()
@@ -49,4 +54,5 @@ jobs:
           path: |
             rapporto_athletes2.txt
             athletes2_elenco.csv
+            athletes2_elo_mancanti.csv
           if-no-files-found: ignore

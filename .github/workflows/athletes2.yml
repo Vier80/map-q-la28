@@ -1,0 +1,52 @@
+# Workflow "Athletes 2" - versione 1 (17/12/2026)
+# Posizione: repo map-q-la28, .github/workflows/athletes2.yml
+# Parte solo a mano: Actions -> Athletes 2 -> Run workflow
+name: Athletes 2
+
+on:
+  workflow_dispatch:
+    inputs:
+      solo_prova:
+        description: "Solo prova: prepara elenco e rapporto, senza scrivere in Notion"
+        type: boolean
+        default: true
+      sport:
+        description: "Sport da caricare"
+        type: choice
+        default: "tutti"
+        options: ["tutti", "Archery", "Badminton", "Beachvolley", "Boxing", "Canoe Slalom", "Cycling", "Cycling Track",
+                  "Equestrian", "Fencing", "Judo", "Modern Pentathlon", "Sailing", "Shooting", "Sport Climbing", "Squash",
+                  "Surfing", "Table Tennis", "Taekwondo", "Tennis", "Trampoline", "Triathlon", "Weightlifting", "Wrestling"]
+
+permissions:
+  contents: read
+
+# un lancio alla volta: due insieme creerebbero righe doppie
+concurrency:
+  group: athletes2
+  cancel-in-progress: false
+
+jobs:
+  carica:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Raccoglie gli atleti (e, se non è una prova, scrive in Athletes 2)
+        env:
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+          DRY_RUN: ${{ inputs.solo_prova }}
+          SPORT: ${{ inputs.sport }}
+        run: python -u athletes2.py
+      - name: Conserva rapporto ed elenco (Artifacts)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: athletes2
+          path: |
+            rapporto_athletes2.txt
+            athletes2_elenco.csv
+          if-no-files-found: ignore

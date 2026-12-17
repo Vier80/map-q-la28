@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """ELO Surfing (scheda 76, sessione 3) – repo map-q-la28
 
-Versione 0.2 (16/12/2026). Regole PROPOSTE da Claude, da confermare con Gualtiero (scheda 76 §9).
+Versione 0.3 (16/12/2026). Regole CONFERMATE da Gualtiero il 16/12/2026 con K 8 (scheda 76 §9).
+NOVITÀ 0.3: K base 8 (il migliore nelle due prove sui dati veri); in Athletes esistono ora le colonne
+«ELO Surf» (numero) e «ID WSL» (testo), quindi il lancio vero (solo_prova = false) le scrive.
 NOVITÀ 0.2: la heat si riconosce da Torneo + Gender + Turno + Heat (la 0.1 la ricavava dall'ID univoco
 e nel lancio di prova del 16/12/2026 ha unito per errore righe di heat diverse: una "heat" da 12 e una
 da 24 surfisti); elenco delle heat con più di 4 surfisti; confronto con K più bassi (8, 12, 16, 20)
@@ -63,7 +65,7 @@ import urllib.request
 from collections import Counter, defaultdict
 from pathlib import Path
 
-VERSIONE = "0.2"
+VERSIONE = "0.3"
 AVVIO = time.monotonic()
 _righe_log = []
 
@@ -90,7 +92,7 @@ SCRIVIBILI_SE_VUOTI = {"ID WSL"}
 
 # --- regole di calcolo (PROPOSTE, scheda 76 §9) ---
 ELO_PARTENZA = 1500
-K_BASE = 32                                 # da scegliere con il confronto nel rapporto (24/32/40/48)
+K_BASE = 8                                  # deciso il 16/12/2026: il migliore nelle prove (log-loss 0,6822)
 COEFF_LIVELLO = {                           # chiave = colonna "Livello"
     "Giochi Olimpici": 1.4,                 # (per il futuro: nessuna gara olimpica nel periodo)
     "WSL Finals": 1.3,
@@ -647,13 +649,13 @@ def main():
     log("")
     log(f"BONTÀ DELLE PREVISIONI (uno contro uno dal {DATA_VERIFICA}, surfisti con almeno {SOGLIA_MOSTRA} heat)")
     log("  a caso (riferimento): favorito vincente 50% · Brier 0.2500 · log-loss 0.6931")
-    log(f"  regole proposte (K {K_BASE}): {testo_prev(prev)}")
+    log(f"  regole scelte (K {K_BASE}): {testo_prev(prev)}")
     senza_c = {k: 1.0 for k in COEFF_LIVELLO}
-    varianti = [(f"K {k}", {"k_base": k}) for k in (8, 12, 16, 20, 24, 40)]
+    varianti = [(f"K {k}", {"k_base": k}) for k in (4, 6, 12, 16, 32)]
     varianti += [(f"K {k} senza coefficienti del livello", {"k_base": k, "coeff": senza_c}) for k in (12, 16, 32)]
     varianti += [("K 16 senza ×1,5 nelle prime 8 heat", {"k_base": 16, "molt_nuovo": 1.0}),
                  ("K 16 heat multiple senza dividere il K", {"k_base": 16, "dividi": False})]
-    risultati = [(f"K {K_BASE} (regole proposte)", prev)]
+    risultati = [(f"K {K_BASE} (regole scelte)", prev)]
     for nome, kw in varianti:
         _, pv = calcola_elo(valide, oggi, verifica_da=DATA_VERIFICA, **kw)
         risultati.append((nome, pv))

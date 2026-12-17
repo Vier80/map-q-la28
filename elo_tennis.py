@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""ELO Tennis · singolare ATP e WTA (schede 82 e 83) – repo map-q-la28            versione 0.2 (17/12/2026)
+"""ELO Tennis · singolare ATP e WTA (schede 82 e 83) – repo map-q-la28            versione 0.3 (17/12/2026)
 
 CHE COSA FA
   1. Legge da Notion gli incontri del circuito scelto (CIRCUITO=ATP oppure WTA).
@@ -22,10 +22,10 @@ LE REGOLE (decise con Gualtiero il 17/12/2026)
 SICUREZZA (README, regola 10): nessuna operazione elimina dati in Athletes. Si scrivono solo le due colonne
 del circuito; il codice del giocatore solo se la cella è vuota.
 
-NOVITÀ DELLA 0.2
-  - Il database si legge DUE VOLTE in ordine diverso e le letture si uniscono: con una sola lettura Notion può
-    nascondere qualche riga (nella prova del 17/12/2026 mancavano 2 incontri di Davis su 8.028).
-  - L'ELO e la classifica si confrontano sugli STESSI incontri: nella 0.1 la WTA usava due gruppi diversi.
+NOVITÀ DELLA 0.3
+  - Notion risponde a caso da una di due copie del database, e a ognuna mancano 2 righe (visto il 17/12/2026).
+    Il database si legge quindi da 4 a 12 volte, con una pausa, finché si vedono tutti gli incontri attesi.
+    Se alla fine ne mancano, il lancio vero si ferma PRIMA di scrivere in Athletes.
 
 USO
   NOTION_TOKEN=... CIRCUITO=ATP DRY_RUN=true  python elo_tennis.py     solo prova (predefinito)
@@ -52,6 +52,8 @@ CARTELLA = Path(__file__).resolve().parent
 AVVIO = time.monotonic()
 NOTION_VERSION = "2025-09-03"
 PAUSA_NOTION = 0.35
+LETTURE_MIN, LETTURE_MAX = 4, 12   # quante volte si legge il database
+PAUSA_LETTURE = 15             # secondi tra una lettura e l'altra
 LIMITE_NOTION = 10000          # una ricerca dell'API Notion dà al massimo 10.000 righe (README, regola 11)
 DS_ATHLETES = "2c5f48c9-aad9-801b-b4b0-000b7bb9d214"
 
@@ -61,6 +63,7 @@ CIRCUITI = {
         "ds": "438f48c9-aad9-8161-9f43-000b9b1462dd", "db": "Agente Tennis ATP",
         "col_id": "ID ATP", "a_id": "ID ATP", "a_elo": "ELO ATP",       # colonne del db e di Athletes
         "disciplina": "🎾Men's Singles", "pendenza": 92,
+        "minimo": 8028,        # incontri presenti nel db il 16/12/2026: leggerne meno vuol dire che Notion ne nasconde
         "senza": 1500,         # chi non ha mai una classifica parte come il n. 1500 (circa 1250)
         "pesi": {"Grande Slam": 1.30, "ATP Finals": 1.20, "Masters 1000": 1.15, "ATP 500": 1.00, "ATP 250": 0.90,
                  "Davis Cup Finals": 1.00, "Davis Cup Qualifiers 1st Round": 0.90,
@@ -68,9 +71,10 @@ CIRCUITI = {
     },
     "WTA": {
         "ds": "438f48c9-aad9-8115-8dff-000b31ede64b", "db": "Agente Tennis WTA",
-        # ID TML ed ELO WTA in Athletes: nomi PROPOSTI, da creare solo con il permesso di Gualtiero
+        # ID TML è il codice di TennisMyLife, non quello ufficiale della WTA
         "col_id": "ID TML", "a_id": "ID TML", "a_elo": "ELO WTA",
         "disciplina": "🎾Women's Singles", "pendenza": 92,
+        "minimo": 7959,
         # nel db WTA la classifica manca in TUTTE le qualificazioni: chi gioca solo quelle parte come il n. 350
         # (circa 1385), la posizione tipica di chi nell'ATP gioca solo le qualificazioni (mediana 2025: 364)
         "senza": 350,
@@ -181,8 +185,7 @@ def interroga(ds, filtro, ordina=None):
 def leggi_incontri(C):
     """Incontri del circuito, letti un Livello alla volta per il limite delle 10.000 righe.
 
-    Due letture, una ordinata per ID univoco e una per data di creazione: una riga nascosta nella prima
-    compare nella seconda. Le righe si uniscono in base alla pagina di Notion."""
+    Si legge più volte e si uniscono le letture in base alla pagina di Notion (vedi NOVITÀ DELLA 0.3)."""
     colonne = {"uid": "ID univoco", "data": "Data", "torneo": "Torneo", "livello": "Livello", "fase": "Fase",
                "turno": "Turno", "sup": "Superficie", "esito": "Esito", "score": "Score",
                "p1": "Player 1", "id1": C["col_id"] + " 1", "noc1": "NOC 1", "rank1": "Rank 1",
@@ -194,17 +197,22 @@ def leggi_incontri(C):
     livelli = [o["name"] for o in prop["Livello"]["select"]["options"]]
     filtri = [{"property": "Livello", "select": {"equals": l}} for l in livelli]
     filtri.append({"property": "Livello", "select": {"is_empty": True}})
-    letture = []
-    for ordine in ({"property": "ID univoco", "direction": "ascending"},
-                   {"timestamp": "created_time", "direction": "ascending"}):
-        letture.append({pg["id"]: pg for f in filtri for pg in interroga(C["ds"], f, ordine)})
-    prima, seconda = letture
-    log(f"Righe viste nella prima lettura: {len(prima)} · nella seconda: {len(seconda)} · in tutto: {len(prima | seconda)}")
+    ordine = {"property": "ID univoco", "direction": "ascending"}
+    viste, volte = {}, Counter()
+    for giro in range(1, LETTURE_MAX + 1):
+        if giro > 1:
+            time.sleep(PAUSA_LETTURE)
+        lettura = {pg["id"]: pg for f in filtri for pg in interroga(C["ds"], f, ordine)}
+        viste.update(lettura)
+        volte.update(lettura.keys())
+        log(f"Lettura {giro}: {len(lettura)} righe · in tutto {len(viste)} (attese almeno {C['minimo']})")
+        if giro >= LETTURE_MIN and len(viste) >= C["minimo"]:
+            break
     per_uid = {}
-    for pid, pg in (prima | seconda).items():
+    for pid, pg in viste.items():
         m = {k: valore(pg["properties"].get(c)) for k, c in colonne.items()}
-        if pid not in prima or pid not in seconda:
-            log(f"  vista in una sola lettura: {m['torneo']}, {m['p1']} - {m['p2']}")
+        if volte[pid] < giro:
+            log(f"  vista in {volte[pid]} letture su {giro}: {m['torneo']}, {m['p1']} - {m['p2']}")
         if m["uid"] in per_uid:                  # lo stesso incontro scritto due volte: conta una volta sola
             log(f"  DA CONTROLLARE · riga doppia in Notion: {m['uid']}")
             continue
@@ -468,7 +476,7 @@ def main():
         sys.exit("ERRORE: CIRCUITO deve essere ATP oppure WTA.")
     C = CIRCUITI[nome_circuito]
     prova = os.getenv("DRY_RUN", "true").strip().lower() != "false" or bool(args.da_raw)
-    log(f"ELO TENNIS {nome_circuito} 0.2 · {args.oggi} · " + ("SOLO PROVA (non scrivo)" if prova else "LANCIO VERO"))
+    log(f"ELO TENNIS {nome_circuito} 0.3 · {args.oggi} · " + ("SOLO PROVA (non scrivo)" if prova else "LANCIO VERO"))
 
     if args.da_raw:
         raw = json.load(open(args.da_raw, encoding="utf-8"))
@@ -479,6 +487,10 @@ def main():
     log(f"Incontri letti dal db «{C['db']}»: {len(incontri)}")
     if not incontri:
         sys.exit("ERRORE: nessun incontro letto.")
+    if not args.da_raw and len(incontri) < C["minimo"]:
+        log(f"AVVISO: mancano {C['minimo'] - len(incontri)} incontri: Notion ne nasconde qualcuno.")
+        if not prova:
+            sys.exit("Mi fermo senza scrivere in Athletes. Rilancia più tardi.")
     if mancanti:
         log(f"AVVISO: in Athletes mancano le colonne {', '.join(mancanti)}.")
         if not prova:

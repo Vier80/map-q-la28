@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""ELO Tennis · singolare ATP e WTA (schede 82 e 83) – repo map-q-la28            versione 0.1 (17/12/2026)
+"""ELO Tennis · singolare ATP e WTA (schede 82 e 83) – repo map-q-la28            versione 0.2 (17/12/2026)
 
 CHE COSA FA
   1. Legge da Notion gli incontri del circuito scelto (CIRCUITO=ATP oppure WTA).
@@ -21,6 +21,11 @@ LE REGOLE (decise con Gualtiero il 17/12/2026)
 
 SICUREZZA (README, regola 10): nessuna operazione elimina dati in Athletes. Si scrivono solo le due colonne
 del circuito; il codice del giocatore solo se la cella è vuota.
+
+NOVITÀ DELLA 0.2
+  - Il database si legge DUE VOLTE in ordine diverso e le letture si uniscono: con una sola lettura Notion può
+    nascondere qualche riga (nella prova del 17/12/2026 mancavano 2 incontri di Davis su 8.028).
+  - L'ELO e la classifica si confrontano sugli STESSI incontri: nella 0.1 la WTA usava due gruppi diversi.
 
 USO
   NOTION_TOKEN=... CIRCUITO=ATP DRY_RUN=true  python elo_tennis.py     solo prova (predefinito)
@@ -152,12 +157,14 @@ def valore(p):
 
 
 def interroga(ds, filtro, ordina=None):
-    """Tutte le righe vive che rispettano il filtro, ognuna una volta sola (lezione della scheda 61 §12)."""
+    """Tutte le righe vive che rispettano il filtro, ognuna una volta sola (lezione della scheda 61 §12).
+
+    ordina = una voce di «sorts» dell'API di Notion, oppure None."""
     pagine, cursore = {}, None
     while True:
         corpo = {"page_size": 100, "filter": filtro}
         if ordina:
-            corpo["sorts"] = [{"property": ordina, "direction": "ascending"}]
+            corpo["sorts"] = [ordina]
         if cursore:
             corpo["start_cursor"] = cursore
         r = chiama("POST", f"data_sources/{ds}/query", corpo)
@@ -172,7 +179,10 @@ def interroga(ds, filtro, ordina=None):
 
 
 def leggi_incontri(C):
-    """Incontri del circuito, letti un Livello alla volta per il limite delle 10.000 righe."""
+    """Incontri del circuito, letti un Livello alla volta per il limite delle 10.000 righe.
+
+    Due letture, una ordinata per ID univoco e una per data di creazione: una riga nascosta nella prima
+    compare nella seconda. Le righe si uniscono in base alla pagina di Notion."""
     colonne = {"uid": "ID univoco", "data": "Data", "torneo": "Torneo", "livello": "Livello", "fase": "Fase",
                "turno": "Turno", "sup": "Superficie", "esito": "Esito", "score": "Score",
                "p1": "Player 1", "id1": C["col_id"] + " 1", "noc1": "NOC 1", "rank1": "Rank 1",
@@ -184,11 +194,22 @@ def leggi_incontri(C):
     livelli = [o["name"] for o in prop["Livello"]["select"]["options"]]
     filtri = [{"property": "Livello", "select": {"equals": l}} for l in livelli]
     filtri.append({"property": "Livello", "select": {"is_empty": True}})
-    incontri = []
-    for f in filtri:
-        for pg in interroga(C["ds"], f, "ID univoco"):
-            incontri.append({k: valore(pg["properties"].get(c)) for k, c in colonne.items()})
-    return incontri
+    letture = []
+    for ordine in ({"property": "ID univoco", "direction": "ascending"},
+                   {"timestamp": "created_time", "direction": "ascending"}):
+        letture.append({pg["id"]: pg for f in filtri for pg in interroga(C["ds"], f, ordine)})
+    prima, seconda = letture
+    log(f"Righe viste nella prima lettura: {len(prima)} · nella seconda: {len(seconda)} · in tutto: {len(prima | seconda)}")
+    per_uid = {}
+    for pid, pg in (prima | seconda).items():
+        m = {k: valore(pg["properties"].get(c)) for k, c in colonne.items()}
+        if pid not in prima or pid not in seconda:
+            log(f"  vista in una sola lettura: {m['torneo']}, {m['p1']} - {m['p2']}")
+        if m["uid"] in per_uid:                  # lo stesso incontro scritto due volte: conta una volta sola
+            log(f"  DA CONTROLLARE · riga doppia in Notion: {m['uid']}")
+            continue
+        per_uid[m["uid"]] = m
+    return list(per_uid.values())
 
 
 def leggi_athletes(C):
@@ -306,7 +327,7 @@ def filtra(incontri, C):
 
 
 def calcola(validi, C, oggi, k=K_BASE, pesi=None, da_classifica=True, qualificazioni=PESO_QUALIFICAZIONI):
-    """Calcola tutti gli ELO. Restituisce (giocatori, bontà delle previsioni, bontà della sola classifica)."""
+    """Calcola tutti gli ELO. Restituisce (giocatori, bontà delle previsioni)."""
     pesi = pesi or C["pesi"]
     prima_classifica = {}                  # la prima posizione nota di ogni giocatore
     for m in validi:
@@ -314,7 +335,8 @@ def calcola(validi, C, oggi, k=K_BASE, pesi=None, da_classifica=True, qualificaz
             if m["rank" + n]:
                 prima_classifica.setdefault(m["g" + n], m["rank" + n])
     G = {}
-    prev, base = ({"n": 0, "giuste": 0.0, "brier": 0.0, "log": 0.0} for _ in range(2))
+    # tutti = ELO su tutti gli incontri; elo, sup e classifica = sugli stessi incontri, quelli con le due posizioni note
+    prev = {v: {"n": 0, "giuste": 0.0, "brier": 0.0, "log": 0.0} for v in ("tutti", "elo", "sup", "classifica")}
 
     def giocatore(g):
         if g not in G:
@@ -343,9 +365,12 @@ def calcola(validi, C, oggi, k=K_BASE, pesi=None, da_classifica=True, qualificaz
                 q["r"] = con_inattivita(q["r"], q["ultima"], m["data"])
         p = attesa(w["r"], l["r"])
         if m["data"] >= DATA_VERIFICA and min(w["n"], l["n"]) >= SOGLIE[0]:
-            segna(prev, p)
+            segna(prev["tutti"], p)
             if m["rank1"] and m["rank2"]:
-                segna(base, attesa(elo_da_classifica(m["rank1"], C["pendenza"]), elo_da_classifica(m["rank2"], C["pendenza"])))
+                segna(prev["elo"], p)
+                rs = [(x["r"] + x["sup"][s]["r"]) / 2 if s in SUPERFICI else x["r"] for x in (w, l)]
+                segna(prev["sup"], attesa(rs[0], rs[1]))
+                segna(prev["classifica"], attesa(elo_da_classifica(m["rank1"], C["pendenza"]), elo_da_classifica(m["rank2"], C["pendenza"])))
         passo = k * pesi[m["livello"]] * (qualificazioni if m["fase"] == "Qualificazione" else 1)
         # nessun margine di vittoria: conta solo chi ha vinto
         w["r"] += passo * (1 - p)
@@ -368,7 +393,7 @@ def calcola(validi, C, oggi, k=K_BASE, pesi=None, da_classifica=True, qualificaz
             y["elo"] = con_inattivita(y["r"], y["ultima"], oggi)
             y["stato"] = ("nascosto" if y["n"] < soglie[0] or len(y["tornei"]) < soglie[1]
                           else "provvisorio" if y["n"] < soglie[2] else "stabile")
-    return G, prev, base
+    return G, prev
 
 
 def testo_bonta(s):
@@ -443,7 +468,7 @@ def main():
         sys.exit("ERRORE: CIRCUITO deve essere ATP oppure WTA.")
     C = CIRCUITI[nome_circuito]
     prova = os.getenv("DRY_RUN", "true").strip().lower() != "false" or bool(args.da_raw)
-    log(f"ELO TENNIS {nome_circuito} 0.1 · {args.oggi} · " + ("SOLO PROVA (non scrivo)" if prova else "LANCIO VERO"))
+    log(f"ELO TENNIS {nome_circuito} 0.2 · {args.oggi} · " + ("SOLO PROVA (non scrivo)" if prova else "LANCIO VERO"))
 
     if args.da_raw:
         raw = json.load(open(args.da_raw, encoding="utf-8"))
@@ -467,16 +492,20 @@ def main():
         log(f"  esclusi {n}: {motivo}")
     if uniti:
         log(f"Giocatori senza codice riuniti grazie al nome: {len(uniti)}")
-    G, prev, base = calcola(validi, C, args.oggi)
+    G, prev = calcola(validi, C, args.oggi)
     stati = Counter(x["stato"] for x in G.values())
     log(f"Giocatori: {len(G)} · stabili {stati['stabile']} · provvisori {stati['provvisorio']} · non mostrati {stati['nascosto']}")
 
     titolo(f"BONTÀ DELLE PREVISIONI (dal {DATA_VERIFICA}, entrambi con almeno {SOGLIE[0]} incontri)")
-    log(f"  Regole scelte (K {K_BASE})          {testo_bonta(prev)}")
-    log(f"  Solo classifica {nome_circuito}             {testo_bonta(base)}")
+    log("Confronto con la classifica, sugli stessi incontri (solo quelli con le due posizioni note):")
+    log(f"  {'Solo classifica ' + nome_circuito:<33} {testo_bonta(prev['classifica'])}")
+    log(f"  {'ELO generale':<33} {testo_bonta(prev['elo'])}")
+    log(f"  {'Metà generale e metà superficie':<33} {testo_bonta(prev['sup'])}")
+    log("Varianti dell'ELO generale, su tutti gli incontri:")
+    log(f"  {'Regole scelte (K ' + str(K_BASE) + ')':<33} {testo_bonta(prev['tutti'])}")
     for nome, opz in [("K 16", {"k": 16}), ("K 32", {"k": 32}), ("partenza 1500 per tutti", {"da_classifica": False}),
                       ("tornei tutti uguali", {"pesi": {l: 1 for l in C["pesi"]}, "qualificazioni": 1})]:
-        log(f"  Variante {nome:<24} {testo_bonta(calcola(validi, C, args.oggi, **opz)[1])}")
+        log(f"  Variante {nome:<24} {testo_bonta(calcola(validi, C, args.oggi, **opz)[1]['tutti'])}")
     log("  (favorito vincente: più alto è meglio; Brier e log-loss: più bassi è meglio)")
 
     titolo("CLASSIFICHE ELO (primi 20 e tutti gli italiani)")

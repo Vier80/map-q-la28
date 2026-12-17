@@ -1,0 +1,50 @@
+# Workflow "ELO Tennis" - versione 1 (17/12/2026, schede 82 e 83)
+# Posizione: repo map-q-la28, .github/workflows/elo-tennis.yml
+# Parte solo a mano: Actions -> ELO Tennis -> Run workflow
+name: ELO Tennis
+
+on:
+  workflow_dispatch:
+    inputs:
+      circuito:
+        description: "Circuito da calcolare"
+        type: choice
+        options: ["ATP", "WTA"]
+        default: "ATP"
+      solo_prova:
+        description: "Solo prova: calcola e prepara il rapporto, senza scrivere in Athletes"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+# un calcolo alla volta: due insieme scriverebbero due volte in Athletes
+concurrency:
+  group: elo-tennis
+  cancel-in-progress: false
+
+jobs:
+  elo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Calcola l'ELO (e, se non è una prova, scrive in Athletes)
+        env:
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+          CIRCUITO: ${{ inputs.circuito }}
+          DRY_RUN: ${{ inputs.solo_prova }}
+        run: python -u elo_tennis.py
+      - name: Conserva rapporto e classifica (Artifacts)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: elo-tennis-${{ inputs.circuito }}
+          path: |
+            rapporto_elo_tennis.txt
+            tennis_*_elo.csv
+          if-no-files-found: ignore

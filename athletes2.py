@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Athletes 2 · carica gli atleti dai risultati degli agenti – repo map-q-la28       versione 0.4 (17/12/2026)
+"""Athletes 2 · carica gli atleti dai risultati degli agenti – repo map-q-la28       versione 0.4.1 (18/12/2026)
 
 CHE COSA FA
   1. Legge i 25 database dei risultati («Agente Judo», «Agente Vela», ...) e ricava l'elenco degli atleti:
@@ -10,6 +10,10 @@ CHE COSA FA
   3. SOLO nel lancio vero (DRY_RUN=false) scrive in «Athletes 2»: crea gli atleti che mancano e, in quelli
      che ci sono già, completa le celle vuote, aggiunge le discipline nuove e aggiorna ELO e vittorie.
      Non cancella mai nulla.
+
+NOVITÀ DELLA 0.4.1
+  - Due edizioni di un torneo con lo stesso nome nello stesso anno (es. «Coppa del Mondo Wuxi 2026» di febbraio
+    e di novembre: stagioni di scherma diverse) restano due vittorie distinte: al nome si aggiunge il mese.
 
 NOVITÀ DELLA 0.4
   - VITTORIE: «Wins 🔥» elenca i tornei e le gare vinti (dal più recente), «Wins 🔢» li conta. In Athletes 2 le due
@@ -48,6 +52,7 @@ USO
 Non servono librerie da installare. Se il tempo finisce basta rilanciare: riparte dagli atleti mancanti.
 """
 import csv
+import datetime as dt
 import json
 import os
 import re
@@ -586,6 +591,14 @@ def testo_vittorie(x):
     return " | ".join(t for _, t in sorted(voci, key=lambda v: (v[0], v[1]), reverse=True))
 
 
+MESI = "gen feb mar apr mag giu lug ago set ott nov dic".split()
+
+
+def con_mese(titolo, data):
+    """«Coppa del Mondo Wuxi 2026» + «2026-11-14» -> «Coppa del Mondo Wuxi 2026 (nov)»."""
+    return f"{titolo} ({MESI[int(data[5:7]) - 1]})" if re.fullmatch(r"\d{4}-\d{2}.*", data or "") else titolo
+
+
 def raccogli(a, righe):
     """Atleti di un agente: {chiave: dati}. Con il codice federale la chiave è il codice, altrimenti nome + NOC."""
     voci, vincitori, gare = [], defaultdict(set), set()
@@ -597,17 +610,31 @@ def raccogli(a, righe):
         d = a["disc"](r)
         vince = a["vince"](r)                              # lato che con questa riga vince il torneo (0 = nessuno)
         titolo, gara = nome_torneo(a, r), a["gara"](r) if a.get("gara") else ""
-        gare.add((titolo, d, gara))
+        gare.add((titolo, d or "", gara))
         for nome, noc, ident, genere, lato in persone_della_riga(a, r):
             if a.get("id_falso") and any(re.fullmatch(a["id_falso"], i) for i in ident.split("/")):
                 ident = ""
             voci.append((nome, noc, ident, genere, d, r.get("Data di nascita") or "",
                          (titolo, d or "", gara, r.get(a.get("data", "Data")) or "") if vince == lato else None))
             if vince == lato:
-                vincitori[titolo, d, gara].add(r.get(a["chi"][lato - 1][0]))
-    a["gare_vinte"] = len(vincitori)
-    a["senza_vincitore"] = [f"{t} {d or ''} {g}".strip() for t, d, g in sorted(gare - set(vincitori), key=str)]
-    a["piu_vincitori"] = [f"{t} {d or ''} {g}".strip() for (t, d, g), chi in vincitori.items() if len(chi) > 1]
+                vincitori[titolo, d or "", gara].add((r.get(a["chi"][lato - 1][0]), r.get(a.get("data", "Data")) or ""))
+    # Due edizioni con lo stesso nome nello stesso anno (es. «Coppa del Mondo Wuxi 2026» a febbraio e a novembre,
+    # stagioni diverse): se le finali vinte distano più di 60 giorni, al nome si aggiunge il mese.
+    doppie = set()
+    for chiave_gara, chi in vincitori.items():
+        date = sorted(x for _, x in chi if re.fullmatch(r"\d{4}-\d{2}-\d{2}", x[:10]))
+        if date and (dt.date.fromisoformat(date[-1][:10]) - dt.date.fromisoformat(date[0][:10])).days > 60:
+            doppie.add(chiave_gara)
+    if doppie:
+        voci = [v[:6] + ((con_mese(v[6][0], v[6][3]),) + v[6][1:],) if v[6] and v[6][:3] in doppie else v for v in voci]
+    vinte = defaultdict(set)
+    for (t, d, g), chi in vincitori.items():
+        for nome, data in chi:
+            vinte[con_mese(t, data) if (t, d, g) in doppie else t, d, g].add(nome)
+    a["gare_vinte"] = len(vinte)
+    a["senza_vincitore"] = [f"{t} {d} {g}".strip() for t, d, g in sorted(gare - set(vincitori), key=str)]
+    a["piu_vincitori"] = [f"{t} {d} {g}".strip() for (t, d, g), chi in vinte.items() if len(chi) > 1]
+    a["stesso_nome"] = [f"{t} {d} {g}".strip() for t, d, g in sorted(doppie, key=str)]
     usa_codice = bool(a["id"]) and a.get("un_codice", True)
     codici = defaultdict(set)              # nome + NOC -> codici visti: serve per le righe senza codice
     nazioni = defaultdict(set)             # nome -> NOC visti: serve per riconoscere i neutrali (AIN)
@@ -1012,7 +1039,7 @@ def main():
     agenti = [a for a in AGENTI if a["sport"] in sport_scelti]
     if not agenti:
         sys.exit(f"ERRORE: sport sconosciuto: {scelto}")
-    log(f"ATHLETES 2 · versione 0.4 · sport: {scelto} · " + ("SOLO PROVA (non scrivo)" if prova else "LANCIO VERO"))
+    log(f"ATHLETES 2 · versione 0.4.1 · sport: {scelto} · " + ("SOLO PROVA (non scrivo)" if prova else "LANCIO VERO"))
 
     tipi = {c: p["type"] for c, p in chiama("GET", f"data_sources/{DS_ATHLETES2}")["properties"].items()}
     if (tipi.get(WINS), tipi.get(N_WINS)) != ("rich_text", "number"):
@@ -1062,7 +1089,8 @@ def main():
     for a, gruppo in zip([a for a in agenti if a["nome"] not in saltati], elenco):
         con = sum(1 for x in gruppo.values() if x["vittorie"])
         log(f"  {a['nome']:<16} {a['gare_vinte']:>5} · {con:>5}")
-        for scritta, casi in (("con più vincitori", a["piu_vincitori"]), ("senza vincitore nei dati", a["senza_vincitore"])):
+        for scritta, casi in (("con più vincitori", a["piu_vincitori"]), ("senza vincitore nei dati", a["senza_vincitore"]),
+                              ("due edizioni con lo stesso nome (aggiunto il mese)", a["stesso_nome"])):
             if casi:
                 log(f"      {scritta}: {len(casi)} (es. {'; '.join(casi[:3])})")
     log(f"Atleti in tutto: {len(atleti)} (riuniti tra agenti diversi: {fusi})")

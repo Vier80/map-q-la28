@@ -1,5 +1,13 @@
 #!/usr/bin/env python3
-"""ELO Equestrian (scheda 72) – repo map-q-la28 · versione 0.2 dell'8/12/2026
+"""ELO Equestrian (scheda 72) – repo map-q-la28 · versione 0.3 del 18/12/2026
+   0.3: CORREZIONE (18/12/2026). La colonna «Fonte» (tipo url) non veniva letta: la funzione valore()
+        non conosceva il tipo url e restituiva sempre vuoto. Le classifiche si riconoscevano quindi solo da
+        Tipo + Prova, e due edizioni di una gara con lo stesso nome della prova diventavano UNA classifica
+        sola (es. «Defender Burghley CCI5*-L» 2025 e 2026: due vincitori, due secondi…; 13 prove individuali).
+        Ora: valore() legge anche gli url e la classifica si riconosce da Torneo + Fonte + Tipo + Prova
+        (il Torneo contiene l'anno, quindi basta anche con un equestrian_raw.json vecchio, senza Fonte).
+        Effetto: le 13 prove tornano 26, gli ELO cambiano un po' per i cavalieri coinvolti, e nella pagina
+        dei risultati il link «Classifica originale» funziona.
    0.2: scelte dalla "Solo prova" con i dati veri (8/12/2026): K 128 (era 96) e proposta b SPENTA
         (le prove di uno stesso torneo pesano ognuna per intero: con i dati veri prevede meglio);
         nomi delle squadre = NOC anche nel rapporto; varianti del rapporto ricentrate sulla nuova scelta;
@@ -71,7 +79,7 @@ import urllib.request
 from collections import Counter, defaultdict
 from pathlib import Path
 
-VERSIONE = "0.2"
+VERSIONE = "0.3"
 AVVIO = time.monotonic()
 CARTELLA = Path(__file__).resolve().parent
 
@@ -197,6 +205,8 @@ def valore(p):
         return (p["select"] or {}).get("name")
     if t == "number":
         return p["number"]
+    if t == "url":                           # es. «Fonte» del db Agente Equestrian (0.3)
+        return p["url"] or ""
     if t == "multi_select":
         return [x["name"] for x in p["multi_select"]]
     if t == "date":
@@ -401,7 +411,8 @@ def prepara_righe(grezze):
                           "cavallo": " ".join((r.get("cavallo") or "").split()),
                           "stato": (r.get("stato") or "").strip().upper(),
                           "pos": int(pos) if isinstance(pos, (int, float)) else None,
-                          "chiave_cl": f"{r.get('fonte') or ''}|{r['tipo']}|{r.get('prova') or ''}"})
+                          # una classifica = stesso Torneo (con l'anno), stessa Fonte, stesso Tipo e stessa Prova (0.3)
+                          "chiave_cl": f"{r.get('torneo') or ''}|{r.get('fonte') or ''}|{r['tipo']}|{r.get('prova') or ''}"})
     return righe, scarti
 
 
@@ -484,7 +495,7 @@ def riconosci_persone(righe):
 
 
 def costruisci_classifiche(righe):
-    """Una classifica per prova (stessa Fonte, Tipo e Prova), con i concorrenti in ordine.
+    """Una classifica per prova (stesso Torneo, Fonte, Tipo e Prova), con i concorrenti in ordine.
     Ogni voce: chiave, posizione per l'ELO, stato, nome, NOC, ID, cavallo. Dentro una classifica un
     cavaliere con più cavalli resta una voce per cavallo in "tutte" (per le pagine) e una sola voce
     (la migliore) in "elo" (proposta a)."""
@@ -975,7 +986,7 @@ def main():
 
     # 2. persone e classifiche
     righe, scarti = prepara_righe(grezze)
-    log(f"Righe usate: {len(righe)}")
+    log(f"Righe usate: {len(righe)} · senza Fonte: {sum(1 for r in righe if not r.get('fonte'))}")
     for motivo, n in scarti.most_common():
         log(f"  escluse {n}: {motivo}")
     ricondotti, uniti = riconosci_persone(righe)

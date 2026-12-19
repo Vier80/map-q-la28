@@ -1,5 +1,16 @@
 #!/usr/bin/env python3
-"""Risultati Judo (tabelloni IJF) – repo map-q-la28 – versione 1.0 del 09/12/2026 (scheda 74).
+"""Risultati Judo (tabelloni IJF) – repo map-q-la28 – versione 1.1 del 19/12/2026 (scheda 74).
+
+Versione 1.1 (19/12/2026): correzione per i tornei di più giorni. Nella 1.0 un torneo letto a fine
+prima giornata (es. World Masters di Dushanbe, 18/12/2026: 5 categorie, tutte con la finale) veniva
+segnato "concluso" e poi ripreso sempre dal file, così le categorie dei giorni dopo non comparivano.
+Ora:
+  - la data di fine ufficiale si legge dall'elenco dei tornei IJF (competition.get_list, una richiesta
+    per anno) e un torneo è "concluso" solo DOPO quella data (e con tutte le categorie finite), oppure
+    7 giorni dopo l'ultimo incontro come prima;
+  - un torneo già nel file si rilegge comunque se nel db (judo-incontri.json) la data dell'ultimo
+    incontro è cambiata;
+  - i tornei salvati dalla 1.0 restano validi: non si rilegge tutto.
 
 Che cosa fa
 -----------
@@ -45,7 +56,8 @@ import urllib.request
 from collections import defaultdict
 from pathlib import Path
 
-VERSIONE = "1.0"
+VERSIONE = "1.1"
+VERSIONI_COMPATIBILI = {"1.0", "1.1"}   # file pubblicati che si possono riusare
 CARTELLA = Path(__file__).resolve().parent
 FILE_JSON = CARTELLA / "judo-risultati.json"    # prodotto da questo script, letto dalla pagina
 FILE_ELO = CARTELLA / "judo-elo.json"           # prodotto da elo_judo.py (storico dell'ELO)
@@ -104,6 +116,26 @@ def chiama_ijf(**parametri):
             ultimo = e
             time.sleep(2 + 3 * tentativo)
     raise RuntimeError(f"interfaccia IJF non raggiungibile ({ultimo})")
+
+
+def parse_data(v):
+    """'2026/12/20' o '2026-12-20 …' -> '2026-12-20'; "" se non riconosciuta (come nell'agente)."""
+    m = re.match(r"(\d{4})[/-](\d{2})[/-](\d{2})", str(v or ""))
+    return f"{m.group(1)}-{m.group(2)}-{m.group(3)}" if m else ""
+
+
+def date_ufficiali(anni, avvisi):
+    """{id torneo: (primo giorno, ultimo giorno)} dall'elenco dei tornei IJF (una richiesta per anno)."""
+    out = {}
+    for anno in sorted(anni):
+        try:
+            dati = chiama_ijf(action="competition.get_list", year=anno)
+        except RuntimeError as e:
+            avviso(avvisi, f"elenco dei tornei IJF {anno} non letto ({e}): uso le date del db")
+            continue
+        for c in dati if isinstance(dati, list) else []:
+            out[str(c.get("id_competition"))] = (parse_data(c.get("date_from")), parse_data(c.get("date_to")))
+    return out
 
 
 def leggi_incontri_ijf(cid):
@@ -390,23 +422,35 @@ def main():
         avviso(avvisi, f"{FILE_ELO.name} non trovato: la pagina sarà senza ELO di partenza")
     elo = EloPartenza(elo_json, inc_json)
     vecchio = leggi(FILE_JSON) or {}
-    vecchie_gare = vecchio.get("gare", {}) if vecchio.get("versione") == VERSIONE else {}
+    vecchie_gare = vecchio.get("gare", {}) if vecchio.get("versione") in VERSIONI_COMPATIBILI else {}
     vecchi_tornei = {t["id"]: t for t in vecchio.get("tornei", [])} if vecchie_gare else {}
     raw = leggi(args.da_raw) if args.da_raw else None
     salvati = {}
+    elenco = sorted(inc_json.get("tornei", []), key=lambda t: (t[3] or "", t[0]))
+    # date ufficiali (primo e ultimo giorno) dall'IJF; nelle prove con --da-raw dalla chiave "_date"
+    if raw is not None:
+        ufficiali = {k: tuple(v) for k, v in (raw.get("_date") or {}).items()}
+    else:
+        ufficiali = date_ufficiali({(t[3] or oggi.isoformat())[:4] for t in elenco}, avvisi)
 
     tornei, gare = [], {}
-    elenco = sorted(inc_json.get("tornei", []), key=lambda t: (t[3] or "", t[0]))
     print(f"Tornei dell'ELO judo: {len(elenco)}")
     for cid, nome, tipo, inizio, fine in elenco:
         cid = str(cid)
+        fine_db = fine                                   # giorno dell'ultimo incontro scritto nel db
+        u_inizio, u_fine = ufficiali.get(cid, ("", ""))
+        inizio, fine = u_inizio or inizio, max(u_fine or "", fine or "")   # date mostrate nella pagina
         prima = vecchi_tornei.get(cid)
-        if prima and prima.get("stato") == "concluso" and not args.tutti and not raw:
+        # si riprende dal file solo un torneo concluso, e solo se nel db non sono arrivati incontri di
+        # giorni nuovi (nella 1.0 "fine" era il giorno dell'ultimo incontro del db)
+        stesso_db = prima and prima.get("fine_db", prima.get("fine")) == fine_db
+        if prima and prima.get("stato") == "concluso" and stesso_db and not args.tutti and not (raw and cid in raw):
             # torneo già concluso: si riprende dal file pubblicato, ricalcolando solo l'ELO di partenza
             for k in prima["gare"]:
                 if k in vecchie_gare:
                     aggiorna_elo(vecchie_gare[k], cid, inizio, elo)
                     gare[k] = vecchie_gare[k]
+            prima.setdefault("fine_db", fine_db)
             tornei.append(prima)
             print(f"  {nome}: ripreso dal file pubblicato ({len(prima['gare'])} categorie)")
             continue
@@ -423,11 +467,18 @@ def main():
             continue
         salvati[cid] = per_peso
         t, g = costruisci_torneo(cid, nome, tipo, inizio, fine, per_peso, elo, avvisi)
-        finito = fine and datetime.date.fromisoformat(fine) < oggi - datetime.timedelta(days=GIORNI_CHIUSURA)
+        t["fine_db"] = fine_db
+        # torneo concluso: tutte le categorie con la finale E passato l'ultimo giorno (ufficiale se noto,
+        # altrimenti almeno il giorno dopo l'ultimo incontro); oppure 7 giorni dopo l'ultimo incontro
+        giorno = datetime.timedelta(days=1)
+        ultimo = datetime.date.fromisoformat(u_fine) if u_fine else (
+            datetime.date.fromisoformat(fine_db) + giorno if fine_db else None)
+        passato = ultimo is not None and oggi > ultimo
+        finito = fine_db and datetime.date.fromisoformat(fine_db) < oggi - datetime.timedelta(days=GIORNI_CHIUSURA)
         concluse = sum(1 for x in g.values() if x["stato"] == "concluso")
         t["incontri"] = sum(x["giocati"] for x in g.values())
         t["concluse"] = concluse
-        t["stato"] = "concluso" if g and (concluse == len(g) or finito) else "in corso"
+        t["stato"] = "concluso" if g and ((concluse == len(g) and passato) or finito) else "in corso"
         tornei.append(t)
         gare.update(g)
         print(f"  {nome}: {len(g)} categorie ({concluse} concluse), {t['incontri']} incontri"

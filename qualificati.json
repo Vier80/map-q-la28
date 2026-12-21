@@ -1,14 +1,14 @@
 {
  "aggiornato": "2026-12-21",
  "totali": {
-  "posti_qualificati": 948,
+  "posti_qualificati": 962,
   "noc": 58,
-  "rimanenti": 10250,
+  "rimanenti": 10236,
   "posti_totali": 11198,
-  "righe": 206,
+  "righe": 207,
   "athlete_quota": 8,
   "noc_quota": 94,
-  "team_quota": 104
+  "team_quota": 105
  },
  "fonte_regole": "https://www.olympics.com/ioc/documents/olympic-games/los-angeles-2028-olympic-games",
  "righe": [
@@ -2215,6 +2215,26 @@
    "documento": "https://stillmed.olympics.com/media/Documents/Olympic-Games/LA28/HBL-LA28-Qualification-System.pdf",
    "verifica": false,
    "notion": "https://app.notion.com/p/USA-Men-s-Handball-39df48c9aad980e28406d9b57ab007a5"
+  },
+  {
+   "chiave": "2fbf48c9aad9802cbcc0fd98e40382a7",
+   "nome": "FRA Women's Handball",
+   "noc": "FRA",
+   "bandiera": "🇫🇷",
+   "paese": "Francia",
+   "sport": "Handball",
+   "gare": [
+    "Women's Handball"
+   ],
+   "tipo": "Team Quota",
+   "via": "Not specified",
+   "evento": "",
+   "posti": 14,
+   "nota": "",
+   "regola": "Sport di squadra: il posto è dell'NOC per la sua squadra.",
+   "documento": "https://stillmed.olympics.com/media/Documents/Olympic-Games/LA28/HBL-LA28-Qualification-System.pdf",
+   "verifica": false,
+   "notion": "https://app.notion.com/p/FRA-Women-s-Handball-2fbf48c9aad9802cbcc0fd98e40382a7"
   },
   {
    "chiave": "39df48c9aad9806c992fd88c30947aa7",

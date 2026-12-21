@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Athletes 2 · carica gli atleti dai risultati degli agenti – repo map-q-la28       versione 0.4.1 (18/12/2026)
+"""Athletes 2 · carica gli atleti dai risultati degli agenti – repo map-q-la28       versione 0.5 (21/12/2026)
 
 CHE COSA FA
   1. Legge i 25 database dei risultati («Agente Judo», «Agente Vela», ...) e ricava l'elenco degli atleti:
@@ -10,6 +10,12 @@ CHE COSA FA
   3. SOLO nel lancio vero (DRY_RUN=false) scrive in «Athletes 2»: crea gli atleti che mancano e, in quelli
      che ci sono già, completa le celle vuote, aggiunge le discipline nuove e aggiorna ELO e vittorie.
      Non cancella mai nulla.
+
+NOVITÀ DELLA 0.5
+  - Canottaggio (scheda 87, db «🚣 Agente Rowing»): `Sport` = `Rowing` (acqua piatta) o `Rowing Coastal` (beach sprint),
+    come in Athletes; `Disciplina` = colonna `Specialità` dell'agente. Singolo = una riga; barche a due = una riga di
+    coppia; quattro e otto = la disciplina va a ogni componente (timoniere compreso). Vittoria = 1° nella Final A.
+    Nessun codice federale: in Athletes e in Athletes 2 non c'è una colonna per il codice World Rowing.
 
 NOVITÀ DELLA 0.4.1
   - Due edizioni di un torneo con lo stesso nome nello stesso anno (es. «Coppa del Mondo Wuxi 2026» di febbraio
@@ -224,6 +230,16 @@ def vince_equestre(r):
     return 1 if r["Posizione"] == 1 and not parziale else 0
 
 
+# Canottaggio: una riga per equipaggio e per gara; «Equipaggio» = «COGNOME Nome / COGNOME Nome / …»
+DS_ROWING = "43df48c9-aad9-8115-a88b-000bfddb635b"
+CANOTTAGGIO = dict(
+    chi=[("Equipaggio", "NOC", None, "Equipaggio")], altre=["Disciplina", "Specialità", "Turno", "Posizione"],
+    disc=lambda r: r["Specialità"],                                      # nomi identici a Disciplina di Athletes
+    coppia=lambda r: bool(re.search(r"\((C?M|C?W|C?Mix)2[x-]\)", r["Specialità"] or "")),   # 2-, 2x, CMix2x
+    squadra=lambda r: bool(re.search(r"\((M|W)(4|8)", r["Specialità"] or "")),          # 4-, 4x, 8+
+    vince=primo(se=lambda r: r["Turno"] == "Final A"))
+
+
 SQUADRE_TENNIS = ("United Cup", "Davis", "BJK")      # la finale è di squadra: un singolare vinto non è un torneo vinto
 F_TENNIS = finale("Finale", se=lambda r: r["Fase"] != "Qualificazione" and r["Esito"] != "Interrotto"
                   and not (r["Livello"] or "").startswith(SQUADRE_TENNIS))
@@ -286,6 +302,9 @@ AGENTI = [
     dict(nome="Scherma", sport="Fencing", ds="09bfeb86-04dd-45cb-bebe-dfd277c75f1f", id="ID FIE", vince=finale("Finale"),
          chi=due(id_="ID FIE"), altre=["Arma", "Gara", "Turno"], tieni=lambda r: r["Gara"] != "Squadre",
          disc=lambda r: f"{G.get(r['Gender'], '?')} Individual {ARMI.get(r['Arma'], '?')}"),
+    dict(nome="Rowing", sport="Rowing", ds=DS_ROWING, id=None, tieni=lambda r: r["Disciplina"] == "Rowing", **CANOTTAGGIO),
+    dict(nome="Rowing Coastal", sport="Rowing Coastal", ds=DS_ROWING, id=None,
+         tieni=lambda r: r["Disciplina"] == "Rowing Coastal", **CANOTTAGGIO),
     dict(nome="Shooting", sport="Shooting", ds="425f48c9-aad9-813e-a856-000b9c9c8a64", id="ID ISSF", vince=primo("Pos", se=lambda r: r["Fase"] == "Finale"),
          chi=[("Nome", "NOC", "ID ISSF", "Membri")], id_membri="ID ISSF membri", altre=["ID univoco", "Pos", "Fase"],
          disc=lambda r: TIRO.get(((r["ID univoco"] or "").replace("\\", "").split("|") + [""])[1]),
@@ -804,7 +823,9 @@ def unisci_agenti(elenco):
 
 # ====================================================================== DATA DI NASCITA ED ELO DA ATHLETES
 def stesso_sport(sport):
-    return ("Cycling", "Cycling Track") if sport.startswith("Cycling") else (sport,)
+    if sport.startswith("Cycling"):
+        return ("Cycling", "Cycling Track")
+    return ("Rowing", "Rowing Coastal") if sport.startswith("Rowing") else (sport,)
 
 
 def compatibile(x, r):
@@ -1039,7 +1060,7 @@ def main():
     agenti = [a for a in AGENTI if a["sport"] in sport_scelti]
     if not agenti:
         sys.exit(f"ERRORE: sport sconosciuto: {scelto}")
-    log(f"ATHLETES 2 · versione 0.4.1 · sport: {scelto} · " + ("SOLO PROVA (non scrivo)" if prova else "LANCIO VERO"))
+    log(f"ATHLETES 2 · versione 0.5 · sport: {scelto} · " + ("SOLO PROVA (non scrivo)" if prova else "LANCIO VERO"))
 
     tipi = {c: p["type"] for c, p in chiama("GET", f"data_sources/{DS_ATHLETES2}")["properties"].items()}
     if (tipi.get(WINS), tipi.get(N_WINS)) != ("rich_text", "number"):
@@ -1071,19 +1092,23 @@ def main():
 
     # 3. Gli agenti
     log("\nATLETI TROVATI NEI RISULTATI")
-    elenco, saltati = [], []
+    elenco, saltati, gia_letti = [], [], {}
     for a in agenti:
         colonne = {c for voce in a["chi"] for c in voce if c} | set(a.get("altre", [])) | {a.get("data", "Data"), a.get("torneo", "Torneo")}
         colonne |= ({a["id_membri"]} if a.get("id_membri") else set()) | (set() if a.get("senza_genere") else {"Gender"})
         try:
-            righe = leggi(a["ds"], sorted(colonne), f"Agente {a['nome']}")
+            chiave_lettura = (a["ds"], tuple(sorted(colonne)))       # canottaggio: un db per due sport, letto una volta
+            if chiave_lettura not in gia_letti:
+                gia_letti[chiave_lettura] = leggi(a["ds"], sorted(colonne), f"Agente {a['nome']}")
+            righe = [dict(x) for x in gia_letti[chiave_lettura]]
         except RuntimeError as e:
             saltati.append(a["nome"])
             log(f"  {a['nome']:<16} SALTATO: {e}")
             continue
         atleti = raccogli(a, righe)
         elenco.append(atleti)
-        log(f"  {a['nome']:<16} {len(righe):>6} righe -> {len(atleti):>5} atleti")
+        tenute = sum(1 for x in righe if a.get("tieni", lambda _: True)(x))
+        log(f"  {a['nome']:<16} {tenute:>6} righe -> {len(atleti):>5} atleti")
     atleti, fusi = unisci_agenti(elenco)
     log("\nVITTORIE (gare con un vincitore · righe di atleti con almeno una vittoria)")
     for a, gruppo in zip([a for a in agenti if a["nome"] not in saltati], elenco):

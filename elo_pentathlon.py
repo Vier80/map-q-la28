@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ELO Pentathlon (scheda 88) – repo map-q-la28 · versione 0.1 del 21/12/2026
+"""ELO Pentathlon (scheda 88) – repo map-q-la28 · versione 0.2 del 21/12/2026
 
 Che cosa fa
 -----------
@@ -57,7 +57,7 @@ import urllib.request
 from collections import Counter, defaultdict
 from pathlib import Path
 
-VERSIONE = "0.1"
+VERSIONE = "0.2"
 AVVIO = time.monotonic()
 CARTELLA = Path(__file__).resolve().parent
 
@@ -86,7 +86,7 @@ LIVELLO_FASE = {"Finale": 0, "Semifinale": 1, "Qualificazione": 2}
 
 # --- regole di calcolo (scheda 88 §4, decise da Gualtiero il 21/12/2026) ---
 ELO_PARTENZA = 1500
-K_BASE = 96                   # come il tiro, in attesa della "Solo prova" sui dati veri (scheda 88 §6)
+K_BASE = 192                  # scelto dopo la "Solo prova" del 21/12/2026: miglior % del favorito (74,5%), Brier 0,1738 (scheda 88 §6)
 COEFF_GARA = {"Giochi Olimpici": 1.5, "Campionati del Mondo": 1.25, "Finale di Coppa del Mondo": 1.1,
               "Coppa del Mondo": 1.0, "Campionati continentali": 0.9, "Giochi multisport": 0.9}
 # Giochi multisport con campi piccoli, di livello regionale: si riconoscono dal nome del torneo
@@ -726,7 +726,7 @@ def main():
     log(f"BONTÀ DELLE PREVISIONI (gare dal {DATA_VERIFICA}, coppie con almeno {SOGLIA_MOSTRA} gare alle spalle)")
     log("=" * 78)
     log(f"  Regole attuali (K {K_BASE}, nuovi ×{MOLT_NUOVO} per {PRIME_GARE} gare): {testo_previsioni(prev)}")
-    varianti = [(f"K {k}", dict(k_base=k)) for k in (32, 48, 64, 96, 128, 160, 192, 256) if k != K_BASE]
+    varianti = [(f"K {k}", dict(k_base=k)) for k in (64, 96, 128, 160, 224, 256, 320, 384) if k != K_BASE]
     for nome, opz in varianti + [("senza moltiplicatore nuovi", dict(molt_nuovo=1.0)),
                                  ("senza pesi delle gare", dict(usa_coeff=False))]:
         _, p = calcola_elo(classifiche, oggi, verifica_da=DATA_VERIFICA, **opz)

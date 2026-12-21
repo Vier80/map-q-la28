@@ -1,4 +1,4 @@
-# Workflow "Athletes 2" - versione 2 (17/12/2026)
+# Workflow "Athletes 2" - versione 3 (21/12/2026): aggiunti Rowing e Rowing Coastal tra gli sport
 # Posizione: repo map-q-la28, .github/workflows/athletes2.yml
 # Parte a mano (Actions -> Athletes 2 -> Run workflow) e da solo ogni giorno, dopo gli agenti del mattino.
 # Il lancio automatico non fa mai il primo carico: se trova più di 3.000 atleti nuovi si ferma senza scrivere.
@@ -18,7 +18,7 @@ on:
         type: choice
         default: "tutti"
         options: ["tutti", "Archery", "Badminton", "Beachvolley", "Boxing", "Canoe Slalom", "Cycling", "Cycling Track",
-                  "Equestrian", "Fencing", "Judo", "Modern Pentathlon", "Sailing", "Shooting", "Sport Climbing", "Squash",
+                  "Equestrian", "Fencing", "Judo", "Modern Pentathlon", "Rowing", "Rowing Coastal", "Sailing", "Shooting", "Sport Climbing", "Squash",
                   "Surfing", "Table Tennis", "Taekwondo", "Tennis", "Trampoline", "Triathlon", "Weightlifting", "Wrestling"]
 
 permissions:

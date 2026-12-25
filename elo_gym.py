@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
-"""ELO Gym Artistic (ginnastica artistica, scheda 90 §10) – repo map-q-la28 · versione 0.1 del 25/12/2026
+"""ELO Gym Artistic (ginnastica artistica, scheda 90 §10) – repo map-q-la28 · versione 0.2 del 25/12/2026
+
+Novità della versione 0.2 (dopo la prima Solo prova): in Athletes riconosce anche i nomi scritti attaccati o
+staccati («MC CLENAGHAN Rhys» = «Rhys MCLENAGHAN», «HWANG Seohyun» = «HWANG Seo-hyun»), solo con lo stesso NOC; e un nome
+di 3 lettere non vale più come inizio di un altro («LIU Yan» non è «LIU Yang»).
+Le regole dell'ELO non cambiano.
 
 Che cosa fa
 -----------
@@ -55,7 +60,7 @@ AVVIO = time.monotonic()
 CARTELLA = Path(__file__).resolve().parent
 
 # ====================================================================== IMPOSTAZIONI
-VERSIONE = "0.1"
+VERSIONE = "0.2"
 NOTION_VERSION = "2025-09-03"   # stessa versione degli altri script ELO del repo map-q-la28
 DS_GYM = "43ff48c9-aad9-8194-ab74-000bb6b50034"         # data source del db "Agente Gym Artistic"
 DS_ATHLETES = "2c5f48c9-aad9-801b-b4b0-000b7bb9d214"    # data source del db Athletes
@@ -82,7 +87,7 @@ PROVE = {
 GENERE_DI = {s: "Men" if s.startswith(("Men", "MAG")) else "Women" for s in PROVE}
 
 # Colonne ELO di Athletes, una per sigla (uomini e donne usano la stessa: una pagina ha un solo genere).
-# PROPOSTE il 25/12/2026: in "Solo prova" possono ancora mancare; senza, il lancio vero si ferma.
+# Create in Athletes il 25/12/2026 con il permesso di Gualtiero. Senza, il lancio vero si ferma.
 COL_ELO = {"AA": "ELO Gym AA", "FX": "ELO Gym FX", "PH": "ELO Gym PH", "SR": "ELO Gym SR", "VT": "ELO Gym VT",
            "PB": "ELO Gym PB", "HB": "ELO Gym HB", "UB": "ELO Gym UB", "BB": "ELO Gym BB"}
 SCRIVIBILI_SEMPRE = set(COL_ELO.values())    # valori calcolati, appartengono allo script
@@ -293,7 +298,7 @@ def parola_simile(a, b):
     if a == b:
         return True
     corta, lunga = sorted((a, b), key=len)
-    if len(corta) >= 3 and lunga.startswith(corta):
+    if len(corta) >= 4 and lunga.startswith(corta):      # 4 lettere: «YAN» non è «YANG»
         return True
     return len(corta) >= 5 and difflib.SequenceMatcher(None, a, b).ratio() >= 0.85
 
@@ -318,6 +323,14 @@ def nomi_simili(n1, n2):
     if len(corto) == len(lungo):
         return diverse <= 1
     return diverse == 0
+
+
+def nomi_attaccati(nome):
+    """Il nome in un pezzo solo, senza lettere doppie, in ogni ordine delle parole che comincia da una parola
+    diversa: «MC CLENAGHAN Rhys» -> {MCLENAGHANRHYS, RHYSMCLENAGHAN, ...}. Serve a riconoscere cognomi e nomi
+    composti scritti attaccati, staccati o con il trattino."""
+    parole = [senza_accenti(p) for p in lettere(nome).split()]
+    return {re.sub(r"(.)\1", r"\1", "".join(parole[i:] + parole[:i])) for i in range(len(parole))}
 
 
 def codice_noc(valore_noc):
@@ -569,6 +582,9 @@ def abbina(persone, athletes):
         simili = [r for r in possibili if r not in esatti and r["_codice"] in ("", s["noc"])
                   and any(nomi_simili(n, r["_nome"]) for n in nomi)]
         buoni = [r for r in esatti if r["_codice"] == s["noc"]] or [r for r in esatti if not r["_codice"]]
+        if not esatti and not simili:                          # ultima prova: parole attaccate o staccate, stesso NOC
+            pezzi = set().union(*(nomi_attaccati(n) for n in s["nomi"]))
+            simili = [r for r in possibili if r["_codice"] == s["noc"] and pezzi & nomi_attaccati(r["nome"])]
         scelta, come = None, ""
         if len(buoni) == 1:
             scelta = buoni[0]

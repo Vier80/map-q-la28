@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Athletes 2 · carica gli atleti dai risultati degli agenti – repo map-q-la28       versione 0.7 (27/12/2026)
+"""Athletes 2 · carica gli atleti dai risultati degli agenti – repo map-q-la28       versione 0.7.1 (27/12/2026)
 
 CHE COSA FA
   1. Legge i 25 database dei risultati («Agente Judo», «Agente Vela», ...) e ricava l'elenco degli atleti:
@@ -10,6 +10,11 @@ CHE COSA FA
   3. SOLO nel lancio vero (DRY_RUN=false) scrive in «Athletes 2»: crea gli atleti che mancano e, in quelli
      che ci sono già, completa le celle vuote, aggiunge le discipline nuove e aggiorna ELO e vittorie.
      Non cancella mai nulla.
+
+NOVITÀ DELLA 0.7.1
+  - Taekwondo: la stessa persona scritta in modi diversi («Jafar ALDAOUD» / «Ja'afar ALDAOUD») ma con lo stesso
+    codice `ID WT` e lo stesso genere diventa una riga sola. Prima nascevano 2-3 righe (74 righe doppie trovate da
+    Claude il 27/12/2026). Lo script non cancella le righe doppie già scritte: si tolgono a mano, con il permesso di Gualtiero.
 
 NOVITÀ DELLA 0.7
   - Tuffi (scheda 89, db «Agente Diving»): `Sport` = `Diving`; `Disciplina` = genere + `Specialità`, con i nomi
@@ -395,6 +400,7 @@ COLONNE_ELO = ["ELO", "ELO ATP", "ELO Arc", "ELO Bad", "ELO Boulder", "ELO Box",
                "ELO Gym UB", "ELO Gym BB", "ELO Pent",
                "ELO Div"]                                                  # dalla 0.7: tuffi (scheda 89)
 WINS, N_WINS = "Wins 🔥", "Wins 🔢"      # in Athletes 2: testo e numero
+RIUNITI_PER_CODICE = []                   # taekwondo: scritture diverse con lo stesso codice, unite (0.7.1)
 VITTORIE_IN_MENO = []                     # atleti che in questo lancio avrebbero meno vittorie di quelle già scritte
 COLONNE_ID = sorted({a["id"] for a in AGENTI if a["id"]})
 
@@ -739,7 +745,40 @@ def raccogli(a, righe):
             solo_miste = atleti.pop(chiave)
             atleti[con_gen[0]]["disc"] |= solo_miste["disc"]
             atleti[con_gen[0]]["vittorie"].update(solo_miste["vittorie"])
+    if a["id"] and not usa_codice:
+        atleti = unisci_per_codice(atleti)
     return unisci_varianti(atleti) if a.get("varianti") else atleti
+
+
+def unisci_per_codice(atleti):
+    """Sport riconosciuti per nome (taekwondo): due voci con lo stesso codice e lo stesso genere sono la stessa
+    persona scritta in due modi. Si uniscono; il nome resta quello visto per ultimo."""
+    capo = {}                                          # «union-find»: ogni voce punta alla voce che la rappresenta
+    def radice(c):
+        while capo[c] != c:
+            capo[c] = capo[capo[c]]
+            c = capo[c]
+        return c
+    per_codice = {}
+    for chiave, x in atleti.items():
+        capo[chiave] = chiave
+        for i in x["ids"]:
+            gia = per_codice.setdefault((x["genere"], i), chiave)
+            capo[radice(chiave)] = radice(gia)
+    gruppi = defaultdict(list)
+    for chiave in atleti:
+        gruppi[radice(chiave)].append(chiave)
+    for membri in (m for m in gruppi.values() if len(m) > 1):
+        membri.sort(key=lambda c: atleti[c]["ultimo"])
+        x = atleti[membri[-1]]                         # il più recente tiene nome, nazione e codice
+        for c in membri[:-1]:
+            y = atleti.pop(c)
+            for campo in ("disc", "chiavi", "nocs", "ids"):
+                x[campo] |= y[campo]
+            x["vittorie"].update(y["vittorie"])
+            x["nato"] = x["nato"] or y["nato"]
+            RIUNITI_PER_CODICE.append(f"{y['nome']} = {x['nome']}")
+    return atleti
 
 
 def contenuto(corte, lunghe):
@@ -1103,7 +1142,7 @@ def main():
     agenti = [a for a in AGENTI if a["sport"] in sport_scelti]
     if not agenti:
         sys.exit(f"ERRORE: sport sconosciuto: {scelto}")
-    log(f"ATHLETES 2 · versione 0.7 · sport: {scelto} · " + ("SOLO PROVA (non scrivo)" if prova else "LANCIO VERO"))
+    log(f"ATHLETES 2 · versione 0.7.1 · sport: {scelto} · " + ("SOLO PROVA (non scrivo)" if prova else "LANCIO VERO"))
 
     tipi = {c: p["type"] for c, p in chiama("GET", f"data_sources/{DS_ATHLETES2}")["properties"].items()}
     if (tipi.get(WINS), tipi.get(N_WINS)) != ("rich_text", "number"):
@@ -1216,6 +1255,9 @@ def main():
     crea, completa = confronta(atleti, [r for r in esistenti.values() if r["Sport"] in sport_scelti])
     log(f"\nDa creare in Athletes 2: {len(crea)} · da completare: {len(completa)} · "
         f"tempo stimato: {(len(crea) + len(completa)) * INTERVALLO / 60:.0f} minuti")
+    if RIUNITI_PER_CODICE:
+        log(f"Taekwondo, stessa persona scritta in modi diversi (stesso ID WT), unita: {len(RIUNITI_PER_CODICE)} (es. "
+            + "; ".join(RIUNITI_PER_CODICE[:5]) + ")")
     if VITTORIE_IN_MENO:
         log(f"Vittorie già scritte e non ritrovate in questo lancio (restano come sono): {len(VITTORIE_IN_MENO)} (es. "
             + "; ".join(VITTORIE_IN_MENO[:5]) + ")")

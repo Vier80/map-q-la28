@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Athletes 2 · carica gli atleti dai risultati degli agenti – repo map-q-la28       versione 0.5 (21/12/2026)
+"""Athletes 2 · carica gli atleti dai risultati degli agenti – repo map-q-la28       versione 0.6 (27/12/2026)
 
 CHE COSA FA
   1. Legge i 25 database dei risultati («Agente Judo», «Agente Vela», ...) e ricava l'elenco degli atleti:
@@ -10,6 +10,14 @@ CHE COSA FA
   3. SOLO nel lancio vero (DRY_RUN=false) scrive in «Athletes 2»: crea gli atleti che mancano e, in quelli
      che ci sono già, completa le celle vuote, aggiunge le discipline nuove e aggiorna ELO e vittorie.
      Non cancella mai nulla.
+
+NOVITÀ DELLA 0.6
+  - Ginnastica artistica e ritmica (schede 90 e 91, db «Agente Gym Artistic» e «Agente Gym Rhythmic»):
+    `Sport` = `Gym Artistic` / `Gym Rhythmic`, `Disciplina` = colonna `Specialità` (nomi identici ad Athletes),
+    codice `ID FIG`. Squadre dell'artistica (`MAG Team`, `WAG Team`) e gruppi della ritmica (`Group All-Around`):
+    la disciplina va a ogni componente. Vittoria = `Posizione` 1; ai Mondiali Juniores la vittoria porta «Junior».
+  - ELO copiati anche dalle colonne nate in Athletes dopo il 17/12/2026: le 9 `ELO Gym …` e `ELO Pent`.
+  - Nei codici dei componenti un posto vuoto («89788,,94047») non fa più perdere i codici degli altri.
 
 NOVITÀ DELLA 0.5
   - Canottaggio (scheda 87, db «🚣 Agente Rowing»): `Sport` = `Rowing` (acqua piatta) o `Rowing Coastal` (beach sprint),
@@ -240,6 +248,15 @@ CANOTTAGGIO = dict(
     vince=primo(se=lambda r: r["Turno"] == "Final A"))
 
 
+# Ginnastica artistica e ritmica: stesse colonne nei due db (schede 90 e 91); nelle squadre «Ginnasta» = NOC
+GINNASTICA = dict(
+    id="ID FIG", id_membri="ID FIG componenti",
+    chi=[("Ginnasta", "NOC", "ID FIG", "Componenti")], altre=["Specialità", "Posizione", "Fascia"],
+    disc=lambda r: r["Specialità"],                                      # nomi identici a Disciplina di Athletes
+    gara=lambda r: "Junior" if r["Fascia"] == "Junior" else "",
+    vince=primo())
+
+
 SQUADRE_TENNIS = ("United Cup", "Davis", "BJK")      # la finale è di squadra: un singolare vinto non è un torneo vinto
 F_TENNIS = finale("Finale", se=lambda r: r["Fase"] != "Qualificazione" and r["Esito"] != "Interrotto"
                   and not (r["Livello"] or "").startswith(SQUADRE_TENNIS))
@@ -333,6 +350,10 @@ AGENTI = [
     dict(nome="Trampoline", sport="Trampoline", ds="438f48c9-aad9-81d2-aca5-000b1646f0bc", id="ID FIG", vince=primo(),
          altre=["Posizione"],
          chi=[("Ginnasta", "NOC", "ID FIG", None)], disc=lambda r: f"Trampoline {r['Gender']}"),
+    dict(nome="Gym Artistic", sport="Gym Artistic", ds="43ff48c9-aad9-8194-ab74-000bb6b50034", **GINNASTICA,
+         squadra=lambda r: r["Specialità"] in ("MAG Team", "WAG Team")),
+    dict(nome="Gym Rhythmic", sport="Gym Rhythmic", ds="441f48c9-aad9-8193-b61a-000b344866a6", **GINNASTICA,
+         squadra=lambda r: r["Specialità"] == "Group All-Around"),
     dict(nome="Triathlon", sport="Triathlon", ds="437f48c9-aad9-8181-9c3c-000b14d5a39b", id=None, vince=primo(),
          chi=[("Atleta", "NOC", "Codice WT", "Componenti")], id_membri="Codici componenti", altre=["Disciplina", "Posizione"],
          disc=lambda r: "3️⃣MixedRelay" if r["Disciplina"] == "Staffetta mista" else f"{G.get(r['Gender'], '?')} Triathlon",
@@ -353,7 +374,10 @@ OLIMPICHE_NUOVE = {("Taekwondo", "Men's +80kg"), ("Taekwondo", "Women's +67kg")}
 BRITANNICHE = {"ENG", "SCO", "WAL", "NIR", "GGY", "JEY", "IMN", "IOM", "GIB"}
 COLONNE_ELO = ["ELO", "ELO ATP", "ELO Arc", "ELO Bad", "ELO Boulder", "ELO Box", "ELO Dressage", "ELO Eventing", "ELO FS",
                "ELO Fen", "ELO GR", "ELO Jumping", "ELO Lead", "ELO Sho", "ELO Speed", "ELO Surf", "ELO TKD", "ELO TT",
-               "ELO Tramp", "ELO Vela", "ELO WTA"]
+               "ELO Tramp", "ELO Vela", "ELO WTA",
+               # dalla 0.6: ginnastica artistica (scheda 90) e pentathlon (scheda 88)
+               "ELO Gym AA", "ELO Gym FX", "ELO Gym PH", "ELO Gym SR", "ELO Gym VT", "ELO Gym PB", "ELO Gym HB",
+               "ELO Gym UB", "ELO Gym BB", "ELO Pent"]
 WINS, N_WINS = "Wins 🔥", "Wins 🔢"      # in Athletes 2: testo e numero
 VITTORIE_IN_MENO = []                     # atleti che in questo lancio avrebbero meno vittorie di quelle già scritte
 COLONNE_ID = sorted({a["id"] for a in AGENTI if a["id"]})
@@ -577,6 +601,9 @@ def persone_della_riga(a, r):
         if not nomi:
             continue
         ids = [x.strip() for x in re.split(r"[/,]", ident) if x.strip()]
+        tutti_i_posti = [x.strip() for x in re.split(r"[/,]", ident)]
+        if not coppia and len(tutti_i_posti) == len(nomi):
+            ids = tutti_i_posti                          # «89788,,94047»: il posto vuoto resta vuoto, gli altri codici restano
         if coppia:
             if len(nomi) == 2:                           # una coppia incompleta non si scrive
                 nocs = set(noc.split("/"))
@@ -1060,7 +1087,7 @@ def main():
     agenti = [a for a in AGENTI if a["sport"] in sport_scelti]
     if not agenti:
         sys.exit(f"ERRORE: sport sconosciuto: {scelto}")
-    log(f"ATHLETES 2 · versione 0.5 · sport: {scelto} · " + ("SOLO PROVA (non scrivo)" if prova else "LANCIO VERO"))
+    log(f"ATHLETES 2 · versione 0.6 · sport: {scelto} · " + ("SOLO PROVA (non scrivo)" if prova else "LANCIO VERO"))
 
     tipi = {c: p["type"] for c, p in chiama("GET", f"data_sources/{DS_ATHLETES2}")["properties"].items()}
     if (tipi.get(WINS), tipi.get(N_WINS)) != ("rich_text", "number"):

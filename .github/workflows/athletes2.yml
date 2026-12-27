@@ -1,4 +1,4 @@
-# Workflow "Athletes 2" - versione 4 (27/12/2026): aggiunti Gym Artistic e Gym Rhythmic tra gli sport (Rowing e Rowing Coastal dalla 3)
+# Workflow "Athletes 2" - versione 5 (27/12/2026): aggiunto Diving tra gli sport (Gym Artistic e Gym Rhythmic dalla 4, Rowing e Rowing Coastal dalla 3)
 # Posizione: repo map-q-la28, .github/workflows/athletes2.yml
 # Parte a mano (Actions -> Athletes 2 -> Run workflow) e da solo ogni giorno, dopo gli agenti del mattino.
 # Il lancio automatico non fa mai il primo carico: se trova più di 3.000 atleti nuovi si ferma senza scrivere.
@@ -17,7 +17,7 @@ on:
         description: "Sport da caricare"
         type: choice
         default: "tutti"
-        options: ["tutti", "Archery", "Badminton", "Beachvolley", "Boxing", "Canoe Slalom", "Cycling", "Cycling Track",
+        options: ["tutti", "Archery", "Badminton", "Beachvolley", "Boxing", "Canoe Slalom", "Cycling", "Cycling Track", "Diving",
                   "Equestrian", "Fencing", "Gym Artistic", "Gym Rhythmic", "Judo", "Modern Pentathlon", "Rowing", "Rowing Coastal", "Sailing", "Shooting", "Sport Climbing", "Squash",
                   "Surfing", "Table Tennis", "Taekwondo", "Tennis", "Trampoline", "Triathlon", "Weightlifting", "Wrestling"]
 

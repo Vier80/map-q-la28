@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Athletes 2 · carica gli atleti dai risultati degli agenti – repo map-q-la28       versione 0.6 (27/12/2026)
+"""Athletes 2 · carica gli atleti dai risultati degli agenti – repo map-q-la28       versione 0.7 (27/12/2026)
 
 CHE COSA FA
   1. Legge i 25 database dei risultati («Agente Judo», «Agente Vela», ...) e ricava l'elenco degli atleti:
@@ -10,6 +10,11 @@ CHE COSA FA
   3. SOLO nel lancio vero (DRY_RUN=false) scrive in «Athletes 2»: crea gli atleti che mancano e, in quelli
      che ci sono già, completa le celle vuote, aggiunge le discipline nuove e aggiorna ELO e vittorie.
      Non cancella mai nulla.
+
+NOVITÀ DELLA 0.7
+  - Tuffi (scheda 89, db «Agente Diving»): `Sport` = `Diving`; `Disciplina` = genere + `Specialità`, con i nomi
+    di Athletes (compreso il refuso «Men's 10m Plaftorm», da usare così). Sincro = una riga di coppia, come in Athletes.
+    Nessun codice: i tuffatori si riconoscono da nome + NOC + genere. Vittoria = `Posizione` 1. Si copia `ELO Div`.
 
 NOVITÀ DELLA 0.6
   - Ginnastica artistica e ritmica (schede 90 e 91, db «Agente Gym Artistic» e «Agente Gym Rhythmic»):
@@ -248,6 +253,12 @@ CANOTTAGGIO = dict(
     vince=primo(se=lambda r: r["Turno"] == "Final A"))
 
 
+def disciplina_tuffi(r):
+    """«Men» + «10m Platform» -> «Men's 10m Plaftorm» (in Athletes il nome ha questo refuso: si usa così)."""
+    d = f"{G.get(r['Gender'], '')} {r['Specialità'] or ''}".strip()
+    return "Men's 10m Plaftorm" if d == "Men's 10m Platform" else d
+
+
 # Ginnastica artistica e ritmica: stesse colonne nei due db (schede 90 e 91); nelle squadre «Ginnasta» = NOC
 GINNASTICA = dict(
     id="ID FIG", id_membri="ID FIG componenti",
@@ -350,6 +361,10 @@ AGENTI = [
     dict(nome="Trampoline", sport="Trampoline", ds="438f48c9-aad9-81d2-aca5-000b1646f0bc", id="ID FIG", vince=primo(),
          altre=["Posizione"],
          chi=[("Ginnasta", "NOC", "ID FIG", None)], disc=lambda r: f"Trampoline {r['Gender']}"),
+    dict(nome="Diving", sport="Diving", ds="43ff48c9-aad9-8126-9d36-000b5e0001db", id=None, vince=primo(),
+         altre=["Specialità", "Posizione"], chi=[("Atleta", "NOC", None, None)],
+         coppia=lambda r: (r["Specialità"] or "").startswith("Synch"),        # sincro: «COGNOME Nome / COGNOME Nome»
+         disc=disciplina_tuffi),
     dict(nome="Gym Artistic", sport="Gym Artistic", ds="43ff48c9-aad9-8194-ab74-000bb6b50034", **GINNASTICA,
          squadra=lambda r: r["Specialità"] in ("MAG Team", "WAG Team")),
     dict(nome="Gym Rhythmic", sport="Gym Rhythmic", ds="441f48c9-aad9-8193-b61a-000b344866a6", **GINNASTICA,
@@ -377,7 +392,8 @@ COLONNE_ELO = ["ELO", "ELO ATP", "ELO Arc", "ELO Bad", "ELO Boulder", "ELO Box",
                "ELO Tramp", "ELO Vela", "ELO WTA",
                # dalla 0.6: ginnastica artistica (scheda 90) e pentathlon (scheda 88)
                "ELO Gym AA", "ELO Gym FX", "ELO Gym PH", "ELO Gym SR", "ELO Gym VT", "ELO Gym PB", "ELO Gym HB",
-               "ELO Gym UB", "ELO Gym BB", "ELO Pent"]
+               "ELO Gym UB", "ELO Gym BB", "ELO Pent",
+               "ELO Div"]                                                  # dalla 0.7: tuffi (scheda 89)
 WINS, N_WINS = "Wins 🔥", "Wins 🔢"      # in Athletes 2: testo e numero
 VITTORIE_IN_MENO = []                     # atleti che in questo lancio avrebbero meno vittorie di quelle già scritte
 COLONNE_ID = sorted({a["id"] for a in AGENTI if a["id"]})
@@ -1087,7 +1103,7 @@ def main():
     agenti = [a for a in AGENTI if a["sport"] in sport_scelti]
     if not agenti:
         sys.exit(f"ERRORE: sport sconosciuto: {scelto}")
-    log(f"ATHLETES 2 · versione 0.6 · sport: {scelto} · " + ("SOLO PROVA (non scrivo)" if prova else "LANCIO VERO"))
+    log(f"ATHLETES 2 · versione 0.7 · sport: {scelto} · " + ("SOLO PROVA (non scrivo)" if prova else "LANCIO VERO"))
 
     tipi = {c: p["type"] for c, p in chiama("GET", f"data_sources/{DS_ATHLETES2}")["properties"].items()}
     if (tipi.get(WINS), tipi.get(N_WINS)) != ("rich_text", "number"):

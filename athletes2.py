@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Athletes 2 · carica gli atleti dai risultati degli agenti – repo map-q-la28       versione 0.9 (28/12/2026)
+"""Athletes 2 · carica gli atleti dai risultati degli agenti – repo map-q-la28       versione 0.9.1 (28/12/2026)
 
 CHE COSA FA
   1. Legge i 25 database dei risultati («Agente Judo», «Agente Vela», ...) e ricava l'elenco degli atleti:
@@ -10,6 +10,11 @@ CHE COSA FA
   3. SOLO nel lancio vero (DRY_RUN=false) scrive in «Athletes 2»: crea gli atleti che mancano e, in quelli
      che ci sono già, completa le celle vuote, aggiunge le discipline nuove e aggiorna ELO e vittorie.
      Non cancella mai nulla.
+
+NOVITÀ DELLA 0.9.1 (dopo l'esempio della «Solo prova»)
+  - Equitazione: nelle classifiche parziali dei campionati il 1° non ha la medaglia («1° (classifica parziale)»).
+  - Tennis: nelle gare a squadre (Davis, BJK, United Cup) niente medaglie: «finale persa (gara a squadre)» oppure
+    «2 vinti, 1 persi (gara a squadre)».
 
 NOVITÀ DELLA 0.9
   - RISULTATI NELLA PAGINA: nel corpo della pagina di ogni atleta di «Agents Athletes» una tabella con tutte le gare
@@ -187,6 +192,19 @@ def e_fasi(col, fase, ordine):
 def e_turni(col="Piazzamento finale"):
     """Barche e canoa: piazzamento finale della competizione; se manca, il turno più avanzato raggiunto."""
     return lambda r: ("pos", r.get(col), r.get("Stato"), (rango_turno(r.get("Turno")), r.get("Turno"), None))
+
+
+def esito_equestre(r):
+    """Equitazione: nelle classifiche parziali dei campionati (qualificazioni, «competition only») il 1° non è una
+    medaglia: molti cavalieri a zero penalità risultano primi (stessa regola di vince_equestre)."""
+    parziale = re.search(r"qualif|competition only|classification of the final competition|competition classification",
+                         r.get("Prova") or "", re.I)
+    return ("pos", r.get("Posizione"), r.get("Stato"), None, "parziale" if parziale else "")
+
+
+def esito_tennis(r):
+    """Tennis: nelle gare a squadre (Davis, BJK, United Cup) il singolare non dà il piazzamento del torneo."""
+    return ("inc", r.get("Turno"), 1, "squadre" if (r.get("Livello") or "").startswith(SQUADRE_TENNIS) else "")
 
 
 def e_inc(lato_vincente=lambda r: 1):
@@ -416,7 +434,7 @@ AGENTI = [
          disc=lambda r: f"{G.get(r['Gender'], '?')} {r['Specialità']}",
          squadra=lambda r: r["Specialità"] in ("Team Sprint", "Team Pursuit", "Madison"),
          coppia=lambda r: r["Specialità"] == "Madison"),
-    dict(nome="Equestrian", esito=e_pos(), facolt=["Stato"], sport="Equestrian", ds="42ff48c9-aad9-8117-9df7-000be12ea38b", id="ID FEI", vince=vince_equestre, gara=prova_equestre,
+    dict(nome="Equestrian", esito=esito_equestre, facolt=["Stato"], sport="Equestrian", ds="42ff48c9-aad9-8117-9df7-000be12ea38b", id="ID FEI", vince=vince_equestre, gara=prova_equestre,
          chi=[("Cavaliere", "NOC", "ID FEI", None)], altre=["Disciplina", "Tipo", "Posizione", "Prova"],
          tieni=lambda r: r["Tipo"] != "Squadra", disc=lambda r: f"{r['Disciplina']} Individual",
          senza_genere=True),
@@ -451,10 +469,10 @@ AGENTI = [
     dict(nome="Taekwondo", esito=e_inc(), bronzo_semi=True, sport="Taekwondo", ds="426f48c9-aad9-8149-9eee-000b90e77ef2", id="ID WT", vince=finale("Finale"),
          un_codice=False, chi=due(id_="ID WT"), altre=["Categoria", "Turno"],
          disc=lambda r: re.sub(r"^(Men|Women) ", r"\1's ", r["Categoria"] or "")),
-    dict(nome="Tennis ATP", esito=e_inc(), sport="Tennis", ds="438f48c9-aad9-8161-9f43-000b9b1462dd", id="ID ATP", vince=F_TENNIS,
+    dict(nome="Tennis ATP", esito=esito_tennis, sport="Tennis", ds="438f48c9-aad9-8161-9f43-000b9b1462dd", id="ID ATP", vince=F_TENNIS,
          altre=["Turno", "Fase", "Esito", "Livello"], nomecog=True,
          chi=due(id_="ID ATP"), disc=lambda r: "🎾Men's Singles"),
-    dict(nome="Tennis WTA", esito=e_inc(), sport="Tennis", ds="438f48c9-aad9-8115-8dff-000b31ede64b", id="ID TML", vince=F_TENNIS,
+    dict(nome="Tennis WTA", esito=esito_tennis, sport="Tennis", ds="438f48c9-aad9-8115-8dff-000b31ede64b", id="ID TML", vince=F_TENNIS,
          altre=["Turno", "Fase", "Esito", "Livello"], nomecog=True,
          chi=due(id_="ID TML"), disc=lambda r: "🎾Women's Singles"),
     dict(nome="Tennis Tavolo", esito=e_inc(), sport="Table Tennis", ds="41df48c9-aad9-817f-98ea-000bc2c69bc1", id="ID ITTF", vince=finale("Final", se=lambda r: r["Tabellone"] != "Qualificazione"),
@@ -820,6 +838,8 @@ def testo_esito(g):
         posti = [p[1] for p in pos if isinstance(p[1], (int, float)) and p[1] > 0]
         if posti:
             n = min(posti)
+            if any(len(p) > 4 and p[4] == "parziale" for p in pos):
+                return f"{numero(n)}° (classifica parziale)"      # equitazione: nessuna medaglia
             return MEDAGLIE.get(n, "") + f"{numero(n)}°"
         fasi = [p[3] for p in pos if p[3] and p[3][1]]
         stati = sorted({p[2] for p in pos if p[2]})
@@ -829,6 +849,16 @@ def testo_esito(g):
             return f"eliminato in {fase[1]}" + (f" ({numero(fase[2])}°)" if fase[2] else "") + stato
         return "/".join(stati) or "—"
     if inc:
+        if any(len(p) > 3 and p[3] == "squadre" for p in inc):    # Davis, BJK, United Cup: niente medaglie
+            if any(t in FINALI and w is False for _, t, w, *_ in inc):
+                return "finale persa (gara a squadre)"
+            if any(t in FINALI and w for _, t, w, *_ in inc):
+                return "finale vinta (gara a squadre)"
+            persi = [t for _, t, w, *_ in inc if w is False]
+            vinti = [t for _, t, w, *_ in inc if w]
+            v, p = len(vinti), len(persi)
+            return f"{v} {'vinto' if v == 1 else 'vinti'}, {p} {'perso' if p == 1 else 'persi'} (gara a squadre)"
+        inc = [p[:3] for p in inc]
         if any(t in FINALI and w is False for _, t, w in inc):
             return "🥈 2° (finale persa)"
         if any(t in BRONZI and w for _, t, w in inc):
@@ -918,7 +948,8 @@ def raccogli(a, righe):
                 ident = ""
             pezzo = None
             if esito:              # negli incontri si salva se QUESTO atleta ha vinto l'incontro (None = non si sa)
-                pezzo = ("inc", esito[1], (esito[2] == lato) if esito[2] else None) if esito[0] == "inc" else esito
+                pezzo = (("inc", esito[1], (esito[2] == lato) if esito[2] else None) + tuple(esito[3:])
+                         if esito[0] == "inc" else esito)
             voci.append((nome, noc, ident, genere, d, r.get("Data di nascita") or "",
                          (titolo, d or "", gara, r.get(a.get("data", "Data")) or "") if vince == lato else None,
                          (titolo, d or "", gara, r.get(a.get("data", "Data")) or "", pezzo)))
@@ -1530,7 +1561,7 @@ def main():
     agenti = [a for a in AGENTI if a["sport"] in sport_scelti]
     if not agenti:
         sys.exit(f"ERRORE: sport sconosciuto: {scelto}")
-    log(f"ATHLETES 2 · versione 0.9 · sport: {scelto} · " + ("SOLO PROVA (non scrivo)" if prova else "LANCIO VERO"))
+    log(f"ATHLETES 2 · versione 0.9.1 · sport: {scelto} · " + ("SOLO PROVA (non scrivo)" if prova else "LANCIO VERO"))
 
     tipi = {c: p["type"] for c, p in chiama("GET", f"data_sources/{DS_ATHLETES2}")["properties"].items()}
     if (tipi.get(WINS), tipi.get(N_WINS)) != ("rich_text", "number"):

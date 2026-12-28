@@ -1,4 +1,6 @@
-# Workflow "Athletes 2" - versione 5 (27/12/2026): aggiunto Diving tra gli sport (Gym Artistic e Gym Rhythmic dalla 4, Rowing e Rowing Coastal dalla 3)
+# Workflow "Athletes 2" - versione 6 (28/12/2026): Canoe Sprint tra gli sport (BMX Freestyle è dentro Cycling);
+#   risultati nelle pagine degli atleti (athletes2.py 0.9): campi «risultati» e «ricontrolla», memoria delle tabelle
+#   già scritte (actions/cache) e file di esempio tra gli Artifacts. Diving dalla 5, Gym dalla 4, Rowing dalla 3.
 # Posizione: repo map-q-la28, .github/workflows/athletes2.yml
 # Parte a mano (Actions -> Athletes 2 -> Run workflow) e da solo ogni giorno, dopo gli agenti del mattino.
 # Il lancio automatico non fa mai il primo carico: se trova più di 3.000 atleti nuovi si ferma senza scrivere.
@@ -17,9 +19,17 @@ on:
         description: "Sport da caricare"
         type: choice
         default: "tutti"
-        options: ["tutti", "Archery", "Badminton", "Beachvolley", "Boxing", "Canoe Slalom", "Cycling", "Cycling Track", "Diving",
+        options: ["tutti", "Archery", "Badminton", "Beachvolley", "Boxing", "Canoe Slalom", "Canoe Sprint", "Cycling", "Cycling Track", "Diving",
                   "Equestrian", "Fencing", "Gym Artistic", "Gym Rhythmic", "Judo", "Modern Pentathlon", "Rowing", "Rowing Coastal", "Sailing", "Shooting", "Sport Climbing", "Squash",
                   "Surfing", "Table Tennis", "Taekwondo", "Tennis", "Trampoline", "Triathlon", "Weightlifting", "Wrestling"]
+      risultati:
+        description: "Scrivi anche la tabella dei risultati nelle pagine degli atleti"
+        type: boolean
+        default: true
+      ricontrolla:
+        description: "Ricontrolla tutte le pagine (ignora la memoria delle tabelle già scritte: molto più lento)"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -38,6 +48,13 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      # memoria delle tabelle dei risultati già scritte: evita di rileggere 47.000 pagine a ogni lancio
+      - name: Recupera la memoria dei risultati
+        uses: actions/cache/restore@v4
+        with:
+          path: athletes2_risultati_cache.json
+          key: athletes2-risultati-${{ github.run_id }}
+          restore-keys: athletes2-risultati-
       - name: Raccoglie gli atleti (e, se non è una prova, scrive in Athletes 2)
         env:
           NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
@@ -45,7 +62,15 @@ jobs:
           DRY_RUN: ${{ github.event_name == 'schedule' && 'false' || inputs.solo_prova }}
           AUTOMATICO: ${{ github.event_name == 'schedule' }}
           SPORT: ${{ inputs.sport || 'tutti' }}
+          RISULTATI: ${{ github.event_name == 'schedule' && 'true' || inputs.risultati }}
+          RICONTROLLA: ${{ inputs.ricontrolla || 'false' }}
         run: python -u athletes2.py
+      - name: Salva la memoria dei risultati
+        if: always() && hashFiles('athletes2_risultati_cache.json') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: athletes2_risultati_cache.json
+          key: athletes2-risultati-${{ github.run_id }}
       - name: Conserva rapporto ed elenco (Artifacts)
         if: always()
         uses: actions/upload-artifact@v4
@@ -55,4 +80,5 @@ jobs:
             rapporto_athletes2.txt
             athletes2_elenco.csv
             athletes2_elo_mancanti.csv
+            athletes2_risultati_esempio.txt
           if-no-files-found: ignore

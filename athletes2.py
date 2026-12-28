@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Athletes 2 · carica gli atleti dai risultati degli agenti – repo map-q-la28       versione 0.7.1 (27/12/2026)
+"""Athletes 2 · carica gli atleti dai risultati degli agenti – repo map-q-la28       versione 0.9 (28/12/2026)
 
 CHE COSA FA
   1. Legge i 25 database dei risultati («Agente Judo», «Agente Vela», ...) e ricava l'elenco degli atleti:
@@ -10,6 +10,26 @@ CHE COSA FA
   3. SOLO nel lancio vero (DRY_RUN=false) scrive in «Athletes 2»: crea gli atleti che mancano e, in quelli
      che ci sono già, completa le celle vuote, aggiunge le discipline nuove e aggiorna ELO e vittorie.
      Non cancella mai nulla.
+
+NOVITÀ DELLA 0.9
+  - RISULTATI NELLA PAGINA: nel corpo della pagina di ogni atleta di «Agents Athletes» una tabella con tutte le gare
+    trovate nei db degli agenti, dalla più recente: data, gara, disciplina, risultato finale (un rigo per gara).
+    Negli sport a incontri il risultato è il turno in cui l'atleta è stato eliminato (o la medaglia); negli sport
+    a classifica il piazzamento finale. La tabella sta tra il titolo «🏅 Risultati dagli agenti» e la riga
+    «— fine dei risultati —»: lo script cambia SOLO quella parte, il resto della pagina non lo tocca.
+    Quando i risultati di un atleta cambiano, la vecchia tabella si toglie e se ne scrive una nuova.
+  - Un'impronta (#…) scritta sotto il titolo e il file athletes2_risultati_cache.json (conservato da GitHub tra un
+    lancio e l'altro) evitano di riscrivere le pagine che non sono cambiate.
+  - Il primo carico richiede più lanci (circa 47.000 pagine): ogni lancio si ferma da solo prima del limite di
+    GitHub e il successivo riprende dalle pagine che mancano.
+
+NOVITÀ DELLA 0.8
+  - BMX Freestyle (scheda 95, db «Agente BMX-Freestyle»): `Sport` = `Cycling` (come BMX Racing e MTB),
+    `Disciplina` = «Men's / Women's Freestyle Park», come in Athletes. Vittoria = `Posizione` 1. Si copia `ELO BMX Free`.
+  - Canoa sprint (scheda 94, db «Agente Canoe Sprint»): `Sport` = `Canoe Sprint`, `Disciplina` = colonna `Specialità`
+    (nomi identici ad Athletes). K1 e C1 = una riga; K2 e C2 = una riga di coppia; K4 = la disciplina va a ogni
+    componente. Vittoria = 1° nella Final A. Barche miste di due nazioni (`AUS/TAH`): la coppia resta senza NOC.
+  - I nomi segnaposto delle fonti («ATHLETE UNKNOWN») non diventano atleti.
 
 NOVITÀ DELLA 0.7.1
   - Taekwondo: la stessa persona scritta in modi diversi («Jafar ALDAOUD» / «Ja'afar ALDAOUD») ma con lo stesso
@@ -60,6 +80,8 @@ NOVITÀ DELLA 0.2
 SICUREZZA: ATHLETES NON PUÒ ESSERE TOCCATO
   Tutte le chiamate a Notion passano da chiama(). Prima di ogni scrittura controlla_scrittura() verifica che la
   destinazione sia «Athletes 2»: qualunque altra scrittura ferma il programma.
+  Dalla 0.9 sono ammessi anche: aggiungere blocchi in fondo a una pagina di Athletes 2 e cancellare i blocchi della
+  sezione «🏅 Risultati dagli agenti» trovati in quelle pagine. Nessun altro blocco si può cancellare.
 
 REGOLE
   - Una riga per atleta nelle gare individuali, una riga per COPPIA nelle gare a due: doppi di badminton e
@@ -72,10 +94,13 @@ REGOLE
     Nel BMX, se in Athletes manca, si usa la data di nascita scritta dall'agente.
 
 USO
-  NOTION_TOKEN=... DRY_RUN=true SPORT=tutti python athletes2.py
+  NOTION_TOKEN=... DRY_RUN=true SPORT=tutti RISULTATI=true python athletes2.py
+  RISULTATI=false salta le tabelle dei risultati; RICONTROLLA=true ignora la memoria e rilegge ogni pagina.
 Non servono librerie da installare. Se il tempo finisce basta rilanciare: riparte dagli atleti mancanti.
 """
 import csv
+import hashlib
+import math
 import datetime as dt
 import json
 import os
@@ -123,6 +148,68 @@ DOPPI = {"MS": "Men's Singles", "WS": "Women's Singles", "MD": "Men's Doubles", 
          "XD": "Mixed Doubles"}
 BARCHE_A_DUE = ("Men's 49er", "Women's 49er FX", "Mixed 470", "Nacra 17")
 STILI = {"Freestyle": "FS", "Greco-Roman": "GR", "Women's Wrestling": "WW"}
+
+
+# ---------------------------------------------------------------- esiti di una riga (risultati nella pagina, 0.9)
+# Ogni agente ha una funzione «esito»: dalla riga ricava un pezzo del risultato dell'atleta in quella gara.
+#   ("pos", piazzamento, stato, fase)   sport a classifica; fase = (rango, nome della fase, posizione nella fase)
+#   ("inc", turno, lato vincitore)      sport a incontri; lato vincitore = 1, 2 oppure 0 se non si sa
+FINALI = {"Final", "Finale", "Final 1-2", "Gold", "Finals", "Title Match", "Final A"}
+BRONZI = {"Finale 3° posto", "Final 3-5", "Final 3-4", "Bronze", "Final 3-5 ", "Small Final"}
+
+
+def rango_turno(t):
+    """Ordine approssimato dei turni, per sapere quale è il più avanzato («Semifinale» > «Quarti di finale»)."""
+    t = (t or "").lower()
+    for chiave, rango in (("qualif", -5), ("1/32", 2), ("1/16", 3), ("1/8", 4), ("1/4", 5), ("1/2", 6),
+                          ("3-5", 6.5), ("3-4", 6.5), ("3° posto", 6.5), ("bronze", 6.5), ("small final", 6.5),
+                          ("repech", 4.8), ("semi", 6), ("quart", 5), ("ottavi", 4), ("last 16", 4),
+                          ("final", 7), ("title match", 7), ("gold", 7)):
+        if chiave in t:
+            return rango
+    m = re.search(r"\b(\d+)\b", t)
+    if m and ("tabellone" in t or "round of" in t or "last" in t):
+        return 7 - math.log2(int(m.group(1)))          # da 128 = 0 a 16 = 3
+    return 0                                           # batterie, gironi, turni unici
+
+
+def e_pos(col="Posizione"):
+    """Classifica: una riga dà il piazzamento finale (o lo stato: DNS, DNF...)."""
+    return lambda r: ("pos", r.get(col), r.get("Stato"), None)
+
+
+def e_fasi(col, fase, ordine):
+    """Classifica con fasi (tiro, pentathlon): il piazzamento vale solo nella finale; altrimenti «eliminato in …»."""
+    return lambda r: ("pos", r.get(col) if ordine.get(r.get(fase)) == max(ordine.values()) else None, r.get("Stato"),
+                      (ordine.get(r.get(fase), 0), r.get(fase), r.get(col)))
+
+
+def e_turni(col="Piazzamento finale"):
+    """Barche e canoa: piazzamento finale della competizione; se manca, il turno più avanzato raggiunto."""
+    return lambda r: ("pos", r.get(col), r.get("Stato"), (rango_turno(r.get("Turno")), r.get("Turno"), None))
+
+
+def e_inc(lato_vincente=lambda r: 1):
+    """Incontri: chi vince sta di solito in Player 1."""
+    return lambda r: ("inc", r.get("Turno"), lato_vincente(r))
+
+
+def lato_judo(r):
+    return 1 if r["Winner"] and r["Winner"] == r["Player 1"] else 2 if r["Winner"] and r["Winner"] == r["Player 2"] else 0
+
+
+def lato_squash(r):
+    m = re.match(r"(\d+)-(\d+)", r.get("Score") or "")
+    if m and "ritiro" not in (r.get("Score") or "") and m.group(1) != m.group(2):
+        return 1 if int(m.group(1)) > int(m.group(2)) else 2
+    return vince_squash(r)                              # finali vinte per walkover o ritiro
+
+
+def esito_surf(r):
+    """Surf: heat da 2-4; vale l'ultimo turno raggiunto (Ordine turno), la finale vinta o persa."""
+    finale_ = r.get("Turno") in ("Final", "Finals", "Title Match")
+    pos = 1 if vince_surf(r) else 2 if finale_ and (r.get("Posizione") == 2 or r.get("Esito") == "Runner-up") else None
+    return ("pos", pos, r.get("Stato"), (r.get("Ordine turno") or rango_turno(r.get("Turno")), r.get("Turno"), None))
 
 
 def finale(*turni, se=lambda r: True):
@@ -297,95 +384,105 @@ def con_genere(testo):
 #   torneo   colonna con il nome del torneo (di norma Torneo)   gara  nome della gara, se non basta la disciplina
 #   varianti True = riunisce le scritture diverse della stessa persona
 #   id_membri colonna con i codici dei componenti           coppia   righe che contengono una coppia
+#   esito    funzione riga -> pezzo del risultato della gara (dalla 0.9, vedi e_pos, e_inc...)
+#   facolt   colonne lette solo se esistono nel db           bronzo_semi  True = chi perde la semifinale è 3° (boxe, taekwondo)
 AGENTI = [
-    dict(nome="Archery", sport="Archery", ds="42af48c9-aad9-8148-ae97-000b3be5fc93", id="ID WA", vince=finale("Finale"),
+    dict(nome="Archery", esito=e_inc(), sport="Archery", ds="42af48c9-aad9-8148-ae97-000b3be5fc93", id="ID WA", vince=finale("Finale"),
          chi=due(id_="ID WA", membri="Componenti"), altre=["Categoria", "Turno"], disc=lambda r: ARCO.get(r["Categoria"]),
          squadra=lambda r: "Team" in (r["Categoria"] or ""), coppia=lambda r: "Mixed" in (r["Categoria"] or "")),
-    dict(nome="Badminton", sport="Badminton", ds="9889a589-1e47-4b81-ae82-d8efe957296e", id="ID BWF", vince=finale("Final"),
+    dict(nome="Badminton", esito=e_inc(), sport="Badminton", ds="9889a589-1e47-4b81-ae82-d8efe957296e", id="ID BWF", vince=finale("Final"),
          chi=due(id_="ID BWF"), altre=["Disciplina", "Turno"], coppia=lambda r: r["Disciplina"] in ("MD", "WD", "XD"),
          disc=lambda r: "🏸" + DOPPI.get(r["Disciplina"], "?")),
-    dict(nome="Beach Volley", sport="Beachvolley", ds="436f48c9-aad9-814f-be91-000beaf74974", id=None, vince=finale("Finale", se=lambda r: r["Fase"] != "Qualificazione"),
+    dict(nome="Beach Volley", esito=e_inc(), sport="Beachvolley", ds="436f48c9-aad9-814f-be91-000beaf74974", id=None, vince=finale("Finale", se=lambda r: r["Fase"] != "Qualificazione"),
          altre=["Turno", "Fase"], coppia=lambda r: True,
          chi=due(nome="Coppia", id_="ID VIS"), disc=lambda r: f"Beach Volley {G.get(r['Gender'], '?')}"),
-    dict(nome="BMX-Race", sport="Cycling", ds="430f48c9-aad9-812a-88d1-000b97829325", id=None, vince=primo(),
+    dict(nome="BMX-Race", esito=e_pos(), facolt=["Stato"], sport="Cycling", ds="430f48c9-aad9-812a-88d1-000b97829325", id=None, vince=primo(),
          chi=[("Corridore", "NOC", None, None)], altre=["Data di nascita", "Posizione"], disc=con_genere("BMX Race")),
-    dict(nome="Boxing", sport="Boxing", ds="42af48c9-aad9-8108-8b2d-000b69a15b00", id=None, vince=finale("Finale", se=lambda r: r["Decisione"] != "NC"),
+    dict(nome="BMX Freestyle", esito=e_pos(), facolt=["Stato"], sport="Cycling", ds="444f48c9-aad9-817d-b2ad-000b03c57b9b", id=None, vince=primo(),
+         chi=[("Corridore", "NOC", "ID UCI", None)], altre=["Posizione"], disc=con_genere("Freestyle Park")),
+    dict(nome="Boxing", esito=e_inc(), bronzo_semi=True, sport="Boxing", ds="42af48c9-aad9-8108-8b2d-000b69a15b00", id=None, vince=finale("Finale", se=lambda r: r["Decisione"] != "NC"),
          chi=due(), altre=["Categoria", "Turno", "Decisione"], disc=lambda r: r["Categoria"], varianti=True),
-    dict(nome="Canoe Slalom", sport="Canoe Slalom", ds="431f48c9-aad9-81d4-bc08-000b8e3582a8", id=None, vince=primo("Piazzamento finale"),
+    dict(nome="Canoe Sprint", esito=e_turni(), facolt=["Stato", "Piazzamento finale"], sport="Canoe Sprint", ds="444f48c9-aad9-8157-9195-000b218f8e15", id=None,
+         vince=primo(se=lambda r: r["Turno"] == "Final A"),
+         chi=[("Equipaggio", "NOC", "ID ICF", "Equipaggio")], altre=["Specialità", "Turno", "Posizione"],
+         disc=lambda r: r["Specialità"],                                  # nomi identici a Disciplina di Athletes
+         coppia=lambda r: bool(re.search(r" (K|C)2 ", r["Specialità"] or "")),    # K2 500, C2 500: una riga di coppia
+         squadra=lambda r: " K4 " in (r["Specialità"] or "")),                  # K4 500: disciplina a ogni componente
+    dict(nome="Canoe Slalom", esito=e_turni(), facolt=["Stato", "Turno"], sport="Canoe Slalom", ds="431f48c9-aad9-81d4-bc08-000b8e3582a8", id=None, vince=primo("Piazzamento finale"),
          chi=[("Atleta", "NOC", "ID ICF", None)], altre=["Specialità", "Piazzamento finale"],
          disc=lambda r: f"{G.get(r['Gender'], '?')} {r['Specialità']}"),
-    dict(nome="Cycling Track", sport="Cycling Track", ds="437f48c9-aad9-81b5-b41b-000bec95a1e0", id=None, vince=primo(),
+    dict(nome="Cycling Track", esito=e_pos(), facolt=["Stato"], sport="Cycling Track", ds="437f48c9-aad9-81b5-b41b-000bec95a1e0", id=None, vince=primo(),
          chi=[("Corridore", "NOC", "ID UCI", "Componenti")], id_membri="ID UCI componenti", altre=["Specialità", "Posizione"],
          disc=lambda r: f"{G.get(r['Gender'], '?')} {r['Specialità']}",
          squadra=lambda r: r["Specialità"] in ("Team Sprint", "Team Pursuit", "Madison"),
          coppia=lambda r: r["Specialità"] == "Madison"),
-    dict(nome="Equestrian", sport="Equestrian", ds="42ff48c9-aad9-8117-9df7-000be12ea38b", id="ID FEI", vince=vince_equestre, gara=prova_equestre,
+    dict(nome="Equestrian", esito=e_pos(), facolt=["Stato"], sport="Equestrian", ds="42ff48c9-aad9-8117-9df7-000be12ea38b", id="ID FEI", vince=vince_equestre, gara=prova_equestre,
          chi=[("Cavaliere", "NOC", "ID FEI", None)], altre=["Disciplina", "Tipo", "Posizione", "Prova"],
          tieni=lambda r: r["Tipo"] != "Squadra", disc=lambda r: f"{r['Disciplina']} Individual",
          senza_genere=True),
-    dict(nome="Judo", sport="Judo", ds="410f48c9-aad9-807c-a3ec-000b4d5ea2ab", id="ID IJF", vince=vince_judo,
+    dict(nome="Judo", esito=e_inc(lato_judo), sport="Judo", ds="410f48c9-aad9-807c-a3ec-000b4d5ea2ab", id="ID IJF", vince=vince_judo,
          chi=due(id_="ID IJF"), altre=["Categoria", "Turno", "Winner"],
          disc=lambda r: f"{G.get(r['Gender'], '?')} {(r['Categoria'] or '?').replace(' ', '')}"),
-    dict(nome="MTB", sport="Cycling", ds="437f48c9-aad9-819a-98e1-000bfaf4a96e", id=None, vince=primo(),
+    dict(nome="MTB", esito=e_pos(), facolt=["Stato"], sport="Cycling", ds="437f48c9-aad9-819a-98e1-000bfaf4a96e", id=None, vince=primo(),
          altre=["Posizione"],
          chi=[("Corridore", "NOC", "ID UCI", None)], disc=con_genere("MTB Event")),
-    dict(nome="Pentathlon", sport="Modern Pentathlon", ds="42bf48c9-aad9-813e-bca0-000b84c76db9", id=None, vince=primo(se=lambda r: r["Fase"] == "Finale"),
+    dict(nome="Pentathlon", esito=e_fasi("Posizione", "Fase", {"Qualificazione": 1, "Semifinale": 2, "Finale": 3}), sport="Modern Pentathlon", ds="42bf48c9-aad9-813e-bca0-000b84c76db9", id=None, vince=primo(se=lambda r: r["Fase"] == "Finale"),
          altre=["Posizione", "Fase"],
          chi=[("Player", "NOC", "ID UIPM", None)], disc=con_genere("Modern Pentathlon")),
-    dict(nome="Scherma", sport="Fencing", ds="09bfeb86-04dd-45cb-bebe-dfd277c75f1f", id="ID FIE", vince=finale("Finale"),
+    dict(nome="Scherma", esito=e_inc(), sport="Fencing", ds="09bfeb86-04dd-45cb-bebe-dfd277c75f1f", id="ID FIE", vince=finale("Finale"),
          chi=due(id_="ID FIE"), altre=["Arma", "Gara", "Turno"], tieni=lambda r: r["Gara"] != "Squadre",
          disc=lambda r: f"{G.get(r['Gender'], '?')} Individual {ARMI.get(r['Arma'], '?')}"),
-    dict(nome="Rowing", sport="Rowing", ds=DS_ROWING, id=None, tieni=lambda r: r["Disciplina"] == "Rowing", **CANOTTAGGIO),
-    dict(nome="Rowing Coastal", sport="Rowing Coastal", ds=DS_ROWING, id=None,
+    dict(nome="Rowing", esito=e_turni(), facolt=["Stato", "Piazzamento finale"], sport="Rowing", ds=DS_ROWING, id=None, tieni=lambda r: r["Disciplina"] == "Rowing", **CANOTTAGGIO),
+    dict(nome="Rowing Coastal", esito=e_turni(), facolt=["Stato", "Piazzamento finale"], sport="Rowing Coastal", ds=DS_ROWING, id=None,
          tieni=lambda r: r["Disciplina"] == "Rowing Coastal", **CANOTTAGGIO),
-    dict(nome="Shooting", sport="Shooting", ds="425f48c9-aad9-813e-a856-000b9c9c8a64", id="ID ISSF", vince=primo("Pos", se=lambda r: r["Fase"] == "Finale"),
+    dict(nome="Shooting", esito=e_fasi("Pos", "Fase", {"Qualificazione": 1, "Finale": 2}), sport="Shooting", ds="425f48c9-aad9-813e-a856-000b9c9c8a64", id="ID ISSF", vince=primo("Pos", se=lambda r: r["Fase"] == "Finale"),
          chi=[("Nome", "NOC", "ID ISSF", "Membri")], id_membri="ID ISSF membri", altre=["ID univoco", "Pos", "Fase"],
          disc=lambda r: TIRO.get(((r["ID univoco"] or "").replace("\\", "").split("|") + [""])[1]),
          squadra=lambda r: r["Gender"] == "Mixed", coppia=lambda r: r["Gender"] == "Mixed"),
-    dict(nome="Sport Climbing", sport="Sport Climbing", ds="429f48c9-aad9-81ca-bd2c-000bcc149196", id="ID WC", vince=primo("Piazzamento"),
+    dict(nome="Sport Climbing", esito=e_pos("Piazzamento"), sport="Sport Climbing", ds="429f48c9-aad9-81ca-bd2c-000bcc149196", id="ID WC", vince=primo("Piazzamento"),
          chi=[("Player", "NOC", "ID WC", None)], altre=["Disciplina", "Piazzamento"],
          disc=lambda r: f"{G.get(r['Gender'], '?')} {r['Disciplina']}"),
-    dict(nome="Squash", sport="Squash", ds="40ef48c9-aad9-805d-8f9a-000b9a77a7eb", id=None, vince=vince_squash,
+    dict(nome="Squash", esito=e_inc(lato_squash), sport="Squash", ds="40ef48c9-aad9-805d-8f9a-000b9a77a7eb", id=None, vince=vince_squash,
          altre=["Turno", "Score"], nomecog=True,
          chi=due(), disc=con_genere("Squash")),
-    dict(nome="Surfing", sport="Surfing", ds="436f48c9-aad9-81c5-ac29-000ba168bf3b", id="ID WSL", vince=vince_surf,
+    dict(nome="Surfing", esito=esito_surf, facolt=["Stato", "Ordine turno"], sport="Surfing", ds="436f48c9-aad9-81c5-ac29-000ba168bf3b", id="ID WSL", vince=vince_surf,
          altre=["Turno", "Posizione", "Esito"], nomecog=True,
          chi=[("Surfista", "NOC", "ID WSL", None)], disc=con_genere("Surfing")),
-    dict(nome="Taekwondo", sport="Taekwondo", ds="426f48c9-aad9-8149-9eee-000b90e77ef2", id="ID WT", vince=finale("Finale"),
+    dict(nome="Taekwondo", esito=e_inc(), bronzo_semi=True, sport="Taekwondo", ds="426f48c9-aad9-8149-9eee-000b90e77ef2", id="ID WT", vince=finale("Finale"),
          un_codice=False, chi=due(id_="ID WT"), altre=["Categoria", "Turno"],
          disc=lambda r: re.sub(r"^(Men|Women) ", r"\1's ", r["Categoria"] or "")),
-    dict(nome="Tennis ATP", sport="Tennis", ds="438f48c9-aad9-8161-9f43-000b9b1462dd", id="ID ATP", vince=F_TENNIS,
+    dict(nome="Tennis ATP", esito=e_inc(), sport="Tennis", ds="438f48c9-aad9-8161-9f43-000b9b1462dd", id="ID ATP", vince=F_TENNIS,
          altre=["Turno", "Fase", "Esito", "Livello"], nomecog=True,
          chi=due(id_="ID ATP"), disc=lambda r: "🎾Men's Singles"),
-    dict(nome="Tennis WTA", sport="Tennis", ds="438f48c9-aad9-8115-8dff-000b31ede64b", id="ID TML", vince=F_TENNIS,
+    dict(nome="Tennis WTA", esito=e_inc(), sport="Tennis", ds="438f48c9-aad9-8115-8dff-000b31ede64b", id="ID TML", vince=F_TENNIS,
          altre=["Turno", "Fase", "Esito", "Livello"], nomecog=True,
          chi=due(id_="ID TML"), disc=lambda r: "🎾Women's Singles"),
-    dict(nome="Tennis Tavolo", sport="Table Tennis", ds="41df48c9-aad9-817f-98ea-000bc2c69bc1", id="ID ITTF", vince=finale("Final", se=lambda r: r["Tabellone"] != "Qualificazione"),
+    dict(nome="Tennis Tavolo", esito=e_inc(), sport="Table Tennis", ds="41df48c9-aad9-817f-98ea-000bc2c69bc1", id="ID ITTF", vince=finale("Final", se=lambda r: r["Tabellone"] != "Qualificazione"),
          chi=due(id_="ID ITTF"), altre=["Disciplina", "Turno", "Tabellone"], coppia=lambda r: r["Disciplina"] in ("MD", "WD", "XD"),
          disc=lambda r: "🏓" + DOPPI.get(r["Disciplina"], "?")),
-    dict(nome="Trampoline", sport="Trampoline", ds="438f48c9-aad9-81d2-aca5-000b1646f0bc", id="ID FIG", vince=primo(),
+    dict(nome="Trampoline", esito=e_pos(), sport="Trampoline", ds="438f48c9-aad9-81d2-aca5-000b1646f0bc", id="ID FIG", vince=primo(),
          altre=["Posizione"],
          chi=[("Ginnasta", "NOC", "ID FIG", None)], disc=lambda r: f"Trampoline {r['Gender']}"),
-    dict(nome="Diving", sport="Diving", ds="43ff48c9-aad9-8126-9d36-000b5e0001db", id=None, vince=primo(),
+    dict(nome="Diving", esito=e_pos(), facolt=["Stato"], sport="Diving", ds="43ff48c9-aad9-8126-9d36-000b5e0001db", id=None, vince=primo(),
          altre=["Specialità", "Posizione"], chi=[("Atleta", "NOC", None, None)],
          coppia=lambda r: (r["Specialità"] or "").startswith("Synch"),        # sincro: «COGNOME Nome / COGNOME Nome»
          disc=disciplina_tuffi),
-    dict(nome="Gym Artistic", sport="Gym Artistic", ds="43ff48c9-aad9-8194-ab74-000bb6b50034", **GINNASTICA,
+    dict(nome="Gym Artistic", esito=e_pos(), sport="Gym Artistic", ds="43ff48c9-aad9-8194-ab74-000bb6b50034", **GINNASTICA,
          squadra=lambda r: r["Specialità"] in ("MAG Team", "WAG Team")),
-    dict(nome="Gym Rhythmic", sport="Gym Rhythmic", ds="441f48c9-aad9-8193-b61a-000b344866a6", **GINNASTICA,
+    dict(nome="Gym Rhythmic", esito=e_pos(), sport="Gym Rhythmic", ds="441f48c9-aad9-8193-b61a-000b344866a6", **GINNASTICA,
          squadra=lambda r: r["Specialità"] == "Group All-Around"),
-    dict(nome="Triathlon", sport="Triathlon", ds="437f48c9-aad9-8181-9c3c-000b14d5a39b", id=None, vince=primo(),
+    dict(nome="Triathlon", esito=e_pos(), facolt=["Stato"], sport="Triathlon", ds="437f48c9-aad9-8181-9c3c-000b14d5a39b", id=None, vince=primo(),
          chi=[("Atleta", "NOC", "Codice WT", "Componenti")], id_membri="Codici componenti", altre=["Disciplina", "Posizione"],
          disc=lambda r: "3️⃣MixedRelay" if r["Disciplina"] == "Staffetta mista" else f"{G.get(r['Gender'], '?')} Triathlon",
          squadra=lambda r: r["Disciplina"] == "Staffetta mista"),
-    dict(nome="Vela", sport="Sailing", ds="41bf48c9-aad9-814c-a19a-000b29ce3118", id="ID WS", vince=primo(), torneo="Evento",
+    dict(nome="Vela", esito=e_pos(), sport="Sailing", ds="41bf48c9-aad9-814c-a19a-000b29ce3118", id="ID WS", vince=primo(), torneo="Evento",
          chi=[("Timoniere", "NOC", "ID WS 1", None)], altre=["Classe", "Prodiere", "ID WS 2", "Posizione"],
          coppia=lambda r: bool(r["Prodiere"]) or r["Classe"] in BARCHE_A_DUE, secondo=("Prodiere", "ID WS 2"), disc=lambda r: r["Classe"], data="Data fine", senza_genere=True,
          varianti=True, id_falso=r"[A-Z]{3}\d+"),      # «AUS81» è un numero velico, non un codice
-    dict(nome="Weightlifting", sport="Weightlifting", ds="430f48c9-aad9-81ea-b859-000b7f75116d", id=None, vince=primo(), gara=lambda r: "Junior" if r["Fascia"] == "Junior" else "",
+    dict(nome="Weightlifting", esito=e_pos(), sport="Weightlifting", ds="430f48c9-aad9-81ea-b859-000b7f75116d", id=None, vince=primo(), gara=lambda r: "Junior" if r["Fascia"] == "Junior" else "",
          chi=[("Atleta", "NOC", None, None)], altre=["Categoria", "Posizione", "Fascia"],
          disc=lambda r: re.sub(r"^(Men|Women) ", r"\1's ", r["Categoria"] or "")),
-    dict(nome="Wrestling", sport="Wrestling", ds="40ef48c9-aad9-809e-995f-000b5420780c", id="ID UWW", vince=lambda r: r["_vince"], prepara=prepara_lotta,
+    dict(nome="Wrestling", esito=e_inc(lambda r: r["_lato"]), sport="Wrestling", ds="40ef48c9-aad9-809e-995f-000b5420780c", id="ID UWW", vince=lambda r: r["_vince"], prepara=prepara_lotta,
          chi=due(id_="ID UWW"), altre=["Categoria", "Stile", "Turno", "Vincitore", "Score"],
          disc=lambda r: f"{G.get(r['Gender'], '?')} {(r['Categoria'] or '?').replace(' ', '')} {STILI.get(r['Stile'], '?')}"),
 ]
@@ -398,7 +495,8 @@ COLONNE_ELO = ["ELO", "ELO ATP", "ELO Arc", "ELO Bad", "ELO Boulder", "ELO Box",
                # dalla 0.6: ginnastica artistica (scheda 90) e pentathlon (scheda 88)
                "ELO Gym AA", "ELO Gym FX", "ELO Gym PH", "ELO Gym SR", "ELO Gym VT", "ELO Gym PB", "ELO Gym HB",
                "ELO Gym UB", "ELO Gym BB", "ELO Pent",
-               "ELO Div"]                                                  # dalla 0.7: tuffi (scheda 89)
+               "ELO Div",                                                  # dalla 0.7: tuffi (scheda 89)
+               "ELO BMX Free"]                                             # dalla 0.8: BMX Freestyle (scheda 95)
 WINS, N_WINS = "Wins 🔥", "Wins 🔢"      # in Athletes 2: testo e numero
 RIUNITI_PER_CODICE = []                   # taekwondo: scritture diverse con lo stesso codice, unite (0.7.1)
 VITTORIE_IN_MENO = []                     # atleti che in questo lancio avrebbero meno vittorie di quelle già scritte
@@ -406,6 +504,8 @@ COLONNE_ID = sorted({a["id"] for a in AGENTI if a["id"]})
 
 _log, _blocco, _prossima = [], threading.Lock(), [0.0]
 PAGINE_SCRIVIBILI = set()      # pagine lette da «Athletes 2»: le sole che si possono aggiornare
+NUOVE_PAGINE = set()           # pagine create in questo lancio: sono vuote, non serve leggerle (0.9)
+BLOCCHI_NOSTRI = set()         # blocchi della sezione «Risultati» trovati nelle pagine di Athletes 2: i soli cancellabili
 
 
 def log(testo=""):
@@ -428,13 +528,20 @@ def controlla_scrittura(metodo, percorso, corpo):
     if metodo == "PATCH" and percorso.startswith("pages/") and percorso[6:] in PAGINE_SCRIVIBILI \
             and set(corpo or {}) == {"properties"}:
         return
+    # dalla 0.9: tabella dei risultati in fondo a una pagina di Athletes 2, e cancellazione della vecchia tabella
+    m = re.fullmatch(r"blocks/([0-9a-f-]+)/children", percorso)
+    if metodo == "PATCH" and m and m.group(1) in PAGINE_SCRIVIBILI and set(corpo or {}) == {"children"}:
+        return
+    if metodo == "DELETE" and percorso.startswith("blocks/") and percorso[7:] in BLOCCHI_NOSTRI and corpo is None:
+        return
     raise PermissionError(f"SCRITTURA BLOCCATA: {metodo} {percorso} non riguarda «Athletes 2».")
 
 
 def chiama(metodo, percorso, corpo=None):
     """Chiamata all'API di Notion, con il ritmo giusto e nuovi tentativi se Notion è occupato."""
     controlla_scrittura(metodo, percorso, corpo)
-    crea = metodo == "POST" and percorso == "pages"
+    # una creazione (pagina o blocchi aggiunti) non si ripete dopo un errore incerto: nascerebbe un doppione
+    crea = (metodo == "POST" and percorso == "pages") or (metodo == "PATCH" and percorso.endswith("/children"))
     dati = json.dumps(corpo).encode() if corpo is not None else None
     for tentativo in range(7):
         with _blocco:                                  # una partenza ogni INTERVALLO secondi, anche in parallelo
@@ -480,14 +587,16 @@ def valore(p):
     return p.get(t)
 
 
-def leggi(ds, colonne, nome, verso="ascending"):
+def leggi(ds, colonne, nome, verso="ascending", facoltative=()):
     """Tutte le righe di un database, anche oltre le 10.000.
 
-    Legge in ordine di creazione; ogni 9.000 righe apre una nuova ricerca dall'ultima data letta."""
+    Legge in ordine di creazione; ogni 9.000 righe apre una nuova ricerca dall'ultima data letta.
+    Le colonne «facoltative» si leggono solo se il db le ha (dalla 0.9: servono ai risultati nella pagina)."""
     schema = chiama("GET", f"data_sources/{ds}")["properties"]
     mancanti = [c for c in colonne if c not in schema]
     if mancanti:
         raise RuntimeError(f"nel db «{nome}» non trovo le colonne: {', '.join(mancanti)}")
+    colonne = list(colonne) + [c for c in facoltative if c in schema and c not in colonne]
     # si chiedono solo le colonne utili: con 115 proprietà e le formule sarebbe lentissimo
     ids = "&".join("filter_properties[]=" + urllib.parse.quote(urllib.parse.unquote(schema[c]["id"]), safe="") for c in colonne)
     righe, limite = {}, None
@@ -603,6 +712,9 @@ def genere_di(discipline):
 
 
 # ====================================================================== GLI ATLETI DEGLI AGENTI
+SEGNAPOSTO = re.compile(r"(ATHLETE|ATLETA)\s+(UNKNOWN|SCONOSCIUTO)", re.I)   # dalla 0.8: nomi finti delle fonti
+
+
 def persone_della_riga(a, r):
     """(nome, codice NOC, id, genere, lato) di ogni atleta, o coppia, nella riga di un agente."""
     squadra = a.get("squadra", lambda _: False)(r)
@@ -619,7 +731,7 @@ def persone_della_riga(a, r):
             ident = f"{ident}/{(r.get(a['secondo'][1]) or '').strip()}"
         # «O'BRIEN Emma 00:22:11» -> senza il tempo
         nomi = [re.sub(r"\s+(\d[\d:.]*|DNF|DNS|DSQ|LAP)$", "", x.strip()) for x in testo_nomi.split("/")]
-        nomi = [n for n in nomi if chiave_nome(n)]
+        nomi = [n for n in nomi if chiave_nome(n) and not SEGNAPOSTO.fullmatch(n)]
         if not nomi:
             continue
         ids = [x.strip() for x in re.split(r"[/,]", ident) if x.strip()]
@@ -667,6 +779,127 @@ def con_mese(titolo, data):
     return f"{titolo} ({MESI[int(data[5:7]) - 1]})" if re.fullmatch(r"\d{4}-\d{2}.*", data or "") else titolo
 
 
+# ====================================================================== RISULTATI NELLA PAGINA (dalla 0.9)
+MEDAGLIE = {1: "🥇 ", 2: "🥈 ", 3: "🥉 "}
+TITOLO_RIS = "🏅 Risultati dagli agenti"
+FINE_RIS = "— fine dei risultati —"
+NOME_CACHE = "athletes2_risultati_cache.json"   # conservato da GitHub tra un lancio e l'altro (actions/cache)
+
+
+def aggiungi_risultato(x, a, gara_ris, vinta):
+    """Mette il pezzo di una riga nella gara giusta dell'atleta: x["ris"][(agente, torneo, disciplina, gara)]."""
+    titolo, d, gara, data, pezzo = gara_ris
+    g = x["ris"].setdefault((a["nome"], titolo, d, gara), {"data": "", "pezzi": [], "vinta": False,
+                                                          "bronzo_semi": bool(a.get("bronzo_semi"))})
+    g["data"] = max(g["data"], data[:10])
+    g["vinta"] |= vinta
+    if pezzo:
+        g["pezzi"].append(pezzo)
+
+
+def unisci_risultati(x, y):
+    """Due voci della stessa persona: le loro gare si sommano (la stessa gara una volta sola)."""
+    for k, g in y["ris"].items():
+        h = x["ris"].setdefault(k, {"data": "", "pezzi": [], "vinta": False, "bronzo_semi": g["bronzo_semi"]})
+        h["data"], h["vinta"] = max(h["data"], g["data"]), h["vinta"] or g["vinta"]
+        h["pezzi"] += [p for p in g["pezzi"] if p not in h["pezzi"]]
+
+
+def numero(v):
+    return f"{v:g}" if isinstance(v, (int, float)) else str(v)
+
+
+def testo_esito(g):
+    """Risultato di un atleta in una gara, in parole: «🥇 1°», «5°», «eliminato in Quarti di finale», «DNF»."""
+    if g["vinta"]:
+        return "🥇 1°"
+    pezzi = g["pezzi"]
+    pos = [p for p in pezzi if p[0] == "pos"]
+    inc = [p for p in pezzi if p[0] == "inc"]
+    if pos:
+        posti = [p[1] for p in pos if isinstance(p[1], (int, float)) and p[1] > 0]
+        if posti:
+            n = min(posti)
+            return MEDAGLIE.get(n, "") + f"{numero(n)}°"
+        fasi = [p[3] for p in pos if p[3] and p[3][1]]
+        stati = sorted({p[2] for p in pos if p[2]})
+        if fasi:
+            fase = max(fasi, key=lambda f: f[0])
+            stato = f" ({'/'.join(stati)})" if stati else ""
+            return f"eliminato in {fase[1]}" + (f" ({numero(fase[2])}°)" if fase[2] else "") + stato
+        return "/".join(stati) or "—"
+    if inc:
+        if any(t in FINALI and w is False for _, t, w in inc):
+            return "🥈 2° (finale persa)"
+        if any(t in BRONZI and w for _, t, w in inc):
+            return "🥉 3°"
+        if any(t in BRONZI and w is False for _, t, w in inc):
+            return "finale 3° posto persa"
+        if any(t in FINALI and w for _, t, w in inc):
+            return "finale vinta"                       # es. un singolare della finale di United Cup
+        persi = [t for _, t, w in inc if w is False]
+        if persi:
+            t = max(persi, key=rango_turno)
+            if not t:
+                return "eliminato"                      # la fonte non dice il turno
+            if g["bronzo_semi"] and rango_turno(t) == 6:
+                return f"🥉 3° ({t})"
+            return f"eliminato in {t}"
+        t = max((t for _, t, _ in inc), key=rango_turno)
+        if not t:
+            return "—"
+        return f"{t} vinto" if any(w for *_, w in inc) else str(t)
+    return "—"
+
+
+def righe_risultati(x):
+    """Le righe della tabella, dalla gara più recente: (agente, data, gara, disciplina, risultato)."""
+    righe = []
+    for (agente, titolo, d, gara), g in x["ris"].items():
+        breve = "Mixed Relay" if "MixedRelay" in d else re.sub(r"^[^A-Za-z0-9+-]*", "", d or "")
+        nome_gara = titolo + (f" · {gara}" if gara and gara.lower() not in titolo.lower() else "")
+        data = f"{g['data'][8:10]}/{g['data'][5:7]}/{g['data'][:4]}" if re.fullmatch(r"\d{4}-\d{2}-\d{2}", g["data"]) else ""
+        righe.append((agente, g["data"], data, nome_gara, breve, testo_esito(g)))
+    righe.sort(key=lambda r: (r[1], r[3]), reverse=True)
+    return [(r[0], r[2], r[3], r[4], r[5]) for r in righe]
+
+
+def impronta(righe):
+    return hashlib.sha1(json.dumps(righe, ensure_ascii=False).encode()).hexdigest()[:10]
+
+
+def rt(testo_, grigio=False, corsivo=False):
+    pezzo = {"type": "text", "text": {"content": testo_[:1900]}}
+    if grigio or corsivo:
+        pezzo["annotations"] = {"color": "gray" if grigio else "default", "italic": corsivo}
+    return [pezzo]
+
+
+def blocchi_risultati(x):
+    """I blocchi da scrivere nella pagina: titolo, riga con l'impronta, una tabella per agente, riga finale.
+
+    Una tabella ha al massimo 99 righe di dati (+ l'intestazione): oltre si continua in una seconda tabella."""
+    righe = righe_risultati(x)
+    imp = impronta(righe)
+    oggi = dt.date.today().strftime("%d/%m/%Y")
+    blocchi = [{"type": "heading_2", "heading_2": {"rich_text": rt(TITOLO_RIS)}},
+               {"type": "paragraph", "paragraph": {"rich_text": rt(
+                   f"{len(righe)} gare · aggiornato il {oggi} da athletes2.py: questa parte si riscrive da sola, "
+                   f"non modificarla · #{imp}", grigio=True, corsivo=True)}}]
+    agenti = list(dict.fromkeys(r[0] for r in righe))
+    for agente in agenti:
+        sue = [r[1:] for r in righe if r[0] == agente]
+        if len(agenti) > 1:
+            blocchi.append({"type": "heading_3", "heading_3": {"rich_text": rt(agente)}})
+        for i in range(0, len(sue), 99):
+            celle = [("Data", "Gara", "Disciplina", "Risultato")] + sue[i:i + 99]
+            blocchi.append({"type": "table", "table": {"table_width": 4, "has_column_header": True, "has_row_header": False,
+                            "children": [{"type": "table_row", "table_row": {"cells": [rt(c or " ") for c in riga]}}
+                                         for riga in celle]}})
+    blocchi.append({"type": "paragraph", "paragraph": {"rich_text": rt(FINE_RIS, grigio=True)}})
+    return blocchi, imp
+
+
 def raccogli(a, righe):
     """Atleti di un agente: {chiave: dati}. Con il codice federale la chiave è il codice, altrimenti nome + NOC."""
     voci, vincitori, gare = [], defaultdict(set), set()
@@ -679,11 +912,16 @@ def raccogli(a, righe):
         vince = a["vince"](r)                              # lato che con questa riga vince il torneo (0 = nessuno)
         titolo, gara = nome_torneo(a, r), a["gara"](r) if a.get("gara") else ""
         gare.add((titolo, d or "", gara))
+        esito = a["esito"](r) if a.get("esito") else None   # dalla 0.9: pezzo del risultato della gara
         for nome, noc, ident, genere, lato in persone_della_riga(a, r):
             if a.get("id_falso") and any(re.fullmatch(a["id_falso"], i) for i in ident.split("/")):
                 ident = ""
+            pezzo = None
+            if esito:              # negli incontri si salva se QUESTO atleta ha vinto l'incontro (None = non si sa)
+                pezzo = ("inc", esito[1], (esito[2] == lato) if esito[2] else None) if esito[0] == "inc" else esito
             voci.append((nome, noc, ident, genere, d, r.get("Data di nascita") or "",
-                         (titolo, d or "", gara, r.get(a.get("data", "Data")) or "") if vince == lato else None))
+                         (titolo, d or "", gara, r.get(a.get("data", "Data")) or "") if vince == lato else None,
+                         (titolo, d or "", gara, r.get(a.get("data", "Data")) or "", pezzo)))
             if vince == lato:
                 vincitori[titolo, d or "", gara].add((r.get(a["chi"][lato - 1][0]), r.get(a.get("data", "Data")) or ""))
     # Due edizioni con lo stesso nome nello stesso anno (es. «Coppa del Mondo Wuxi 2026» a febbraio e a novembre,
@@ -694,7 +932,9 @@ def raccogli(a, righe):
         if date and (dt.date.fromisoformat(date[-1][:10]) - dt.date.fromisoformat(date[0][:10])).days > 60:
             doppie.add(chiave_gara)
     if doppie:
-        voci = [v[:6] + ((con_mese(v[6][0], v[6][3]),) + v[6][1:],) if v[6] and v[6][:3] in doppie else v for v in voci]
+        voci = [v[:6] + ((con_mese(v[6][0], v[6][3]),) + v[6][1:],) + v[7:] if v[6] and v[6][:3] in doppie else v for v in voci]
+        # anche le righe dei risultati: la stessa gara in due edizioni diventa due gare (col mese)
+        voci = [v[:7] + ((con_mese(v[7][0], v[7][3]),) + v[7][1:],) if v[7][:3] in doppie else v for v in voci]
     vinte = defaultdict(set)
     for (t, d, g), chi in vincitori.items():
         for nome, data in chi:
@@ -712,7 +952,7 @@ def raccogli(a, righe):
         if ident:
             codici[k, noc].add(chiave_id(ident))
     atleti = {}
-    for ordine, (nome, noc, ident, genere, d, nato, vittoria) in enumerate(voci):
+    for ordine, (nome, noc, ident, genere, d, nato, vittoria, gara_ris) in enumerate(voci):
         k = chiave_nome(nome)
         if not usa_codice or not ident:
             if noc in NEUTRI:              # neutrale o senza nazione: stessa persona se il nome ha un solo altro NOC
@@ -724,9 +964,10 @@ def raccogli(a, righe):
         chiave = ("id", chiave_id(ident)) if usa_codice and ident else ("nome", k, noc, "" if a.get("senza_genere") else genere)
         x = atleti.setdefault(chiave, {"sport": a["sport"], "col_id": a["id"], "id": "", "noc": "", "genere": "",
                                        "disc": set(), "nato": "", "agente": a["nome"],
-                                       "chiavi": set(), "nocs": set(), "ids": set(), "vittorie": {}})
+                                       "chiavi": set(), "nocs": set(), "ids": set(), "vittorie": {}, "ris": {}})
         if vittoria:
             x["vittorie"][vittoria[:3]] = vittoria[3]         # una gara conta una volta anche se ha più righe
+        aggiungi_risultato(x, a, gara_ris, bool(vittoria))
         x["nome"] = "/".join(nome_athletes(n, a.get("nomecog")) for n in nome.split("/"))   # vale il più recente
         x["k"], x["coppia"], x["ultimo"] = k, "/" in nome, ordine
         x["chiavi"].add(k)
@@ -745,6 +986,7 @@ def raccogli(a, righe):
             solo_miste = atleti.pop(chiave)
             atleti[con_gen[0]]["disc"] |= solo_miste["disc"]
             atleti[con_gen[0]]["vittorie"].update(solo_miste["vittorie"])
+            unisci_risultati(atleti[con_gen[0]], solo_miste)
     if a["id"] and not usa_codice:
         atleti = unisci_per_codice(atleti)
     return unisci_varianti(atleti) if a.get("varianti") else atleti
@@ -776,6 +1018,7 @@ def unisci_per_codice(atleti):
             for campo in ("disc", "chiavi", "nocs", "ids"):
                 x[campo] |= y[campo]
             x["vittorie"].update(y["vittorie"])
+            unisci_risultati(x, y)
             x["nato"] = x["nato"] or y["nato"]
             RIUNITI_PER_CODICE.append(f"{y['nome']} = {x['nome']}")
     return atleti
@@ -877,6 +1120,7 @@ def unisci_varianti(atleti):
             for c in ("disc", "chiavi", "nocs", "ids"):
                 x[c] |= y[c]
             x["vittorie"].update(y["vittorie"])
+            unisci_risultati(x, y)
             x["id"], x["nato"], x["genere"] = x["id"] or y["id"], x["nato"] or y["nato"], x["genere"] or y["genere"]
         non_britannici = sorted(x["nocs"] - BRITANNICHE - SENZA_NAZIONE)
         if x["noc"] in BRITANNICHE | SENZA_NAZIONE and len(non_britannici) == 1 and non_britannici[0] != "GBR":
@@ -896,6 +1140,7 @@ def unisci_agenti(elenco):
                 for c in ("disc", "chiavi", "nocs", "ids"):
                     y[c] |= x[c]
                 y["vittorie"].update(x["vittorie"])
+                unisci_risultati(y, x)
                 y["nato"] = y["nato"] or x["nato"]
                 fusi += 1
             else:
@@ -1084,6 +1329,8 @@ def confronta(atleti, esistenti):
             if candidate and (preciso or len(candidate) == 1):
                 trovate[n] = candidate[0]
                 usate.add(candidate[0]["_page"])
+    for n, r in trovate.items():
+        atleti[n]["_pagina"] = r["_page"]          # dalla 0.9: pagina in cui scrivere i risultati
     crea = [x for n, x in enumerate(atleti) if n not in trovate]
     completa = [(r["_page"], p) for n, r in sorted(trovate.items()) if (p := proprieta_mancanti(atleti[n], r))]
     return crea, completa
@@ -1099,8 +1346,12 @@ def scrivi_tutto(crea, completa):
         tipo, *resto = voce
         try:
             if tipo == "crea":
-                chiama("POST", "pages", {"parent": {"type": "data_source_id", "data_source_id": DS_ATHLETES2},
-                                         "properties": proprieta_nuove(resto[0])})
+                nuova = chiama("POST", "pages", {"parent": {"type": "data_source_id", "data_source_id": DS_ATHLETES2},
+                                                 "properties": proprieta_nuove(resto[0])})
+                if nuova.get("id"):                            # dalla 0.9: qui andranno i risultati
+                    resto[0]["_pagina"] = nuova["id"]
+                    PAGINE_SCRIVIBILI.add(nuova["id"])
+                    NUOVE_PAGINE.add(nuova["id"])
             else:
                 chiama("PATCH", f"pages/{resto[0]}", {"properties": resto[1]})
             with conta:
@@ -1132,6 +1383,143 @@ def scrivi_tutto(crea, completa):
     return not errori
 
 
+# ====================================================================== SCRITTURA DEI RISULTATI (dalla 0.9)
+def testo_blocco(b):
+    return "".join(x.get("plain_text", "") for x in (b.get(b["type"]) or {}).get("rich_text", []))
+
+
+def sezioni_esistenti(pagina):
+    """Legge il corpo della pagina e trova la sezione dei risultati (anche più di una, dopo un lancio interrotto).
+
+    Restituisce gli id dei blocchi della sezione e le impronte trovate. Sono «nostri» solo il titolo
+    «🏅 Risultati dagli agenti» e i paragrafi, sottotitoli e tabelle che lo seguono fino alla riga finale."""
+    blocchi, cursore = [], None
+    while True:
+        r = chiama("GET", f"blocks/{pagina}/children?page_size=100" + (f"&start_cursor={cursore}" if cursore else ""))
+        blocchi += r["results"]
+        if not r.get("has_more"):
+            break
+        cursore = r["next_cursor"]
+    nostri, impronte, dentro_ = [], [], False
+    for b in blocchi:
+        t, testo_ = b["type"], testo_blocco(b)
+        if t == "heading_2" and testo_.strip() == TITOLO_RIS:
+            dentro_ = True
+            nostri.append(b["id"])
+            continue
+        if not dentro_:
+            continue
+        if t == "paragraph" and testo_.strip() == FINE_RIS:
+            nostri.append(b["id"])
+            dentro_ = False
+        elif t in ("paragraph", "heading_3", "table"):
+            nostri.append(b["id"])
+            if t == "paragraph" and "#" in testo_:
+                impronte.append(testo_.rsplit("#", 1)[1].strip())
+        else:
+            dentro_ = False                    # un blocco scritto da Gualtiero: la sezione finisce qui
+    return nostri, impronte
+
+
+def a_pezzi(blocchi):
+    """Divide i blocchi in gruppi da spedire: al massimo 100 blocchi principali e 600 in tutto per chiamata."""
+    gruppi, gruppo, quanti = [], [], 0
+    for b in blocchi:
+        n = 1 + len(b.get("table", {}).get("children", []))
+        if gruppo and (len(gruppo) == 100 or quanti + n > 600):
+            gruppi.append(gruppo)
+            gruppo, quanti = [], 0
+        gruppo.append(b)
+        quanti += n
+    return gruppi + ([gruppo] if gruppo else [])
+
+
+def carica_cache():
+    """Impronte delle tabelle già scritte: {pagina: impronta}. Con RICONTROLLA=true si ignora e si rilegge tutto."""
+    if os.getenv("RICONTROLLA", "").strip().lower() == "true":
+        return {}
+    try:
+        return json.loads((CARTELLA / NOME_CACHE).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+
+def salva_cache(cache):
+    (CARTELLA / NOME_CACHE).write_text(json.dumps(cache, ensure_ascii=False, sort_keys=True), encoding="utf-8")
+
+
+def scrivi_risultati(atleti, cache):
+    """Scrive (o riscrive) la tabella dei risultati nelle pagine che sono cambiate."""
+    da_fare = [x for x in atleti if x.get("_pagina") and x["ris"]]
+    esiti, errori, conta = Counter(), [], threading.Lock()
+
+    def lavora(x):
+        if minuti() > TEMPO_MAX_MINUTI:
+            esiti["rimandate"] += 1
+            return
+        pagina = x["_pagina"]
+        try:
+            blocchi, imp = blocchi_risultati(x)
+            if cache.get(pagina) == imp:
+                esiti["uguali"] += 1
+                return
+            vecchi = []
+            if pagina not in NUOVE_PAGINE:
+                vecchi, impronte = sezioni_esistenti(pagina)
+                if impronte == [imp] and len(vecchi) >= 3:      # già giusta (la cache era stata persa)
+                    with conta:
+                        cache[pagina] = imp
+                    esiti["uguali"] += 1
+                    return
+            with conta:
+                BLOCCHI_NOSTRI.update(vecchi)
+            for b in vecchi:
+                try:
+                    chiama("DELETE", f"blocks/{b}")
+                except RuntimeError as e:
+                    if "non trova" not in str(e):     # già cancellato a mano: va bene
+                        raise
+            for gruppo in a_pezzi(blocchi):
+                chiama("PATCH", f"blocks/{pagina}/children", {"children": gruppo})
+            with conta:
+                cache[pagina] = imp
+                esiti["riscritte" if vecchi else "scritte"] += 1
+                fatte = esiti["riscritte"] + esiti["scritte"]
+                if fatte % 1000 == 0:
+                    salva_cache(cache)
+                    log(f"  {fatte} pagine con i risultati · {minuti():.0f} minuti")
+        except RuntimeError as e:
+            errori.append(str(e)[:200])
+
+    log(f"\nRISULTATI NELLE PAGINE: {len(da_fare)} atleti con almeno una gara")
+    with ThreadPoolExecutor(OPERAI) as gruppo:
+        for f in [gruppo.submit(lavora, x) for x in da_fare]:
+            f.result()
+    salva_cache(cache)
+    log(f"Pagine scritte: {esiti['scritte']} · riscritte (risultati cambiati): {esiti['riscritte']} · già giuste: "
+        f"{esiti['uguali']} · rimandate al prossimo lancio: {esiti['rimandate']} · errori: {len(errori)}")
+    for e, n in Counter(errori).most_common(10):
+        log(f"  {n} × {e}")
+    if esiti["rimandate"]:
+        log("RILANCIA lo script: riprende dalle pagine che mancano (quelle già scritte non si riscrivono).")
+    return not errori
+
+
+def esempio_risultati(atleti, quanti=40):
+    """File di controllo per la «Solo prova»: le tabelle che verrebbero scritte per alcuni atleti."""
+    scelti = sorted((x for x in atleti if x["ris"]), key=lambda x: (x["noc"] != "ITA", -len(x["ris"])))[:quanti // 2]
+    per_sport = {}
+    for x in sorted(atleti, key=lambda x: -len(x["ris"])):
+        if x["ris"] and x["sport"] not in per_sport:
+            per_sport[x["sport"]] = x
+    righe = []
+    for x in scelti + [x for x in per_sport.values() if x not in scelti]:
+        righe.append(f"\n=== {x['nome']} · {x['sport']} · {x['noc']} · {len(x['ris'])} gare")
+        for agente, data, gara, disc, esito in righe_risultati(x):
+            righe.append(f"  {data:<10}  {gara[:60]:<60}  {disc[:28]:<28}  {esito}   [{agente}]")
+    (CARTELLA / "athletes2_risultati_esempio.txt").write_text("\n".join(righe), encoding="utf-8")
+
+
 # ====================================================================== PROGRAMMA
 def main():
     if not os.environ.get("NOTION_TOKEN", "").strip():
@@ -1142,7 +1530,7 @@ def main():
     agenti = [a for a in AGENTI if a["sport"] in sport_scelti]
     if not agenti:
         sys.exit(f"ERRORE: sport sconosciuto: {scelto}")
-    log(f"ATHLETES 2 · versione 0.7.1 · sport: {scelto} · " + ("SOLO PROVA (non scrivo)" if prova else "LANCIO VERO"))
+    log(f"ATHLETES 2 · versione 0.9 · sport: {scelto} · " + ("SOLO PROVA (non scrivo)" if prova else "LANCIO VERO"))
 
     tipi = {c: p["type"] for c, p in chiama("GET", f"data_sources/{DS_ATHLETES2}")["properties"].items()}
     if (tipi.get(WINS), tipi.get(N_WINS)) != ("rich_text", "number"):
@@ -1179,9 +1567,10 @@ def main():
         colonne = {c for voce in a["chi"] for c in voce if c} | set(a.get("altre", [])) | {a.get("data", "Data"), a.get("torneo", "Torneo")}
         colonne |= ({a["id_membri"]} if a.get("id_membri") else set()) | (set() if a.get("senza_genere") else {"Gender"})
         try:
-            chiave_lettura = (a["ds"], tuple(sorted(colonne)))       # canottaggio: un db per due sport, letto una volta
+            facolt = tuple(sorted(set(a.get("facolt", [])) - colonne))
+            chiave_lettura = (a["ds"], tuple(sorted(colonne)), facolt)  # canottaggio: un db per due sport, letto una volta
             if chiave_lettura not in gia_letti:
-                gia_letti[chiave_lettura] = leggi(a["ds"], sorted(colonne), f"Agente {a['nome']}")
+                gia_letti[chiave_lettura] = leggi(a["ds"], sorted(colonne), f"Agente {a['nome']}", facoltative=facolt)
             righe = [dict(x) for x in gia_letti[chiave_lettura]]
         except RuntimeError as e:
             saltati.append(a["nome"])
@@ -1261,6 +1650,16 @@ def main():
     if VITTORIE_IN_MENO:
         log(f"Vittorie già scritte e non ritrovate in questo lancio (restano come sono): {len(VITTORIE_IN_MENO)} (es. "
             + "; ".join(VITTORIE_IN_MENO[:5]) + ")")
+    # dalla 0.9: risultati nella pagina
+    con_risultati = os.getenv("RISULTATI", "true").strip().lower() != "false"
+    cache = carica_cache()
+    if con_risultati:
+        esempio_risultati(atleti)
+        gare = sum(len(x["ris"]) for x in atleti)
+        da_scrivere = [x for x in atleti if x["ris"] and cache.get(x.get("_pagina")) != impronta(righe_risultati(x))]
+        log(f"Risultati nelle pagine: {gare} righe per {sum(1 for x in atleti if x['ris'])} atleti · pagine da scrivere o "
+            f"controllare: {len(da_scrivere)} (cache: {len(cache)} pagine già scritte) · tempo stimato: "
+            f"{len(da_scrivere) * 2 * INTERVALLO / 60:.0f} minuti · esempio in athletes2_risultati_esempio.txt")
     if prova:
         log("Prova terminata: in Notion non è stato scritto nulla.")
         return 0
@@ -1269,6 +1668,10 @@ def main():
             "(Run workflow senza «Solo prova»). In Notion non è stato scritto nulla.")
         return 0
     riuscito = scrivi_tutto(crea, completa)
+    if con_risultati and not saltati:     # con un agente saltato le tabelle sarebbero incomplete: si aspetta
+        riuscito = scrivi_risultati(atleti, cache) and riuscito
+    elif saltati:
+        log("Risultati nelle pagine NON scritti: un agente non è stato letto.")
     return 0 if riuscito and not saltati else 1
 
 

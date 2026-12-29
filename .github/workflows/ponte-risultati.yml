@@ -1,39 +1,55 @@
-name: Ponte Risultati (solo prova)
+name: Ponte Risultati
 
-# Repo map-q-la28, file .github/workflows/ponte-risultati.yml (versione 1 del 29/12/2026).
-# Prototipo: confronta i risultati degli agenti con quelli inseriti a mano in Risultati A e B.
-# NON scrive in Notion e non salva nulla nel repository: produce solo un rapporto da scaricare.
-# Parte solo a mano: Actions -> Ponte Risultati (solo prova) -> Run workflow.
+# Repo map-q-la28, file .github/workflows/ponte-risultati.yml (versione 2 del 29/12/2026).
+# Confronta i risultati degli agenti con Risultati A e B e, solo se lo chiedi, aggiunge le righe che mancano.
+#   prova   (predefinito) Notion non cambia: produce solo il rapporto.
+#   scrivi  aggiunge le righe NUOVE. Non modifica e non cancella nulla.
+# Parte solo a mano: Actions -> Ponte Risultati -> Run workflow.
 on:
   workflow_dispatch:
     inputs:
+      modo:
+        description: "prova = solo rapporto · scrivi = aggiunge le righe nuove"
+        type: choice
+        default: "prova"
+        options: ["prova", "scrivi"]
       sport:
-        description: "Sport da provare"
+        description: "Sport"
         type: choice
         default: "tutti"
         options: ["tutti", "Pentathlon", "Trampoline", "Badminton"]
       anno:
-        description: "Anno da confrontare"
+        description: "Anno"
         type: string
         default: "2026"
+      max_nuove:
+        description: "Se le righe nuove sono più di queste, non scrive nulla"
+        type: string
+        default: "100"
 
 permissions:
   contents: read            # può solo leggere il repository
 
+concurrency:
+  group: ponte-risultati    # mai due lanci insieme: potrebbero scrivere la stessa riga
+  cancel-in-progress: false
+
 jobs:
-  prova:
+  ponte:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Prepara le righe e le confronta con quelle a mano
+      - name: Prepara, confronta e (se richiesto) scrive
         env:
           NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+          MODO: ${{ inputs.modo }}
           SPORT: ${{ inputs.sport }}
           ANNO: ${{ inputs.anno }}
+          MAX_NUOVE: ${{ inputs.max_nuove }}
         run: python -u ponte_risultati.py
       - name: Conserva il rapporto (Artifacts in fondo alla pagina del lancio)
         if: always()
@@ -44,4 +60,6 @@ jobs:
             rapporto_ponte.txt
             ponte_righe.csv
             ponte_solo_a_mano.csv
+            ponte_scritte.csv
           if-no-files-found: ignore
+

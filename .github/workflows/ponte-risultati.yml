@@ -1,0 +1,47 @@
+name: Ponte Risultati (solo prova)
+
+# Repo map-q-la28, file .github/workflows/ponte-risultati.yml (versione 1 del 29/12/2026).
+# Prototipo: confronta i risultati degli agenti con quelli inseriti a mano in Risultati A e B.
+# NON scrive in Notion e non salva nulla nel repository: produce solo un rapporto da scaricare.
+# Parte solo a mano: Actions -> Ponte Risultati (solo prova) -> Run workflow.
+on:
+  workflow_dispatch:
+    inputs:
+      sport:
+        description: "Sport da provare"
+        type: choice
+        default: "tutti"
+        options: ["tutti", "Pentathlon", "Trampoline", "Badminton"]
+      anno:
+        description: "Anno da confrontare"
+        type: string
+        default: "2026"
+
+permissions:
+  contents: read            # può solo leggere il repository
+
+jobs:
+  prova:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Prepara le righe e le confronta con quelle a mano
+        env:
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+          SPORT: ${{ inputs.sport }}
+          ANNO: ${{ inputs.anno }}
+        run: python -u ponte_risultati.py
+      - name: Conserva il rapporto (Artifacts in fondo alla pagina del lancio)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ponte-risultati
+          path: |
+            rapporto_ponte.txt
+            ponte_righe.csv
+            ponte_solo_a_mano.csv
+          if-no-files-found: ignore

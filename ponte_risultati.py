@@ -1,30 +1,43 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Ponte risultati · dagli agenti a Risultati A e B – repo map-q-la28        versione 0.1 (29/12/2026)
+"""Ponte risultati · dagli agenti a Risultati A e B – repo map-q-la28        versione 0.2 (29/12/2026)
 
-PROTOTIPO IN SOLA PROVA: QUESTO SCRIPT NON PUÒ SCRIVERE IN NOTION.
-  Non c'è un interruttore da spegnere: la funzione che scrive non esiste, e «solo_lettura» blocca
-  qualsiasi chiamata a Notion che non sia una lettura.
+DUE MODI DI LANCIO (variabile MODO)
+  prova    (predefinito) legge e scrive solo il rapporto: Notion non cambia.
+  scrivi   aggiunge a Risultati A e B SOLO le righe che mancano. Non modifica e non cancella mai nulla:
+           «controllo» blocca qualsiasi altra chiamata a Notion.
 
 CHE COSA FA
   1. Legge i risultati dai database degli agenti (Pentathlon, Trampoline, Badminton).
-  2. Ricava il piazzamento e tiene i primi 8 di ogni gara.
+  2. Tiene i primi 8 di ogni gara e TUTTI gli italiani (decisione del 29/12/2026).
   3. Trova la pagina dell'atleta in Athletes: prima con il codice federale, poi con nome + NOC.
-  4. Prepara la riga come la scriveresti tu: Result, Evento, Anno, Mese, Disciplina, 🏟️ Rating.
-  5. La confronta con le righe che hai già inserito a mano e scrive un rapporto.
+     Chi non ha una pagina, o ha un nome solo simile, resta nel rapporto: lo sistema Gualtiero.
+  4. Prepara la riga: Result, Evento, Anno, Mese, Disciplina, Athlete, Nations, 🏟️ Rating (badminton).
+  5. La confronta con le righe che ci sono già e scrive un rapporto.
+
+GLI STATI DI UNA RIGA
+  UGUALE / RESULT DIVERSO   c'è già in Notion, con lo stesso piazzamento o con un altro
+  NUOVA                     manca: è l'unico stato che viene scritto con MODO=scrivi
+  ANNO SBAGLIATO            c'è già, ma con un Anno che non corrisponde all'Evento: scriverla farebbe un doppione
+  DA CONTROLLARE            quel posto è già occupato da un altro atleta
+  SENZA RATING              badminton: il Rating non si può ancora calcolare
+  IN ATTESA                 torneo finito da meno di 2 giorni: i dati possono ancora cambiare
+  INCERTO / DA CREARE       atleta non riconosciuto con certezza / senza pagina in Athletes
 
 IL RATING (solo badminton, per ora)
   Formula di Gualtiero: gli 8 partecipanti messi meglio in classifica, un punteggio per ognuno, somma.
   Come classifica si usa l'ELO PRIMA del torneo (decisione del 29/12/2026), letto da badminton-elo.json.
+  Se per quella gara c'è già un Rating messo a mano, si usa quello.
 
 FILE NELLA STESSA CARTELLA
   athletes2.py        lettura di Notion e confronto dei nomi (funzioni già collaudate, non si modifica)
   ponte_eventi.csv    tabella «torneo dell'agente -> tuo Evento -> database A o B»
   badminton-elo.json  storico degli ELO, scritto da «ELO Badminton»
 
-USO    NOTION_TOKEN=... SPORT=tutti ANNO=2026 python ponte_risultati.py
+USO    NOTION_TOKEN=... SPORT=tutti ANNO=2026 MODO=prova python ponte_risultati.py
 """
 import csv
+import datetime as dt
 import json
 import os
 import re
@@ -38,26 +51,68 @@ import athletes2 as A          # si riusano solo le funzioni di lettura e di con
 CARTELLA = Path(__file__).resolve().parent
 DS_RISULTATI = {"A": "2caf48c9-aad9-80f2-ac49-000b94979383",     # Risultati A (MASTER RESULTS)
                 "B": "2cbf48c9-aad9-8095-bd49-000bf60d6cdf"}     # Risultati B (MASTER MINOR)
-PRIMI = 8                      # quanti classificati tenere per ogni gara
+MODO = (os.getenv("MODO") or "prova").strip().lower()             # «prova» oppure «scrivi»
+MAX_NUOVE = int(os.getenv("MAX_NUOVE") or 100)                    # oltre questo numero ci si ferma senza scrivere
+GIORNI_ATTESA = 2              # un torneo si scrive solo se è finito da almeno 2 giorni
+PRIMI = 8                      # quanti classificati tenere per ogni gara, oltre agli italiani
+CASA = "ITA"
 RATING = "🏟️ Rating"
 
 
-# ====================================================================== SICUREZZA: SOLO LETTURE
-def solo_lettura(metodo, percorso, corpo=None):
-    """Prende il posto del controllo di athletes2.py: passano solo le letture, tutto il resto si ferma."""
+# ====================================================================== SICUREZZA
+COLONNE_SCRITTE = {"Result", "Evento", "Anno", "Mese", "Disciplina", "Athlete", "Nations", RATING}
+
+
+def controllo(metodo, percorso, corpo=None):
+    """Prende il posto del controllo di athletes2.py. Passano le letture e, solo con MODO=scrivi,
+    la creazione di righe in Risultati A e B con le colonne previste. Tutto il resto si ferma."""
     if metodo == "GET" or (metodo == "POST" and re.fullmatch(r"data_sources/[0-9a-f-]+/query(\?.*)?", percorso)):
         return
-    raise PermissionError(f"SCRITTURA BLOCCATA: {metodo} {percorso}. Il prototipo del ponte può solo leggere.")
+    if (MODO == "scrivi" and metodo == "POST" and percorso == "pages"
+            and set(corpo) == {"parent", "properties"}
+            and corpo["parent"].get("data_source_id") in DS_RISULTATI.values()
+            and set(corpo["properties"]) <= COLONNE_SCRITTE):
+        return
+    raise PermissionError(f"SCRITTURA BLOCCATA: {metodo} {percorso}. Il ponte può solo aggiungere righe a Risultati A e B.")
 
 
-A.controlla_scrittura = solo_lettura
+A.controlla_scrittura = controllo
 
 
 # ====================================================================== PIAZZAMENTI
-def da_classifica(righe, fase=None):
-    """Sport a classifica: la colonna Posizione è già il piazzamento (nel pentathlon solo nella Finale)."""
-    return [(r, 1, str(int(r["Posizione"]))) for r in righe
-            if r["Posizione"] and r["Posizione"] <= PRIMI and (not fase or r["Fase"] == fase)]
+# Ogni funzione restituisce (riga, lato, Result) per i primi 8 e per gli italiani
+def da_tenere(posto, noc):
+    return posto <= PRIMI or A.pulisci_noc(noc) == CASA
+
+
+def da_classifica(righe):
+    """Sport a classifica: la colonna Posizione è già il piazzamento finale."""
+    return [(r, 1, str(int(r["Posizione"]))) for r in righe if r["Posizione"] and da_tenere(r["Posizione"], r["NOC"])]
+
+
+def da_fasi(righe):
+    """Pentathlon: prima i finalisti, poi gli eliminati in semifinale e in qualificazione, in ordine di punti.
+
+    Ricostruisce il piazzamento generale: ai Mondiali 2026 dà gli stessi posti scritti a mano (8 italiani su 8)."""
+    livello = {"Finale": 0, "Semifinale": 1, "Qualificazione": 2}
+    fuori = []
+    for genere in ("Men", "Women"):
+        rr = [r for r in righe if r["Gender"] == genere and r["Fase"] in livello and r["Posizione"]]
+        if not any(r["Fase"] == "Finale" for r in rr):
+            continue                                          # senza la finale la classifica non è completa
+        migliore = {}                                         # atleta -> (ordine, riga) della fase più avanzata
+        for r in rr:
+            liv, punti = livello[r["Fase"]], r["Totale"] or 0
+            ordine = (liv, r["Posizione"] if liv == 0 else -punti)
+            chi = A.chiave_id(r["ID UIPM"]) or A.chiave_nome(r["Player"])
+            if chi not in migliore or ordine < migliore[chi][0]:
+                migliore[chi] = (ordine, r)
+        ordini = sorted(o for o, _ in migliore.values())
+        for ordine, r in migliore.values():
+            posto = int(r["Posizione"]) if ordine[0] == 0 else ordini.index(ordine) + 1
+            if da_tenere(posto, r["NOC"]):
+                fuori.append((r, 1, str(posto)))
+    return fuori
 
 
 def da_tabellone(righe):
@@ -79,6 +134,10 @@ def da_tabellone(righe):
                 if ident not in avanti:                      # una volta sola per giocatore o coppia
                     avanti.add(ident)
                     fuori.append((r, n, "QF"))
+    turni = {"Round of 16": "R16", "Round of 32": "R32", "Round of 64": "R64", "Round of 128": "R128"}
+    for r in righe:                                          # italiani eliminati prima dei quarti
+        if r["Turno"] in turni and A.pulisci_noc(r["NOC 2"]) == CASA:
+            fuori.append((r, 2, turni[r["Turno"]]))
     return fuori
 
 
@@ -86,7 +145,7 @@ def da_tabellone(righe):
 # «agente» = nome nella lista AGENTI di athletes2.py; «disc» = Disciplina come è scritta in Risultati A e B
 SPORT = {
     "Pentathlon": dict(agente="Pentathlon", sport="Modern Pentathlon", codice="ID UIPM", rating=None,
-                       colonne=["Fase", "Posizione"], posti=lambda rr: da_classifica(rr, "Finale"),
+                       colonne=["Fase", "Posizione", "Totale"], posti=da_fasi,
                        disc=lambda r: f"{A.G[r['Gender']]} Modern Pentathlon"),
     "Trampoline": dict(agente="Trampoline", sport="Trampoline", codice="ID FIG", rating=None,
                        colonne=["Posizione"], posti=da_classifica,
@@ -182,8 +241,17 @@ def numero(risultato):
     return int(t) if t.isdigit() else None
 
 
+def anno_sbagliato(riga, anno):
+    """True se la riga porta un Anno che non può essere giusto per il suo Evento.
+
+    «2026🏸BWF» con Anno 2025: sbagliato. «India Open 750» con Anno 2025: giusto, è l'edizione prima."""
+    if riga["Anno"] == anno:
+        return False
+    return str(anno) in riga["Evento"] or not riga["Anno"] or not 2020 <= riga["Anno"] <= 2035
+
+
 def leggi_eventi():
-    """ponte_eventi.csv: sport;torneo;evento;db (le righe con # sono commenti)."""
+    """ponte_eventi.csv: sport;torneo;evento;db. Righe con # = commenti; evento «-» = torneo da non inserire."""
     testo = (CARTELLA / "ponte_eventi.csv").read_text(encoding="utf-8-sig").splitlines()
     righe = csv.DictReader([r for r in testo if r.strip() and not r.startswith("#")], delimiter=";")
     return {(r["sport"], r["torneo"]): (r["evento"], r["db"]) for r in righe}
@@ -201,12 +269,16 @@ def lavora(nome, sport, eventi, anno, athletes, manuali):
     gare = defaultdict(list)
     for r in righe:
         gare[r["Torneo"]].append(r)
-    pronte, solo_mano, senza_evento = [], [], []
+    pronte, solo_mano, senza_evento, esclusi = [], [], [], 0
+    limite = (dt.date.today() - dt.timedelta(days=GIORNI_ATTESA)).isoformat()
     for torneo, rr in sorted(gare.items(), key=lambda x: max(r["Data"] for r in x[1])):
         if (nome, torneo) not in eventi:
             senza_evento.append(torneo)
             continue
         evento, db = eventi[nome, torneo]
+        if evento == "-":                                     # torneo che Gualtiero ha deciso di non inserire
+            esclusi += 1
+            continue
         ultimo = max(r["Data"] for r in rr)
         valori_rating = {}
         if classifica:                                        # un Rating per ogni specialità
@@ -215,17 +287,23 @@ def lavora(nome, sport, eventi, anno, athletes, manuali):
                 for lato in (1, 2):
                     partecipanti[r["Disciplina"]].add(A.chiave_id(r[f"ID BWF {lato}"]))
             valori_rating = {s: classifica.rating_torneo(torneo, s, p)[0] for s, p in partecipanti.items()}
-        a_mano = [m for m in manuali if m["_db"] == db and m["Evento"] == evento and m["Anno"] == anno
+        stesse = [m for m in manuali if m["_db"] == db and m["Evento"] == evento
                   and m["Disciplina"] in {sport["disc"](r) for r in rr}]
+        a_mano = [m for m in stesse if m["Anno"] == anno]
+        fuori_anno = [m for m in stesse if anno_sbagliato(m, anno)]
         viste = set()
         conta = Counter()
-        for r, lato, risultato in sport["posti"](rr):
+        classificati = sport["posti"](rr)
+        # quanti atleti prevede l'agente per ogni posto (1 vincitore, 2 SF, 4 QF; 2 se c'è un pari merito)
+        previsti = Counter((sport["disc"](r), numero(x)) for r, _, x in classificati)
+        for r, lato, risultato in classificati:
             c_nome, c_noc, c_id, _ = agente["chi"][lato - 1]
             disc = sport["disc"](r)
             persona = (r[c_nome], A.pulisci_noc(r[c_noc]), A.chiave_id(r[c_id]), disc)
             esito, pagina, motivo = trova_atleta(persona, pagine, sport)
             nuova = {"sport": nome, "db": db, "Evento": evento, "Anno": anno, "Mese": int(ultimo[5:7]),
                      "Disciplina": disc, "Result": risultato, RATING: valori_rating.get(r.get("Disciplina")),
+                     "nazione": ",".join(x["id"] for x in pagina["Nations"] or []) if pagina else "",
                      "atleta": pagina["Cognome e Nome"] if pagina else r[c_nome], "NOC": persona[1],
                      "pagina": pagina["_page"] if pagina else "", "motivo": motivo, "torneo": torneo,
                      "Result a mano": "", "Rating a mano": ""}
@@ -234,8 +312,25 @@ def lavora(nome, sport, eventi, anno, athletes, manuali):
             else:
                 gemelle = [m for m in a_mano if m["Disciplina"] == disc and pagina["_page"] in m["_atleti"]]
                 viste |= {m["_page"] for m in gemelle}
+                gara = [m for m in a_mano if m["Disciplina"] == disc]
+                a_mano_rating = Counter(m[RATING] for m in gara if m[RATING]).most_common(1)
                 if not gemelle:
-                    nuova["stato"] = "NUOVA"
+                    if a_mano_rating:                         # la gara ha già il Rating di Gualtiero: vale quello
+                        nuova[RATING] = a_mano_rating[0][0]
+                    posto = numero(risultato)
+                    occupati = [m for m in gara if numero(m["Result"]) == posto]
+                    sbagliate = [m for m in fuori_anno if m["Disciplina"] == disc and pagina["_page"] in m["_atleti"]]
+                    if sbagliate:
+                        nuova["stato"] = "ANNO SBAGLIATO"
+                        nuova["motivo"] = f"la riga c'è già, con Anno = {sbagliate[0]['Anno'] or 'vuoto'}"
+                    elif posto <= PRIMI and len(occupati) >= previsti[disc, posto]:
+                        nuova["stato"] = "DA CONTROLLARE"
+                        nuova["motivo"] = "posto già occupato in Notion da un altro atleta"
+                    elif sport["rating"] and not nuova[RATING]:
+                        nuova["stato"] = "SENZA RATING"
+                        nuova["motivo"] = "torneo non ancora nell'ELO, o meno di 8 partecipanti con un ELO"
+                    else:
+                        nuova["stato"] = "NUOVA" if ultimo <= limite else "IN ATTESA"
                 else:
                     m = gemelle[0]
                     nuova["Result a mano"], nuova["Rating a mano"] = m["Result"], m[RATING]
@@ -253,10 +348,13 @@ def lavora(nome, sport, eventi, anno, athletes, manuali):
                               "oltre i primi 8": "sì" if n and n > PRIMI else ""})
         A.log(f"  {evento:<22} {db}  " + " · ".join(f"{k.lower()} {v}" for k, v in conta.most_common())
               + (f" · solo a mano {len(extra)}" if extra else ""))
+    if esclusi:
+        A.log(f"\n  Tornei che hai deciso di non inserire (evento «-» nella tabella): {esclusi}")
     if senza_evento:
-        A.log(f"\n  Tornei dell'agente che NON sono in ponte_eventi.csv ({len(senza_evento)}): non preparo nulla")
+        A.log(f"\n  TORNEI NUOVI ({len(senza_evento)}): non sono in ponte_eventi.csv. Per ognuno aggiungi una riga, con il tuo")
+        A.log("  Evento e A o B al posto dei puntini; oppure  -;-  se non lo vuoi inserire:")
         for t in senza_evento:
-            A.log(f"    - {t}")
+            A.log(f"    {nome};{t};…;…")
     return pronte, solo_mano
 
 
@@ -267,7 +365,10 @@ def riepilogo(nome, pronte, solo_mano):
     A.log(f"\n{nome}: {len(mie)} righe preparate")
     A.log(f"  già inserite da te: {trovate}, di cui uguali {conta['UGUALE']}" +
           (f" ({100 * conta['UGUALE'] / trovate:.1f}%)" if trovate else ""))
-    A.log(f"  nuove (nel lancio vero le scriverebbe): {conta['NUOVA']}")
+    A.log(f"  nuove (da scrivere): {conta['NUOVA']}")
+    for stato in ("ANNO SBAGLIATO", "DA CONTROLLARE", "SENZA RATING", "IN ATTESA"):
+        if conta[stato]:
+            A.log(f"  {stato.lower()} (non si scrivono): {conta[stato]}")
     A.log(f"  atleta senza pagina in Athletes: {conta['DA CREARE']} · incerti: {conta['INCERTO']}")
     A.log(f"  presenti solo a mano: {len(extra)}, di cui {sum(1 for r in extra if r['oltre i primi 8'])} oltre i primi 8")
     gare = {(r["Evento"], r["Disciplina"]): (r[RATING], r["Rating a mano"]) for r in mie if r["Rating a mano"]}
@@ -279,6 +380,10 @@ def riepilogo(nome, pronte, solo_mano):
     for r in mie:
         if r["stato"] == "RESULT DIVERSO":
             A.log(f"  DIVERSO  {r['Evento']} · {r['Disciplina']} · {r['atleta']}: agente {r['Result']}, a mano {r['Result a mano']}")
+    for r in mie:
+        if r["stato"] in ("NUOVA", "ANNO SBAGLIATO", "DA CONTROLLARE", "SENZA RATING", "IN ATTESA"):
+            nota = f" · {r['motivo']}" if r["stato"] not in ("NUOVA", "IN ATTESA") else ""
+            A.log(f"  {r['stato']}  {r['Evento']} · {r['Disciplina']} · {r['Result']} · {r['atleta']}{nota}")
     persi = defaultdict(list)                                 # un atleta senza pagina compare una volta sola
     for r in mie:
         if r["stato"] in ("DA CREARE", "INCERTO"):
@@ -302,16 +407,89 @@ def salva_csv(nome, righe):
             w.writerows(righe)
 
 
+def anni_da_controllare(manuali):
+    """Righe di TUTTI gli sport in cui l'anno scritto nell'Evento è diverso da Anno: spesso è un errore di battitura."""
+    conta = Counter()
+    for m in manuali:
+        trovato = re.search(r"20[2-3]\d", m["Evento"] or "")
+        if trovato and m["_atleti"] and m["Anno"] != int(trovato.group()):
+            conta[m["_db"], m["Evento"], m["Disciplina"] or "", str(m["Anno"] or "vuoto")] += 1
+    if conta:
+        A.log(f"\n{'=' * 78}\nANNO DA CONTROLLARE (tutti gli sport): {sum(conta.values())} righe\n"
+              "Il nome dell'Evento contiene un anno diverso dalla colonna Anno. Non sempre è un errore.")
+        for (db, evento, disc, anno), n in conta.most_common():
+            A.log(f"  {db}  {evento} · {disc}: Anno = {anno} in {n} righe")
+
+
+# ====================================================================== SCRITTURA (solo con MODO=scrivi)
+def corpo_riga(r):
+    """La nuova riga di Risultati A o B, nel formato dell'API di Notion."""
+    campi = {"Result": {"title": [{"text": {"content": r["Result"]}}]},
+             "Evento": {"select": {"name": r["Evento"]}},
+             "Anno": {"number": r["Anno"]},
+             "Mese": {"number": r["Mese"]},
+             "Disciplina": {"select": {"name": r["Disciplina"]}},
+             "Athlete": {"relation": [{"id": r["pagina"]}]}}
+    if r["nazione"]:
+        campi["Nations"] = {"relation": [{"id": x} for x in r["nazione"].split(",")]}
+    if r[RATING]:
+        campi[RATING] = {"number": r[RATING]}
+    return {"parent": {"type": "data_source_id", "data_source_id": DS_RISULTATI[r["db"]]}, "properties": campi}
+
+
+def esiste(r):
+    """Ultimo controllo prima di scrivere: cerca di nuovo in Notion lo stesso atleta nella stessa gara."""
+    filtro = {"and": [{"property": "Athlete", "relation": {"contains": r["pagina"]}},
+                      {"property": "Evento", "select": {"equals": r["Evento"]}},
+                      {"property": "Disciplina", "select": {"equals": r["Disciplina"]}},
+                      {"property": "Anno", "number": {"equals": r["Anno"]}}]}
+    return bool(A.chiama("POST", f"data_sources/{DS_RISULTATI[r['db']]}/query", {"page_size": 1, "filter": filtro})["results"])
+
+
+def scrivi(nuove):
+    """Aggiunge le righe NUOVE, una alla volta. Al primo errore si ferma: il lancio dopo riprende da lì."""
+    if len(nuove) > MAX_NUOVE:
+        A.log(f"\nFERMO: {len(nuove)} righe nuove sono più del massimo ({MAX_NUOVE}). Non ho scritto nulla.")
+        return False
+    opzioni = {}
+    for db in {r["db"] for r in nuove}:                       # una Disciplina scritta male creerebbe un'opzione nuova
+        schema = A.chiama("GET", f"data_sources/{DS_RISULTATI[db]}")["properties"]
+        opzioni[db] = {c: {o["name"] for o in schema[c]["select"]["options"]} for c in ("Evento", "Disciplina")}
+    scritte, errore = [], None
+    for r in nuove:
+        if r["Disciplina"] not in opzioni[r["db"]]["Disciplina"]:
+            errore = f"la Disciplina «{r['Disciplina']}» non esiste in Risultati {r['db']}"
+            break
+        try:
+            # un Evento che Notion non ha ancora non può avere righe (e la ricerca darebbe errore)
+            if r["Evento"] in opzioni[r["db"]]["Evento"] and esiste(r):
+                continue
+            pagina = A.chiama("POST", "pages", corpo_riga(r))
+        except RuntimeError as e:
+            errore = str(e)
+            break
+        opzioni[r["db"]]["Evento"].add(r["Evento"])
+        scritte.append(dict(r, **{"riga creata": pagina.get("url") or pagina["id"]}))
+    A.log(f"\nSCRITTE IN NOTION: {len(scritte)} righe su {len(nuove)}. L'elenco con i collegamenti è in ponte_scritte.csv.")
+    if errore:
+        A.log(f"MI SONO FERMATO PER UN ERRORE: {errore}")
+    salva_csv("ponte_scritte.csv", scritte)
+    return not errore
+
+
 def main():
     if not os.environ.get("NOTION_TOKEN", "").strip():
         sys.exit("ERRORE: manca NOTION_TOKEN (secret del repository).")
     scelto, anno = (os.getenv("SPORT") or "tutti").strip(), int(os.getenv("ANNO") or 2026)
     if scelto != "tutti" and scelto not in SPORT:
         sys.exit(f"ERRORE: sport sconosciuto: {scelto}. Ammessi: tutti, {', '.join(SPORT)}")
+    if MODO not in ("prova", "scrivi"):
+        sys.exit(f"ERRORE: MODO sconosciuto: {MODO}. Ammessi: prova, scrivi")
     scelti = {n: s for n, s in SPORT.items() if scelto in ("tutti", n)}
-    A.log(f"PONTE RISULTATI · versione 0.1 · {', '.join(scelti)} · anno {anno} · SOLO PROVA: questo script non può scrivere")
+    A.log(f"PONTE RISULTATI · versione 0.2 · {', '.join(scelti)} · anno {anno} · "
+          + ("SCRITTURA delle sole righe nuove" if MODO == "scrivi" else "SOLO PROVA: Notion non cambia"))
 
-    athletes = A.leggi(A.DS_ATHLETES, ["Cognome e Nome", "Sport", "NOC", "Disciplina"] +
+    athletes = A.leggi(A.DS_ATHLETES, ["Cognome e Nome", "Sport", "NOC", "Disciplina", "Nations"] +
                        sorted({s["codice"] for s in scelti.values()}), "Athletes")
     manuali = []
     for db, ds in DS_RISULTATI.items():
@@ -326,10 +504,17 @@ def main():
     A.log(f"\n{'=' * 78}\nRIEPILOGO")
     for nome in scelti:
         riepilogo(nome, pronte, solo_mano)
-    A.log("\nNotion non è stato modificato.")
+    anni_da_controllare(manuali)
+    nuove, riuscito = [r for r in pronte if r["stato"] == "NUOVA"], True
+    if MODO == "scrivi":
+        riuscito = scrivi(nuove)
+    else:
+        A.log(f"\nPROVA: Notion non è stato modificato. Con MODO=scrivi aggiungerei {len(nuove)} righe.")
     salva_csv("ponte_righe.csv", pronte)
     salva_csv("ponte_solo_a_mano.csv", solo_mano)
     Path("rapporto_ponte.txt").write_text("\n".join(A._log) + "\n", encoding="utf-8")
+    if not riuscito:
+        sys.exit(1)                                           # il lancio su GitHub risulta fallito: si vede subito
 
 
 if __name__ == "__main__":

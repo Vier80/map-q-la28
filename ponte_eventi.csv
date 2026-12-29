@@ -1,6 +1,6 @@
-# ponte_eventi.csv · versione 0.1 (29/12/2026) · tabella «torneo dell'agente -> tuo Evento -> database»
+# ponte_eventi.csv · versione 0.2 (29/12/2026) · tabella «torneo dell'agente -> tuo Evento -> database»
 # Una riga per torneo. L'Evento va scritto IDENTICO all'opzione di Notion: le formule cercano simboli come 🌐 e 🇪🇺.
-# Un torneo che non è qui non viene preparato: compare nel rapporto.
+# Un torneo che non è qui non viene preparato: compare nel rapporto. Con evento e db = - il torneo è escluso per scelta.
 sport;torneo;evento;db
 Pentathlon;UIPM 2026 Pentathlon World Cup Cairo;2026Cairo⭐️;B
 Pentathlon;UIPM 2026 Pentathlon World Cup Pazardzhik;2026BUL⭐️;B
@@ -29,3 +29,33 @@ Badminton;LI-NING China Masters 2026;CHNMasters750;B
 Badminton;VICTOR Denmark Open 2026;DENSuper750;B
 Badminton;YONEX French Open 2026;FrenchOpen;B
 Badminton;HSBC BWF World Tour Finals 2026;2026🏸BWF;A
+# Tornei che l'agente ha ma che Gualtiero ha deciso di NON inserire (29/12/2026): evento e db = -
+Pentathlon;2026 South and Pan American Senior Championships Lima;-;-
+Pentathlon;2026 European Senior Championships İstanbul;-;-
+Pentathlon;Central American and Caribbean Games Santo Domingo 2026;-;-
+Pentathlon;ODESUR Games Rosario 2026;-;-
+Trampoline;19th Senior African Championships 2026 - Tshwane (RSA);-;-
+Trampoline;Senior Pan American Championships 2026 - Medellin (COL);-;-
+Trampoline;7th Senior Trampoline Asian Championships 2026 - Hong Kong (HKG);-;-
+Trampoline;2026 XXV Central American and Caribbean Games Santo Domingo - Santo Domingo Este (DOM);-;-
+Trampoline;South American Senior and Junior Championships 2026 - Belo Horizonte (BRA);-;-
+Trampoline;XIII Juegos Suramericanos - Santa Fe 2026 - Rosario Santa Fe (ARG);-;-
+Badminton;DAIHATSU Indonesia Masters 2026;-;-
+Badminton;Thailand Masters 2026;-;-
+Badminton;YONEX German Open 2026;-;-
+Badminton;YONEX Swiss Open 2026;-;-
+Badminton;Orleans Masters Badminton 2026 presented by VICTOR;-;-
+Badminton;TOYOTA Thailand Open 2026;-;-
+Badminton;PERODUA Malaysia Masters 2026;-;-
+Badminton;SATHIO GROUP Australian Badminton Open 2026;-;-
+Badminton;SANDS CHINA LTD. Macau Open 2026;-;-
+Badminton;YONEX US Open 2026;-;-
+Badminton;YONEX Canada Open 2026;-;-
+Badminton;YONEX Taipei Open 2026;-;-
+Badminton;VICTOR Korea Masters 2026;-;-
+Badminton;CLASH OF CLANS Arctic Open 2026 powered by YONEX;-;-
+Badminton;HYLO Open 2026;-;-
+Badminton;YEOSU VICTOR Korea Open 2026;-;-
+Badminton;Kumamoto Masters Japan 2026;-;-
+Badminton;LI-NING Hong Kong Open 2026;-;-
+Badminton;Syed Modi India International 2026;-;-

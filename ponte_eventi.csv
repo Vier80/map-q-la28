@@ -1,0 +1,31 @@
+# ponte_eventi.csv · versione 0.1 (29/12/2026) · tabella «torneo dell'agente -> tuo Evento -> database»
+# Una riga per torneo. L'Evento va scritto IDENTICO all'opzione di Notion: le formule cercano simboli come 🌐 e 🇪🇺.
+# Un torneo che non è qui non viene preparato: compare nel rapporto.
+sport;torneo;evento;db
+Pentathlon;UIPM 2026 Pentathlon World Cup Cairo;2026Cairo⭐️;B
+Pentathlon;UIPM 2026 Pentathlon World Cup Pazardzhik;2026BUL⭐️;B
+Pentathlon;UIPM 2026 Pentathlon World Cup Budapest;2026HUN⭐️;B
+Pentathlon;UIPM 2026 Pentathlon World Cup Final Budapest;2026Final⭐️;B
+Pentathlon;UIPM 2026 Pentathlon World Championships Guiyang;2026🌐UIPM;A
+Pentathlon;Asian Games Aichi-Nagoya 2026;⚛️AG2026;A
+Trampoline;FIG World Cup 2026 - Baku (AZE);2026🔲WorldCup_Baku;B
+Trampoline;FIG World Cup 2026 - Alkmaar (NED);2026🔲WorldCup_Alkmaar;B
+Trampoline;2026 Senior European Championships - Portimao (POR);2026🇪🇺TRA;A
+Trampoline;FIG World Cup 2026 - 53rd Nissen Cup - Arosa (SUI);2026🔲WorldCup_Arosa;B
+Trampoline;FIG World Cup 2026 - Coimbra (POR);2026🔲WorldCup_POR;B
+Trampoline;20th Asian Games Aichi-Nagoya 2026 - Nagoya (JPN);⚛️AG2026;A
+Trampoline;FIG World Cup 2026 - Riccione (ITA);2026🔲WorldCup_ITA;B
+Trampoline;FIG World Cup 2026 - Cottbus (GER);2026🔲WorldCup_GER;B
+Trampoline;39th Trampoline & Tumbling World Championships 2026 - Nanjing (CHN);2026🌐TRA;A
+Badminton;PETRONAS Malaysia Open 2026;Malaysia Open 1000;B
+Badminton;YONEX-SUNRISE India Open 2026;India Open 750;B
+Badminton;All England Open Badminton Championships 2026;2026🏴󠁧󠁢󠁥󠁮󠁧󠁿Open;A
+Badminton;KFF Singapore Badminton Open 2026;Singapore Open 750;B
+Badminton;POLYTRON Indonesia Open 2026;INA Open 1000;B
+Badminton;DAIHATSU Japan Open 2026;JapanOpen750;B
+Badminton;VICTOR China Open 2026;CHNOpen1000;B
+Badminton;BWF World Championships 2026;2026🌐BWF;A
+Badminton;LI-NING China Masters 2026;CHNMasters750;B
+Badminton;VICTOR Denmark Open 2026;DENSuper750;B
+Badminton;YONEX French Open 2026;FrenchOpen;B
+Badminton;HSBC BWF World Tour Finals 2026;2026🏸BWF;A

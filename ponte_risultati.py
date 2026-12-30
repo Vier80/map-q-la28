@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Ponte risultati · dagli agenti a Risultati A e B – repo map-q-la28        versione 0.13 (30/12/2026)
+"""Ponte risultati · dagli agenti a Risultati A e B – repo map-q-la28        versione 0.14 (30/12/2026)
 
 DUE MODI DI LANCIO (variabile MODO)
   prova    (predefinito) legge e scrive solo il rapporto: Notion non cambia.
@@ -516,7 +516,7 @@ def prepara_lotta(righe):
     """UWW ripete ogni anno lo stesso nome («Senior World Championships»): si aggiunge l'anno.
     Conta anche i lottatori della categoria (Draw) e toglie gli incontri doppi."""
     viste, buone, lottatori = set(), [], defaultdict(set)
-    for r in righe:
+    for r in sorted(righe, key=lambda r: r["ID Univoco"] or ""):       # ordine fisso: a parità completa di punti il posto non cambia da un lancio all'altro
         if r["ID Univoco"] and r["ID Univoco"] in viste:
             continue
         viste.add(r["ID Univoco"])
@@ -837,6 +837,12 @@ def lavora(nome, sport, eventi, anno, athletes, manuali, discipline):
         righe = sport["prepara"](righe)
     pagine = [p for p in athletes if p["Sport"] == sport["sport"]
               or sport.get("anche") and p["Sport"] == sport["anche"] and set(p["Disciplina"] or []) & set(BEACH)]
+    # le pagine create dagli script ELO hanno NOC ma non Nations: si usa la nazione più frequente tra gli atleti con lo stesso NOC
+    conta_nazioni = defaultdict(Counter)
+    for p in athletes:
+        if len(p["Nations"] or []) == 1 and A.codice_noc(p["NOC"]):
+            conta_nazioni[A.codice_noc(p["NOC"])][p["Nations"][0]["id"]] += 1
+    nazioni = {noc: c.most_common(1)[0][0] for noc, c in conta_nazioni.items()}
     A.log(f"\n{'=' * 78}\n{nome.upper()} · {len(righe)} righe dell'agente nel {anno} · {len(pagine)} pagine in Athletes")
     # «rating» è il nome del file ELO (badminton), una tabella livello -> valore (scherma) oppure None
     classifica = ClassificaElo(CARTELLA / sport["rating"]) if isinstance(sport["rating"], str) else None
@@ -886,7 +892,7 @@ def lavora(nome, sport, eventi, anno, athletes, manuali, discipline):
             esito, pagina, motivo = trova_atleta(persona, pagine, sport)
             nuova = {"sport": nome, "db": db, "Evento": evento, "Anno": anno, "Mese": int(ultimo[5:7]),
                      "Disciplina": disc, "Result": risultato, RATING: fisso.get(r.get("Livello")) or valori_rating.get(r.get("Disciplina")),
-                     "nazione": ",".join(x["id"] for x in pagina["Nations"] or []) if pagina else "",
+                     "nazione": (",".join(x["id"] for x in pagina["Nations"] or []) or nazioni.get(A.codice_noc(pagina["NOC"]) or persona[1], "")) if pagina else "",
                      "atleta": pagina["Cognome e Nome"] if pagina else r[c_nome], "NOC": persona[1],
                      "pagina": pagina["_page"] if pagina else "", "motivo": motivo, "torneo": torneo,
                      PUNTI: sport["punti"](r) if sport.get("punti") else "",
@@ -1107,7 +1113,7 @@ def main():
     if MODO not in ("prova", "scrivi"):
         sys.exit(f"ERRORE: MODO sconosciuto: {MODO}. Ammessi: prova, scrivi")
     scelti = {n: s for n, s in SPORT.items() if scelto in ("tutti", n)}
-    A.log(f"PONTE RISULTATI · versione 0.13 · {', '.join(scelti)} · anno {anno} · "
+    A.log(f"PONTE RISULTATI · versione 0.14 · {', '.join(scelti)} · anno {anno} · "
           + ("SCRITTURA delle sole righe nuove" if MODO == "scrivi" else "SOLO PROVA: Notion non cambia"))
 
     athletes = A.leggi(A.DS_ATHLETES, ["Cognome e Nome", "Sport", "NOC", "Disciplina", "Nations"] +

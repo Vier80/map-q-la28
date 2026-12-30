@@ -1,7 +1,8 @@
-# ponte_eventi.csv · versione 0.4 (30/12/2026) · tabella «torneo dell'agente -> tuo Evento -> database»
+# ponte_eventi.csv · versione 0.5 (30/12/2026) · tabella «torneo dell'agente -> tuo Evento -> database»
 # Una riga per torneo. L'Evento va scritto IDENTICO all'opzione di Notion: le formule cercano simboli come 🌐 e 🇪🇺.
 # Un torneo che non è qui non viene preparato: compare nel rapporto. Con evento e db = - il torneo è escluso per scelta.
-sport;torneo;evento;db
+# Quinta colonna facoltativa: «confronta» = il torneo si confronta soltanto, senza aggiungere righe.
+sport;torneo;evento;db;modo
 Pentathlon;UIPM 2026 Pentathlon World Cup Cairo;2026Cairo⭐️;B
 Pentathlon;UIPM 2026 Pentathlon World Cup Pazardzhik;2026BUL⭐️;B
 Pentathlon;UIPM 2026 Pentathlon World Cup Budapest;2026HUN⭐️;B
@@ -117,3 +118,25 @@ Shooting;Coppa del Mondo Cairo 2026;26WCCairo;B
 Shooting;Campionati del Mondo Doha 2026;2026🌐ISSF;A
 Shooting;Campionati continentali Lima 2026;2026🎯AME;A
 Shooting;Finale di Coppa del Mondo Rome 2026;2026🔫ISSF;A
+# Ginnastica artistica
+Gym Artistic;FIG Apparatus World Cup 2026 - Cottbus (GER);2026🤸Cottbus;B
+Gym Artistic;FIG Apparatus World Cup 2026 - Baku (AZE);2026🤸Baku;B
+Gym Artistic;FIG Apparatus World Cup 2026 - Antalya (TUR);2026🤸Antalya;B
+Gym Artistic;FIG Apparatus World Cup 2026 - Cairo (EGY);2026🤸Cairo;B
+Gym Artistic;FIG Apparatus World Cup 2026 - Osijek (CRO);2026🤸Osijek;B
+Gym Artistic;19th Senior African Artistic Championships 2026 - Yaounde (CMR);26AFRChamps;A;confronta
+Gym Artistic;2026 Senior Pan American Championships - Rio De Janeiro (BRA);2026🤸PanAm;A;confronta
+Gym Artistic;Senior Asian Championships 2026 - Zunyi (CHN) · uomini;2026AsianMAG;A;confronta
+Gym Artistic;Senior Asian Championships 2026 - Zunyi (CHN) · donne;2026AsianWAG;A;confronta
+Gym Artistic;XXIII Commonwealth Games 2026 - Glasgow (GBR);2026❃CWGames;A;confronta
+Gym Artistic;36th Senior European Championships 2026 - Zagreb (CRO);2026🇪🇺WAG;A
+Gym Artistic;37th Senior European Championships 2026 - Zagreb (CRO);2026🇪🇺MAG;A
+Gym Artistic;20th Asian Games Aichi-Nagoya 2026 - Nagoya (JPN);⚛️AG2026;A;confronta
+Gym Artistic;54th Artistic Gymnastics World Championships 2026 - Rotterdam (NED);2026🌐AG;A
+Gym Artistic;FIG World Challenge Cup 2026 - Varna (BUL);-;-
+Gym Artistic;FIG World Challenge Cup 2026 - Tashkent (UZB);-;-
+Gym Artistic;FIG World Challenge Cup 2026 - Koper (SLO);-;-
+Gym Artistic;FIG World Challenge Cup 2026 - Szombathely (HUN);-;-
+Gym Artistic;FIG World Challenge Cup 2026 - Paris (FRA);-;-
+Gym Artistic;2026 XXV Central American and Caribbean Games Santo Domingo - Santo Domingo Este (DOM);-;-
+Gym Artistic;XX Mediterranean Games 2026 - Taranto (ITA);-;-

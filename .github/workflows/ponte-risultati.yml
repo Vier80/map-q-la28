@@ -1,6 +1,6 @@
 name: Ponte Risultati
 
-# Repo map-q-la28, file .github/workflows/ponte-risultati.yml (versione 3 del 30/12/2026).
+# Repo map-q-la28, file .github/workflows/ponte-risultati.yml (versione 4 del 30/12/2026).
 # Confronta i risultati degli agenti con Risultati A e B e, solo se lo chiedi, aggiunge le righe che mancano.
 #   prova   (predefinito) Notion non cambia: produce solo il rapporto.
 #   scrivi  aggiunge le righe NUOVE. Non modifica e non cancella nulla.
@@ -17,7 +17,7 @@ on:
         description: "Sport"
         type: choice
         default: "tutti"
-        options: ["tutti", "Pentathlon", "Trampoline", "Badminton", "Scherma"]
+        options: ["tutti", "Pentathlon", "Trampoline", "Badminton", "Scherma", "Shooting"]
       anno:
         description: "Anno"
         type: string

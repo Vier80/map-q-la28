@@ -1,4 +1,4 @@
-# ponte_eventi.csv · versione 0.15 (30/12/2026) · tabella «torneo dell'agente -> tuo Evento -> database»
+# ponte_eventi.csv · versione 0.18 (30/12/2026) · tabella «torneo dell'agente -> tuo Evento -> database»
 # Una riga per torneo. L'Evento va scritto IDENTICO all'opzione di Notion: le formule cercano simboli come 🌐 e 🇪🇺.
 # Un torneo che non è qui non viene preparato: compare nel rapporto. Con evento e db = - il torneo è escluso per scelta.
 # Quinta colonna facoltativa: «confronta» = il torneo si confronta soltanto, senza aggiungere righe.
@@ -243,3 +243,32 @@ Diving;European Aquatics Championships 2026 - Paris (FRA);2026🇪🇺Aquatics;A
 Diving;Central American and Caribbean Games 2026 - Santo Domingo (DOM);2026CA&CGames;A
 Diving;South American Games 2026 - Santa Fe (ARG);2026SAGames🔥;A
 Diving;20th Asian Games Aichi-Nagoya 2026 - Tokyo (JPN);⚛️AG2026;A
+# Tennistavolo
+Tennis Tavolo;WTT Star Contender Muscat 2026;26WTTStarContMuscat;B
+Tennis Tavolo;WTT Champions Doha 2026;WTT Champions-Doha;B
+Tennis Tavolo;WTT Champions Yokohama 2026;WTT Champions-JPN;B
+Tennis Tavolo;WTT Contender Skopje 2026;WTT Contender Skopje;B
+Tennis Tavolo;WTT Contender Taiyuan 2026;WTT Contender Taiyuan;B
+Tennis Tavolo;WTT Contender Zagreb 2026;WTT Contender Zagabria;B
+Tennis Tavolo;WTT Star Contender Ljubljana 2026;WTT Star Contender Lubjana;B
+Tennis Tavolo;WTT Star Contender São José dos Campos 2026;WTT Star Contender SaoJose;B
+Tennis Tavolo;WTT Star Contender Chennai 2026;WTT Star Contender-Chennai;B
+Tennis Tavolo;WTT Star Contender Doha 2026;WTT Star Contender-Doha;B
+Tennis Tavolo;WTT Contender Muscat 2026;WTT Star Contender-Muscat;B
+Tennis Tavolo;WTT Champions Macao 2026;WTTChampionsMacao;B
+Tennis Tavolo;WTT Champions Frankfurt 2026;WTTChampions🇩🇪;B
+Tennis Tavolo;WTT Champions Montpellier 2026;WTTChampions🇫🇷;B
+Tennis Tavolo;ITTF Men’s & Women’s World Cup Macao 2026;2026ITTF🏆;A
+Tennis Tavolo;WTT Champions Chongqing 2026;2026🇨🇳Champions;A
+Tennis Tavolo;China Smash 2026;2026🇨🇳Smash;A
+Tennis Tavolo;Singapore Smash 2026;2026🇸🇬Smash;A
+Tennis Tavolo;United States Smash 2026;2026🇺🇸Smash;A
+Tennis Tavolo;Europe Smash - Sweden 2026;2026💶Smash;A
+Tennis Tavolo;WTT Finals Hong Kong 2026;2026🏓WTT;A
+# Tennistavolo: tornei che Gualtiero non ha inserito
+Tennis Tavolo;WTT Contender Tunis 2026;-;-
+Tennis Tavolo;WTT Contender Lagos 2026;-;-
+Tennis Tavolo;WTT Contender Almaty 2026;-;-
+Tennis Tavolo;WTT Contender Panagyurishte 2026;-;-
+Tennis Tavolo;WTT Contender Istanbul 2026;-;-
+Tennis Tavolo;WTT Star Contender Astana 2026 - President’s Cup;-;-

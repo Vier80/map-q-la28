@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Ponte risultati · dagli agenti a Risultati A e B – repo map-q-la28        versione 0.15 (30/12/2026)
+"""Ponte risultati · dagli agenti a Risultati A e B – repo map-q-la28        versione 0.16 (30/12/2026)
 
 DUE MODI DI LANCIO (variabile MODO)
   prova    (predefinito) legge e scrive solo il rapporto: Notion non cambia.
@@ -9,12 +9,12 @@ DUE MODI DI LANCIO (variabile MODO)
 
 CHE COSA FA
   1. Legge i risultati dai database degli agenti (Pentathlon, Trampoline, Badminton, Scherma, Tiro,
-     Ginnastica artistica e ritmica, Canottaggio e beach sprint, Surf, Equitazione, Pugilato, Lotta, Tuffi).
+     Ginnastica artistica e ritmica, Canottaggio e beach sprint, Surf, Equitazione, Pugilato, Lotta, Tuffi, Tennistavolo).
   2. Tiene i primi 8 di ogni gara (nella ritmica i primi 10, ai Mondiali i primi 18) e TUTTI gli italiani (decisione del 29/12/2026; nella scherma, per ora,
      gli italiani oltre l'8° posto si contano soltanto; nel tiro e nell'artistica si scrivono in Risultati A e si contano in B).
   3. Trova la pagina dell'atleta in Athletes: prima con il codice federale, poi con nome + NOC.
      Chi non ha una pagina, o ha un nome solo simile, resta nel rapporto: lo sistema Gualtiero.
-  4. Prepara la riga: Result, Evento, Anno, Mese, Disciplina, Athlete, Nations, 🏟️ Rating (badminton e scherma), PFM (ginnastica), Draw (pugilato e lotta), Score (tuffi).
+  4. Prepara la riga: Result, Evento, Anno, Mese, Disciplina, Athlete, Nations, 🏟️ Rating (badminton, scherma e tennistavolo), PFM (ginnastica), Draw (pugilato e lotta), Score (tuffi).
   5. La confronta con le righe che ci sono già e scrive un rapporto.
 
 GLI STATI DI UNA RIGA
@@ -22,17 +22,18 @@ GLI STATI DI UNA RIGA
   NUOVA                     manca: è l'unico stato che viene scritto con MODO=scrivi
   ANNO SBAGLIATO            c'è già, ma con un Anno che non corrisponde all'Evento: scriverla farebbe un doppione
   DA CONTROLLARE            quel posto è già occupato da un altro atleta
-  SENZA RATING              badminton e scherma: il Rating non si può calcolare
+  SENZA RATING              badminton, scherma e tennistavolo: il Rating non si può calcolare
   IN ATTESA                 torneo finito da meno di 2 giorni: i dati possono ancora cambiare
-  OLTRE L'8°                scherma, e tiro e artistica in Risultati B: italiano dopo l'8° posto, solo contato (vedi «oltre» in SPORT)
+  OLTRE L'8°                scherma, e tiro, artistica e tennistavolo in Risultati B: italiano dopo l'8° posto, solo contato (vedi «oltre» in SPORT)
   SOLO CONFRONTO            torneo che Gualtiero inserisce solo in parte (quinta colonna «confronta» in ponte_eventi.csv)
   DISCIPLINA ASSENTE        in Risultati A o B manca l'opzione della Disciplina: va aggiunta da Gualtiero
   INCERTO / DA CREARE       atleta non riconosciuto con certezza / senza pagina in Athletes
 
 IL RATING
   Scherma: fisso secondo il livello della gara (tabella RATING_SCHERMA), come nelle righe messe a mano.
-  Badminton: formula di Gualtiero: gli 8 partecipanti messi meglio in classifica, un punteggio per ognuno, somma.
-  Come classifica si usa l'ELO PRIMA del torneo (decisione del 29/12/2026), letto da badminton-elo.json.
+  Badminton e tennistavolo: formula di Gualtiero: gli 8 partecipanti messi meglio in classifica, un punteggio per ognuno, somma.
+  Come classifica si usa l'ELO PRIMA del torneo (decisione del 29/12/2026), letto da badminton-elo.json
+  e da tennistavolo-elo.json.
   Se per quella gara c'è già un Rating messo a mano, si usa quello.
 
 LA SCHERMA
@@ -69,10 +70,17 @@ I TUFFI
   Mondiali, primi 8 altrove, più tutti gli italiani. L'agente non ha codici atleta: vale il nome, e in Athletes ogni
   tuffatore ha una pagina per disciplina.
 
+IL TENNISTAVOLO
+  Ogni riga dell'agente è un incontro e il Player 1 è il vincitore: 1 e 2 dalla finale, poi SF e QF. Per gli italiani anche
+  R16, R32, R64, R128 e, negli Smash, q1, q2, q3, q4 (turno di qualificazione in cui escono), come nelle righe a mano.
+  Doppi di Contender e Star Contender: solo le prime 4 coppie, più le italiane. Atleti riconosciuti dal codice «ID ITTF».
+  Se manca un incontro (Europe Smash 2026, una semifinale), chi ha vinto il turno prima e non compare più è uscito al turno dopo.
+  Italiani oltre l'8° posto: si scrivono in Risultati A e si contano soltanto in B.
+
 FILE NELLA STESSA CARTELLA
   athletes2.py        lettura di Notion e confronto dei nomi (funzioni già collaudate, non si modifica)
   ponte_eventi.csv    tabella «torneo dell'agente -> tuo Evento -> database A o B»
-  badminton-elo.json  storico degli ELO, scritto da «ELO Badminton»
+  badminton-elo.json, tennistavolo-elo.json   storico degli ELO, scritto da «ELO Badminton» e «ELO Tennis Tavolo»
 
 USO    NOTION_TOKEN=... SPORT=tutti ANNO=2026 MODO=prova python ponte_risultati.py
 """
@@ -184,6 +192,45 @@ def da_tabellone(righe):
     for r in righe:                                          # italiani eliminati prima dei quarti
         if r["Turno"] in turni and A.pulisci_noc(r["NOC 2"]) == CASA:
             fuori.append((r, 2, turni[r["Turno"]]))
+    return fuori
+
+
+TURNI_TT = [("Round of 128", "R128"), ("Round of 64", "R64"), ("Round of 32", "R32"), ("Round of 16", "R16"),
+            ("Quarter Final", "QF"), ("Semi Final", "SF"), ("Final", "2")]      # turno -> Result di chi perde
+QUALIFICAZIONI_TT = {f"Qualifying Round {n}": f"q{n}" for n in range(1, 5)}
+
+
+def da_tennistavolo(righe):
+    """Tennistavolo: per ogni giocatore o coppia conta l'ultimo turno in cui compare.
+
+    Se in quel turno ha perso, è il suo risultato. Se ha vinto e poi non compare più, manca un incontro nel sito:
+    è uscito al turno dopo. I gironi (World Cup, qualificazioni dei Contender) non danno un risultato."""
+    ordine = {t: i for i, (t, _) in enumerate(TURNI_TT)}
+    ordine.update({t: -10 + i for i, t in enumerate(QUALIFICAZIONI_TT)})        # le qualificazioni vengono prima
+    fuori = []
+    for spec in sorted({r["Disciplina"] for r in righe}):
+        rr = [r for r in righe if r["Disciplina"] == spec and r["Turno"] in ordine]
+        if not any(r["Turno"] == "Final" for r in rr):
+            continue                                          # senza la finale la gara non è completa
+        ultimo = {}                                           # chi -> (ordine del turno, riga, lato)
+        for r in rr:
+            for lato in (1, 2):
+                chi = A.chiave_id(r[f"ID ITTF {lato}"]) or A.chiave_nome(r[f"Player {lato}"])
+                if chi not in ultimo or ordine[r["Turno"]] > ultimo[chi][0]:
+                    ultimo[chi] = (ordine[r["Turno"]], r, lato)
+        pochi = len(spec) == 2 and spec[1] == "D" and "Contender" in (rr[0]["Categoria"] or "")   # doppi: solo 4 coppie
+        for turno, r, lato in ultimo.values():
+            italiano = CASA in (r[f"NOC {lato}"] or "").split("/")
+            if turno < 0:                                     # eliminato in qualificazione: solo italiani, solo negli Smash
+                if italiano and lato == 2 and r["Categoria"] == "Smash":
+                    fuori.append((r, lato, QUALIFICAZIONI_TT[r["Turno"]]))
+                continue
+            if r["Turno"] == "Final":
+                risultato = "1" if lato == 1 else "2"
+            else:
+                risultato = TURNI_TT[turno + (1 if lato == 1 else 0)][1]
+            if risultato in ("1", "2", "SF") or risultato == "QF" and not pochi or italiano:
+                fuori.append((r, lato, risultato))
     return fuori
 
 
@@ -706,6 +753,9 @@ SPORT = {
                    colonne=["Specialità", "Posizione", "Finale punti", "Semifinale punti", "Preliminari punti"],
                    posti=da_tuffi, primi=primi_tuffi, score=punteggio_tuffi,
                    disc=lambda r: f"{A.G[r['Gender']]} {r['Specialità']}", disc_atleti=A.disciplina_tuffi),
+    "Tennis Tavolo": dict(agente="Tennis Tavolo", sport="Table Tennis", codice="ID ITTF", rating="tennistavolo-elo.json",
+                          colonne=["Disciplina", "Turno", "Categoria", "Tabellone"], posti=da_tennistavolo, oltre="A",
+                          disc=lambda r: "🏓" + A.DOPPI[r["Disciplina"]]),
     "Rowing": dict(agente="Rowing", sport="Rowing", codice=None, rating=None,
                    colonne=["Disciplina", "Specialità", "Turno", "Barca", "Piazzamento finale", "Livello"],
                    posti=da_canottaggio, primi=primi_canottaggio, prepara=prepara_canottaggio("Rowing"), oltre="A",
@@ -749,7 +799,7 @@ class ClassificaElo:
             if a["spec"] == spec:
                 prima = [v for data, v, *_ in a["storico"] if data < giorno]      # solo le gare precedenti
                 if prima:
-                    valori.append((prima[-1], A.chiave_id(a["id_bwf"])))
+                    valori.append((prima[-1], A.chiave_id(a.get("id_bwf") or a.get("id_ittf"))))
         valori.sort(reverse=True)
         posti = [i for i, (_, ident) in enumerate(valori, 1) if ident in partecipanti]
         return (rating(posti) if len(posti) >= 8 else None), len(posti)           # meno di 8: decide Gualtiero
@@ -914,7 +964,7 @@ def lavora(nome, sport, eventi, anno, athletes, manuali, discipline):
             conta_nazioni[A.codice_noc(p["NOC"])][p["Nations"][0]["id"]] += 1
     nazioni = {noc: c.most_common(1)[0][0] for noc, c in conta_nazioni.items()}
     A.log(f"\n{'=' * 78}\n{nome.upper()} · {len(righe)} righe dell'agente nel {anno} · {len(pagine)} pagine in Athletes")
-    # «rating» è il nome del file ELO (badminton), una tabella livello -> valore (scherma) oppure None
+    # «rating» è il nome del file ELO (badminton, tennistavolo), una tabella livello -> valore (scherma) oppure None
     classifica = ClassificaElo(CARTELLA / sport["rating"]) if isinstance(sport["rating"], str) else None
     fisso = sport["rating"] if isinstance(sport["rating"], dict) else {}
 
@@ -936,8 +986,10 @@ def lavora(nome, sport, eventi, anno, athletes, manuali, discipline):
         if classifica:                                        # un Rating per ogni specialità
             partecipanti = defaultdict(set)
             for r in rr:
+                if r.get("Tabellone") == "Qualificazione":    # tennistavolo: conta solo il tabellone principale
+                    continue
                 for lato in (1, 2):
-                    partecipanti[r["Disciplina"]].add(A.chiave_id(r[f"ID BWF {lato}"]))
+                    partecipanti[r["Disciplina"]].add(A.chiave_id(r[f"{sport['codice']} {lato}"]))
             valori_rating = {s: classifica.rating_torneo(torneo, s, p)[0] for s, p in partecipanti.items()}
         opzioni, primi = discipline[db], sport["primi"](rr) if sport.get("primi") else PRIMI
 
@@ -1195,7 +1247,7 @@ def main():
     if MODO not in ("prova", "scrivi"):
         sys.exit(f"ERRORE: MODO sconosciuto: {MODO}. Ammessi: prova, scrivi")
     scelti = {n: s for n, s in SPORT.items() if scelto in ("tutti", n)}
-    A.log(f"PONTE RISULTATI · versione 0.15 · {', '.join(scelti)} · anno {anno} · "
+    A.log(f"PONTE RISULTATI · versione 0.16 · {', '.join(scelti)} · anno {anno} · "
           + ("SCRITTURA delle sole righe nuove" if MODO == "scrivi" else "SOLO PROVA: Notion non cambia"))
 
     athletes = A.leggi(A.DS_ATHLETES, ["Cognome e Nome", "Sport", "NOC", "Disciplina", "Nations"] +

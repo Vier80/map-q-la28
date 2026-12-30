@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Ponte risultati · dagli agenti a Risultati A e B – repo map-q-la28        versione 0.10 (30/12/2026)
+"""Ponte risultati · dagli agenti a Risultati A e B – repo map-q-la28        versione 0.11 (30/12/2026)
 
 DUE MODI DI LANCIO (variabile MODO)
   prova    (predefinito) legge e scrive solo il rapporto: Notion non cambia.
@@ -9,12 +9,12 @@ DUE MODI DI LANCIO (variabile MODO)
 
 CHE COSA FA
   1. Legge i risultati dai database degli agenti (Pentathlon, Trampoline, Badminton, Scherma, Tiro,
-     Ginnastica artistica e ritmica, Canottaggio e beach sprint, Surf, Equitazione).
+     Ginnastica artistica e ritmica, Canottaggio e beach sprint, Surf, Equitazione, Pugilato).
   2. Tiene i primi 8 di ogni gara (nella ritmica i primi 10, ai Mondiali i primi 18) e TUTTI gli italiani (decisione del 29/12/2026; nella scherma, per ora,
      gli italiani oltre l'8° posto si contano soltanto; nel tiro e nell'artistica si scrivono in Risultati A e si contano in B).
   3. Trova la pagina dell'atleta in Athletes: prima con il codice federale, poi con nome + NOC.
      Chi non ha una pagina, o ha un nome solo simile, resta nel rapporto: lo sistema Gualtiero.
-  4. Prepara la riga: Result, Evento, Anno, Mese, Disciplina, Athlete, Nations, 🏟️ Rating (badminton e scherma), PFM (ginnastica).
+  4. Prepara la riga: Result, Evento, Anno, Mese, Disciplina, Athlete, Nations, 🏟️ Rating (badminton e scherma), PFM (ginnastica), Draw (pugilato).
   5. La confronta con le righe che ci sono già e scrive un rapporto.
 
 GLI STATI DI UNA RIGA
@@ -51,6 +51,12 @@ LA GINNASTICA ARTISTICA E RITMICA
   Ritmica: solo i due concorsi generali, come nell'agente; i gruppi usano le pagine «ITA RGI Group».
   Gli Eventi «26WC_…», NCAA, campionati nazionali ecc. sono l'elenco dei migliori punteggi di Gualtiero: non si toccano.
 
+IL PUGILATO
+  Ogni riga dell'agente è un incontro e il Player 1 è sempre il vincitore. Finale = 1 e 2, poi SF, QF, R16, R32, R64.
+  Solo le 16 categorie che Gualtiero inserisce (PESI). Una categoria senza la finale non si prepara.
+  Giochi del Mediterraneo, centroamericani e sudamericani: solo le 4 medaglie, più tutti gli italiani.
+  Draw = numero di pugili della categoria. I nomi scritti in modo troppo diverso sono nella tabella SOPRANNOMI.
+
 FILE NELLA STESSA CARTELLA
   athletes2.py        lettura di Notion e confronto dei nomi (funzioni già collaudate, non si modifica)
   ponte_eventi.csv    tabella «torneo dell'agente -> tuo Evento -> database A o B»
@@ -86,7 +92,8 @@ PUNTI = "PFM"                  # colonna di testo in cui Gualtiero scrive il pun
 
 
 # ====================================================================== SICUREZZA
-COLONNE_SCRITTE = {"Result", "Evento", "Anno", "Mese", "Disciplina", "Athlete", "Nations", RATING, PUNTI}
+DRAW = "Draw"                  # numero di pugili nella categoria (pugilato)
+COLONNE_SCRITTE = {"Result", "Evento", "Anno", "Mese", "Disciplina", "Athlete", "Nations", RATING, PUNTI, DRAW}
 
 
 def controllo(metodo, percorso, corpo=None):
@@ -434,6 +441,49 @@ def da_equitazione(righe):
     return fuori
 
 
+# ---- pugilato
+PESI = {f"Men's {k}kg" for k in ("50", "55", "60", "65", "70", "80", "90", "+90")} | {
+    f"Women's {k}kg" for k in ("48", "51", "54", "57", "60", "65", "70", "75")}          # le 16 categorie che Gualtiero inserisce
+
+# Nome scritto dall'agente -> nome della pagina in Athletes, quando sono troppo diversi per riconoscerli da soli.
+# Tutti confermati dalle righe a mano del 2026: stessa gara, stessa categoria, stesso risultato.
+SOPRANNOMI = {"Josh OFORI": "Joshua OFORI", "Ikhriiar NISHONOV": "Ikhtiiar NISHONOV", "Bayram NURMUHAMMEDOV": "Bayramdurdy NURMUHAMMEDOV",
+              "Nyousha NAKHJIRI": "Nyousha NAKHUJIRI", "Gustiniano MINA": "Giustiniano MINA", "Melanie MARTINEZ": "Melani MARTINEZ",
+              "Keylor Dariel GARCIA RODRIGUEZ": "Keylor Daniel GARCIA RODRIGUEZ", "Parmida KHOSHKHABAR OGHANI": "Parmida KOSHKHABAR",
+              "Dimeji SHITTU": "Oladimeji SHITTU", "GREENTREE": "Emma Sue GREENTREE", "Juci CERQUEIRA": "Jucielen CERQUEIRA ROMEU",
+              "Maryelis BURGUILLOS": "Maryelis YRIZA", "Leonie MUELLER": "Leonie Ayisha MULLER", "Davide FIOREFIORE": "Davide FIORE"}
+SOPRANNOMI = {A.chiave_nome(k): v for k, v in SOPRANNOMI.items()}
+
+
+def prepara_pugilato(righe):
+    """Toglie le categorie che non servono e conta i pugili di ogni categoria (colonna Draw)."""
+    pugili = defaultdict(set)
+    for r in righe:
+        for n in (1, 2):
+            pugili[r["Torneo"], r["Categoria"]].add((A.chiave_nome(r[f"Player {n}"]), r[f"NOC {n}"]))
+    return [dict(r, _draw=len(pugili[r["Torneo"], r["Categoria"]])) for r in righe if r["Categoria"] in PESI]
+
+
+def primi_pugilato(righe):
+    """Giochi regionali (Livello «Giochi continentali» senza Asia): Gualtiero inserisce solo le 4 medaglie. Altrove i primi 8."""
+    return 4 if re.search("centroamericani|sudamericani|Mediterraneo", righe[0]["Torneo"]) else 8
+
+
+def da_pugilato(righe):
+    """Il vincitore è sempre Player 1. Chi perde prende il turno in cui esce: 2, SF, QF, R16, R32, R64."""
+    perdente = {"Finale": "2", "Semifinale": "SF", "Quarti di finale": "QF", "Tabellone da 16": "R16",
+                "Tabellone da 32": "R32", "Tabellone da 64": "R64", "Tabellone da 128": "R128"}
+    complete, primi, fuori = {r["Categoria"] for r in righe if r["Turno"] == "Finale"}, primi_pugilato(righe), []
+    for r in righe:
+        if r["Categoria"] not in complete or r["Turno"] not in perdente:
+            continue                                          # senza la finale la categoria non è completa
+        if r["Turno"] == "Finale":
+            fuori.append((r, 1, "1"))
+        if da_tenere(numero(perdente[r["Turno"]]), r["NOC 2"], primi):
+            fuori.append((r, 2, perdente[r["Turno"]]))
+    return fuori
+
+
 # Rating della scherma: verificato su tutte le gare individuali del 2026 messe a mano (scheda 96)
 RATING_SCHERMA = {"Coppa del Mondo": 320, "Grand Prix": 480, "Campionati continentali": 520,
                   "Giochi continentali": 520, "Campionati del Mondo": 650}      # Olimpiadi: da decidere nel 2028
@@ -444,6 +494,7 @@ RATING_SCHERMA = {"Coppa del Mondo": 320, "Grand Prix": 480, "Campionati contine
 #            una somma, e aggiungere piazzamenti ai soli italiani li farebbe salire rispetto agli altri)
 #          = "A": si scrivono solo in Risultati A, in B si contano soltanto (tiro: è come li inserisce Gualtiero)
 # «primi»  = funzione che dice quanti classificati si tengono in un torneo, se non sono 8 (ritmica: 10, ai Mondiali 18)
+# «draw»   = funzione che dà il numero da scrivere in Draw (solo pugilato)
 # «punti»  = funzione che dà il punteggio da scrivere in PFM (solo ginnastica); se manca, PFM non si tocca
 # «agente» = nome nella lista AGENTI di athletes2.py; «disc» = Disciplina come è scritta in Risultati A e B
 SPORT = {
@@ -478,6 +529,9 @@ SPORT = {
                        colonne=["Disciplina", "Tipo", "Prova", "Livello", "Posizione", "Stato", "Punteggio", "Dettaglio"], posti=da_equitazione,
                        primi=primi_equitazione, prepara=prepara_equitazione,
                        disc=lambda r: f"{r['Disciplina']} {'Team' if r['Tipo'] == 'Squadra' else 'Individual'}"),
+    "Boxing": dict(agente="Boxing", sport="Boxing", codice=None, rating=None, colonne=["Categoria", "Turno"],
+                   posti=da_pugilato, primi=primi_pugilato, prepara=prepara_pugilato, draw=lambda r: r["_draw"],
+                   disc=lambda r: r["Categoria"]),
     "Rowing": dict(agente="Rowing", sport="Rowing", codice=None, rating=None,
                    colonne=["Disciplina", "Specialità", "Turno", "Barca", "Piazzamento finale", "Livello"],
                    posti=da_canottaggio, primi=primi_canottaggio, prepara=prepara_canottaggio("Rowing"), oltre="A",
@@ -559,9 +613,28 @@ def stesso_equipaggio(a, b):
     return any(x == y for x, y in zip(a, b))
 
 
+PARTICELLE = {"DE", "DA", "DO", "DOS", "DAS", "DEL", "LA", "LAS", "LOS", "EL", "AL", "VAN", "VON", "DI"}
+
+
+def nome_contenuto(a, b):
+    """Pugilato: «CAMILA CAMILO» e «Camila Gabriela CAMILO BRAVO». Un nome è contenuto nell'altro e hanno in comune
+    almeno due parole vere (non «de», «dos», «al»…), oppure sono scritti con le stesse identiche lettere (MC CONNELL / MCCONNELL)."""
+    a, b = ({p for p in A.chiave_nome(re.sub("[-'’]", " ", x)).split() if len(p) > 1} for x in (a, b))
+    if sorted("".join(a)) == sorted("".join(b)) or a == b:
+        return True
+    return (a <= b or b <= a) and len((a & b) - PARTICELLE) >= 2
+
+
+def nazione_pugilato(pagina, noc):
+    """Ai Giochi del Commonwealth l'Irlanda del Nord gareggia da sola: in Athletes i suoi pugili sono IRL o GBR."""
+    return A.noc_compatibili(pagina, noc) or noc == "NIR" and pagina in ("IRL", "GBR") or noc in ("ENG", "SCO", "WAL") and pagina == "GBR"
+
+
 def trova_atleta(persona, pagine, sport):
     """(esito, pagina, motivo). Codice federale, poi nome + NOC; nel dubbio NON si sceglie."""
     nome, noc, ident, gara = persona
+    if sport["sport"] == "Boxing":
+        nome = SOPRANNOMI.get(A.chiave_nome(nome), nome)
     if noc == "AIN" and nome.startswith("AIN "):               # barca neutrale: l'agente non sa se è BLR o RUS
         return "incerto", None, "barca neutrale: guarda l'equipaggio e scegli tu la pagina BLR o RUS"
     if ident:
@@ -590,6 +663,13 @@ def trova_atleta(persona, pagine, sport):
                   and stesso_equipaggio(nome, p["Cognome e Nome"])]
         if len(stesse) == 1:
             return "trovato", stesse[0], "equipaggio: cognomi + NOC"
+    if sport["sport"] == "Boxing":
+        stesse = [p for p in pagine if nazione_pugilato(A.codice_noc(p["NOC"]), noc) and nome_contenuto(nome, p["Cognome e Nome"])
+                  and (not p["Disciplina"] or any(re.search(rf"\b{genere}\b", d) for d in p["Disciplina"]))]
+        if len(stesse) == 1:
+            return "trovato", stesse[0], "nome contenuto + NOC"
+        if stesse:
+            return "incerto", None, f"{len(stesse)} pagine possibili: " + ", ".join(p["Cognome e Nome"] for p in stesse[:3])
     # seconda possibilità: un nome contenuto nell'altro. Si segnala soltanto, non si abbina
     parole = set(chiave.replace("/", " ").split())
     coppia = "/" in chiave                                     # coppie: basta un giocatore uguale; singoli: 2 parole
@@ -696,7 +776,8 @@ def lavora(nome, sport, eventi, anno, athletes, manuali, discipline):
                      "atleta": pagina["Cognome e Nome"] if pagina else r[c_nome], "NOC": persona[1],
                      "pagina": pagina["_page"] if pagina else "", "motivo": motivo, "torneo": torneo,
                      PUNTI: sport["punti"](r) if sport.get("punti") else "",
-                     "Result a mano": "", "Rating a mano": "", "PFM a mano": ""}
+                     DRAW: sport["draw"](r) if sport.get("draw") else "",
+                     "Result a mano": "", "Rating a mano": "", "PFM a mano": "", "Draw a mano": ""}
             if esito != "trovato":
                 nuova["stato"] = esito.upper()
             else:
@@ -725,7 +806,7 @@ def lavora(nome, sport, eventi, anno, athletes, manuali, discipline):
                     # con due righe per la stessa gara (la finale e una «Q») si confronta quella con lo stesso posto
                     m = next((x for x in gemelle if stesso_risultato(x["Result"], risultato)), gemelle[0])
                     nuova["Result a mano"], nuova["Rating a mano"] = m["Result"], m[RATING]
-                    nuova["PFM a mano"] = (m[PUNTI] or "").strip()
+                    nuova["PFM a mano"], nuova["Draw a mano"] = (m[PUNTI] or "").strip(), m[DRAW] or ""
                     nuova["stato"] = "UGUALE" if stesso_risultato(m["Result"], risultato) else "RESULT DIVERSO"
                     if len(gemelle) > 1:
                         nuova["motivo"] += f" · ATTENZIONE: {len(gemelle)} righe a mano per la stessa gara"
@@ -800,6 +881,12 @@ def riepilogo(nome, pronte, solo_mano):
         for r in diversi:
             A.log(f"  PFM DIVERSO  {r['Evento']} · {r['Disciplina']} · {r['Result']} · {r['atleta']}: "
                   f"agente {r[PUNTI]}, a mano {r['PFM a mano']}")
+    con_draw = {(r["Evento"], r["Disciplina"]): (r[DRAW], r["Draw a mano"]) for r in mie if r[DRAW] and r["Draw a mano"]}
+    if con_draw:
+        A.log(f"  Draw (numero di pugili): {len(con_draw)} categorie confrontate, {sum(1 for a, b in con_draw.values() if a == b)} uguali")
+        for (evento, disc), (a, b) in con_draw.items():
+            if a != b:
+                A.log(f"  DRAW DIVERSO  {evento} · {disc}: agente {a}, a mano {b:g}")
     persi = defaultdict(list)                                 # un atleta senza pagina compare una volta sola
     for r in mie:
         if r["stato"] in ("DA CREARE", "INCERTO"):
@@ -852,6 +939,8 @@ def corpo_riga(r):
         campi[RATING] = {"number": r[RATING]}
     if r[PUNTI]:
         campi[PUNTI] = {"rich_text": [{"text": {"content": r[PUNTI]}}]}
+    if r[DRAW]:
+        campi[DRAW] = {"number": r[DRAW]}
     return {"parent": {"type": "data_source_id", "data_source_id": DS_RISULTATI[r["db"]]}, "properties": campi}
 
 
@@ -904,14 +993,14 @@ def main():
     if MODO not in ("prova", "scrivi"):
         sys.exit(f"ERRORE: MODO sconosciuto: {MODO}. Ammessi: prova, scrivi")
     scelti = {n: s for n, s in SPORT.items() if scelto in ("tutti", n)}
-    A.log(f"PONTE RISULTATI · versione 0.10 · {', '.join(scelti)} · anno {anno} · "
+    A.log(f"PONTE RISULTATI · versione 0.11 · {', '.join(scelti)} · anno {anno} · "
           + ("SCRITTURA delle sole righe nuove" if MODO == "scrivi" else "SOLO PROVA: Notion non cambia"))
 
     athletes = A.leggi(A.DS_ATHLETES, ["Cognome e Nome", "Sport", "NOC", "Disciplina", "Nations"] +
                        sorted({s["codice"] for s in scelti.values() if s["codice"]}), "Athletes")
     manuali = []
     for db, ds in DS_RISULTATI.items():
-        for r in A.leggi(ds, ["Result", "Evento", "Anno", "Disciplina", "Athlete", RATING, PUNTI], f"Risultati {db}"):
+        for r in A.leggi(ds, ["Result", "Evento", "Anno", "Disciplina", "Athlete", RATING, PUNTI, DRAW], f"Risultati {db}"):
             manuali.append(dict(r, _db=db, _atleti=[x["id"] for x in r["Athlete"] or []]))
     A.log(f"Lette: {len(athletes)} pagine di Athletes, {len(manuali)} righe di Risultati A e B")
 

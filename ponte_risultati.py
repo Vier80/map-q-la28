@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Ponte risultati · dagli agenti a Risultati A e B – repo map-q-la28        versione 0.11 (30/12/2026)
+"""Ponte risultati · dagli agenti a Risultati A e B – repo map-q-la28        versione 0.12 (30/12/2026)
 
 DUE MODI DI LANCIO (variabile MODO)
   prova    (predefinito) legge e scrive solo il rapporto: Notion non cambia.
@@ -451,7 +451,9 @@ SOPRANNOMI = {"Josh OFORI": "Joshua OFORI", "Ikhriiar NISHONOV": "Ikhtiiar NISHO
               "Nyousha NAKHJIRI": "Nyousha NAKHUJIRI", "Gustiniano MINA": "Giustiniano MINA", "Melanie MARTINEZ": "Melani MARTINEZ",
               "Keylor Dariel GARCIA RODRIGUEZ": "Keylor Daniel GARCIA RODRIGUEZ", "Parmida KHOSHKHABAR OGHANI": "Parmida KOSHKHABAR",
               "Dimeji SHITTU": "Oladimeji SHITTU", "GREENTREE": "Emma Sue GREENTREE", "Juci CERQUEIRA": "Jucielen CERQUEIRA ROMEU",
-              "Maryelis BURGUILLOS": "Maryelis YRIZA", "Leonie MUELLER": "Leonie Ayisha MULLER", "Davide FIOREFIORE": "Davide FIORE"}
+              "Maryelis BURGUILLOS": "Maryelis YRIZA", "Leonie MUELLER": "Leonie Ayisha MULLER", "Davide FIOREFIORE": "Davide FIORE",
+              "KATHERINE JESSICA BERA KATHERINE": "Katherina Jessica BERA", "Katherine Jessica Bera Cabral": "Katherina Jessica BERA",
+              "KATHERINE JESSICA BERA": "Katherina Jessica BERA"}
 SOPRANNOMI = {A.chiave_nome(k): v for k, v in SOPRANNOMI.items()}
 
 
@@ -993,7 +995,7 @@ def main():
     if MODO not in ("prova", "scrivi"):
         sys.exit(f"ERRORE: MODO sconosciuto: {MODO}. Ammessi: prova, scrivi")
     scelti = {n: s for n, s in SPORT.items() if scelto in ("tutti", n)}
-    A.log(f"PONTE RISULTATI · versione 0.11 · {', '.join(scelti)} · anno {anno} · "
+    A.log(f"PONTE RISULTATI · versione 0.12 · {', '.join(scelti)} · anno {anno} · "
           + ("SCRITTURA delle sole righe nuove" if MODO == "scrivi" else "SOLO PROVA: Notion non cambia"))
 
     athletes = A.leggi(A.DS_ATHLETES, ["Cognome e Nome", "Sport", "NOC", "Disciplina", "Nations"] +

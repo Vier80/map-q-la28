@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Ponte risultati · dagli agenti a Risultati A e B – repo map-q-la28        versione 0.8 (30/12/2026)
+"""Ponte risultati · dagli agenti a Risultati A e B – repo map-q-la28        versione 0.9 (30/12/2026)
 
 DUE MODI DI LANCIO (variabile MODO)
   prova    (predefinito) legge e scrive solo il rapporto: Notion non cambia.
@@ -9,7 +9,7 @@ DUE MODI DI LANCIO (variabile MODO)
 
 CHE COSA FA
   1. Legge i risultati dai database degli agenti (Pentathlon, Trampoline, Badminton, Scherma, Tiro,
-     Ginnastica artistica e ritmica, Canottaggio e beach sprint).
+     Ginnastica artistica e ritmica, Canottaggio e beach sprint, Surf).
   2. Tiene i primi 8 di ogni gara (nella ritmica i primi 10, ai Mondiali i primi 18) e TUTTI gli italiani (decisione del 29/12/2026; nella scherma, per ora,
      gli italiani oltre l'8° posto si contano soltanto; nel tiro e nell'artistica si scrivono in Risultati A e si contano in B).
   3. Trova la pagina dell'atleta in Athletes: prima con il codice federale, poi con nome + NOC.
@@ -316,6 +316,45 @@ def da_beach_sprint(righe):
     return fuori
 
 
+# ---- surf
+def prepara_surf(righe):
+    """Il sito ISA non dà il codice WSL: se lo stesso surfista (nome + NOC) ha anche righe WSL, si copia il suo codice."""
+    codici = {}
+    for r in righe:
+        if A.chiave_id(r["ID WSL"]):
+            codici.setdefault((A.chiave_nome(r["Surfista"]), r["NOC"]), set()).add(r["ID WSL"])
+    unico = lambda r: next(iter(codici[k])) if len(codici.get(k := (A.chiave_nome(r["Surfista"]), r["NOC"]), ())) == 1 else ""
+    return [r if A.chiave_id(r["ID WSL"]) else dict(r, **{"ID WSL": unico(r)}) for r in righe]
+
+
+def da_surf(righe):
+    """Surf: conta l'ultimo turno raggiunto. Il posto è 1 + quanti surfisti sono andati più avanti.
+
+    Tappe WSL: 1, 2, SF, QF, R16, R32, R64. Mondiali ISA: il posto in cifre; chi esce nello stesso turno
+    di ripescaggio con la stessa posizione nella heat è a pari merito."""
+    fuori = []
+    for genere in ("Men", "Women"):
+        rr = [r for r in righe if r["Gender"] == genere]
+        if not any(r["Turno"] == "Final" for r in rr):
+            continue                                          # senza la finale la classifica non è completa
+        isa = rr[0]["Circuito"] == "ISA"
+        ultime = {}                                           # surfista -> riga del turno più avanzato
+        for r in rr:
+            chi = A.chiave_id(r["ID WSL"]) or (A.chiave_nome(r["Surfista"]), r["NOC"])
+            if chi not in ultime or r["Ordine turno"] > ultime[chi]["Ordine turno"]:
+                ultime[chi] = r
+        # ordine: turno più avanzato; la posizione nella heat conta solo in finale e ai Mondiali ISA
+        ordine = {chi: (-r["Ordine turno"], (r["Posizione"] or 99) if isa or r["Turno"] == "Final" else 0) for chi, r in ultime.items()}
+        tutti = sorted(ordine.values())
+        for chi, r in ultime.items():
+            posto = tutti.index(ordine[chi]) + 1
+            esito = str(posto) if isa or posto <= 2 else next(
+                t for limite, t in ((4, "SF"), (8, "QF"), (16, "R16"), (32, "R32"), (64, "R64"), (999, "R128")) if posto <= limite)
+            if da_tenere(posto, r["NOC"]):
+                fuori.append((r, 1, esito))
+    return fuori
+
+
 # Rating della scherma: verificato su tutte le gare individuali del 2026 messe a mano (scheda 96)
 RATING_SCHERMA = {"Coppa del Mondo": 320, "Grand Prix": 480, "Campionati continentali": 520,
                   "Giochi continentali": 520, "Campionati del Mondo": 650}      # Olimpiadi: da decidere nel 2028
@@ -353,6 +392,9 @@ SPORT = {
                          colonne=["Posizione", "Specialità", "Fascia", "Finale punti", "Qualificazione punti", "ID univoco", "Livello"],
                          posti=lambda righe: da_classifica(righe, primi_ritmica(righe)), primi=primi_ritmica, prepara=prepara_ginnastica, punti=punti_ginnastica,
                          disc=lambda r: r["Specialità"]),
+    "Surfing": dict(agente="Surfing", sport="Surfing", codice="ID WSL", rating=None,
+                    colonne=["Turno", "Ordine turno", "Posizione", "Circuito"], posti=da_surf, prepara=prepara_surf,
+                    disc=lambda r: f"{r['Gender']}'s Surfing"),
     "Rowing": dict(agente="Rowing", sport="Rowing", codice=None, rating=None,
                    colonne=["Disciplina", "Specialità", "Turno", "Barca", "Piazzamento finale", "Livello"],
                    posti=da_canottaggio, primi=primi_canottaggio, prepara=prepara_canottaggio("Rowing"), oltre="A",
@@ -774,7 +816,7 @@ def main():
     if MODO not in ("prova", "scrivi"):
         sys.exit(f"ERRORE: MODO sconosciuto: {MODO}. Ammessi: prova, scrivi")
     scelti = {n: s for n, s in SPORT.items() if scelto in ("tutti", n)}
-    A.log(f"PONTE RISULTATI · versione 0.8 · {', '.join(scelti)} · anno {anno} · "
+    A.log(f"PONTE RISULTATI · versione 0.9 · {', '.join(scelti)} · anno {anno} · "
           + ("SCRITTURA delle sole righe nuove" if MODO == "scrivi" else "SOLO PROVA: Notion non cambia"))
 
     athletes = A.leggi(A.DS_ATHLETES, ["Cognome e Nome", "Sport", "NOC", "Disciplina", "Nations"] +

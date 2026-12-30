@@ -1,4 +1,4 @@
-# ponte_eventi.csv · versione 0.6 (30/12/2026) · tabella «torneo dell'agente -> tuo Evento -> database»
+# ponte_eventi.csv · versione 0.7 (30/12/2026) · tabella «torneo dell'agente -> tuo Evento -> database»
 # Una riga per torneo. L'Evento va scritto IDENTICO all'opzione di Notion: le formule cercano simboli come 🌐 e 🇪🇺.
 # Un torneo che non è qui non viene preparato: compare nel rapporto. Con evento e db = - il torneo è escluso per scelta.
 # Quinta colonna facoltativa: «confronta» = il torneo si confronta soltanto, senza aggiungere righe.
@@ -151,21 +151,21 @@ Gym Rhythmic;37th Internationaux de Thiais 2026 - Thiais (FRA);-;-
 Gym Rhythmic;International Tournament Sofia Cup 2026 - Sofia (BUL);-;-
 Gym Rhythmic;World Cup 2026 (Qualifying OG LA28) - Tashkent (UZB);2026WCTashkent🪩;B
 Gym Rhythmic;World Cup 2026 (Qualifying OG LA28) - Baku (AZE);2026WCBaku🪩;B
-Gym Rhythmic;20th Senior African Championships 2026 - Tshwane (RSA);-;-
-Gym Rhythmic;2026 Senior Oceania Championships - Tshwane (RSA);-;-
+Gym Rhythmic;20th Senior African Championships 2026 - Tshwane (RSA);2026🪩African;A
+Gym Rhythmic;2026 Senior Oceania Championships - Tshwane (RSA);2026🪩Oceania;A
 Gym Rhythmic;European Cup 2026 Baku - Baku (AZE);-;-
 Gym Rhythmic;VIII Gdynia Rhythmic Stars 2026 - Gdynia (POL);-;-
 Gym Rhythmic;FIG World Challenge Cup 2026 - Portimao (POR);-;-
-Gym Rhythmic;17th Senior Asian Championships 2026 - Bishkek (KGZ);-;-
+Gym Rhythmic;17th Senior Asian Championships 2026 - Bishkek (KGZ);2026🪩Asian;A
 Gym Rhythmic;2026 Senior European Championships - Varna (BUL);2026🇪🇺RGI;A
-Gym Rhythmic;2026 Senior Pan American Championships - Rio De Janeiro (BRA);-;-
+Gym Rhythmic;2026 Senior Pan American Championships - Rio De Janeiro (BRA);2026🪩PanAm;A
 Gym Rhythmic;FIG World Challenge Cup 2026 - Beijing (CHN);-;-
 Gym Rhythmic;FIG World Challenge Cup 2026 - Cluj-Napoca (ROU);-;-
 Gym Rhythmic;South American Senior Championships 2026 - Asuncion (PAR);-;-
 Gym Rhythmic;World Cup 2026 (Qualifying OG LA28) - Milan (ITA);2026WCMilano🪩;B
-Gym Rhythmic;2026 XXV Central American and Caribbean Games Santo Domingo - Santo Domingo Este (DOM);-;-
+Gym Rhythmic;2026 XXV Central American and Caribbean Games Santo Domingo - Santo Domingo Este (DOM);2026CA&CGames;A
 Gym Rhythmic;42nd Rhythmic Gymnastics World Championships 2026 - Frankfurt Am Main (GER);2026🌐RGI;A
-Gym Rhythmic;XX Mediterranean Games 2026 - Taranto (ITA);-;-
+Gym Rhythmic;XX Mediterranean Games 2026 - Taranto (ITA);2026MedGames;A
 Gym Rhythmic;Grand Prix Brno 2026 - Brno (CZE);-;-
-Gym Rhythmic;XIII Juegos Suramericanos - Santa Fe 2026 - Rosario Santa Fe (ARG);-;-
-Gym Rhythmic;20th Asian Games Aichi-Nagoya 2026 - Nagoya (JPN);-;-
+Gym Rhythmic;XIII Juegos Suramericanos - Santa Fe 2026 - Rosario Santa Fe (ARG);2026SAGames🔥;A
+Gym Rhythmic;20th Asian Games Aichi-Nagoya 2026 - Nagoya (JPN);⚛️AG2026;A

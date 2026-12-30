@@ -1,4 +1,4 @@
-# ponte_eventi.csv · versione 0.22 (30/12/2026) · tabella «torneo dell'agente -> tuo Evento -> database»
+# ponte_eventi.csv · versione 0.23 (31/12/2026) · tabella «torneo dell'agente -> tuo Evento -> database»
 # Una riga per torneo. L'Evento va scritto IDENTICO all'opzione di Notion: le formule cercano simboli come 🌐 e 🇪🇺.
 # Un torneo che non è qui non viene preparato: compare nel rapporto. Con evento e db = - il torneo è escluso per scelta.
 # Quinta colonna facoltativa: «confronta» = il torneo si confronta soltanto, senza aggiungere righe.
@@ -334,3 +334,30 @@ Sport Climbing;World Climbing Europe Series St. Pölten 2026;-;-
 Sport Climbing;World Climbing Europe Series Žilina 2026;-;-
 Sport Climbing;World Climbing Europe Series Ostermundigen 2026;-;-
 Sport Climbing;World Climbing Europe Series Leipzig 2026;-;-
+# Judo
+Judo;Paris Grand Slam 2026;GS# Parigi;B
+Judo;OTP Group Tashkent Grand Slam 2026;GS#Tashkent;B
+Judo;Tbilisi Grand Slam 2026;GS#Tbilisi;B
+Judo;Dushanbe Grand Slam 2026;GS#Tajikistan;B
+Judo;Qazaqstan Barysy Grand Slam 2026;GS#Kazakhstan;B
+Judo;Ulaanbaatar Grand Slam 2026;GS#Mongolia;B
+Judo;Ecole Mont-Olivet Lausanne Grand Slam 2026 - Switzerland;GS#Losanna;B
+Judo;Hungary Grand Slam 2026;GS#Budapest;B
+Judo;Abu Dhabi Grand Slam 2026;GS#AbuDhabi;B
+Judo;Tokyo Grand Slam 2026;GS#Tokyo;B
+Judo;European Senior Championships 2026 Individuals;2026🇪🇺Judo;A
+Judo;Baku World Senior Championships 2026 Individuals;2026🌐Judo;A
+Judo;African Senior Championships 2026 Individuals;2026🥋AFR;A
+Judo;Asian Senior Championships 2026 Individuals;2026🥋Asian;A
+Judo;Dushanbe World Judo Masters 2026;2026🥋Masters;A
+Judo;Panamerican Senior Championships 2026 Individuals;2026🥋Pan-Am;A
+Judo;20th Asian Games Aichi-Nagoya;⚛️AG2026;A
+Judo;Commonwealth Games Glasgow 2026;2026❃CWGames;A
+# Judo: gare che Gualtiero non ha inserito
+Judo;Grand Prix Upper Austria 2026;-;-
+Judo;Qingdao Grand Prix 2026;-;-
+Judo;Lima Grand Prix 2026;-;-
+Judo;Zagreb Grand Prix 2026;-;-
+Judo;Oceania Senior Championships 2026 Individuals;-;-
+Judo;XX Mediterranean Games 2026 Individuals;-;-
+Judo;XXV Central American and Caribbean Games 2026 Ind;-;-

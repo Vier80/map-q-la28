@@ -1,4 +1,4 @@
-# ponte_eventi.csv · versione 0.21 (30/12/2026) · tabella «torneo dell'agente -> tuo Evento -> database»
+# ponte_eventi.csv · versione 0.22 (30/12/2026) · tabella «torneo dell'agente -> tuo Evento -> database»
 # Una riga per torneo. L'Evento va scritto IDENTICO all'opzione di Notion: le formule cercano simboli come 🌐 e 🇪🇺.
 # Un torneo che non è qui non viene preparato: compare nel rapporto. Con evento e db = - il torneo è escluso per scelta.
 # Quinta colonna facoltativa: «confronta» = il torneo si confronta soltanto, senza aggiungere righe.
@@ -309,3 +309,28 @@ Archery;2026 World Archery Oceania Target Championships;-;-
 Archery;Tlaxcala 2026 Pan American Championships;-;-
 Archery;Oran 2026 African Archery Championships;-;-
 Archery;Juegos Suramericanos;-;-
+# Arrampicata
+Sport Climbing;World Climbing Series Bern 2026;2026🧗Berna;B
+Sport Climbing;World Climbing Series Keqiao 2026;2026🧗Keqiao;B
+Sport Climbing;World Climbing Series Comunidad de Madrid 2026;2026🧗Madrid;B
+Sport Climbing;World Climbing Series Wujiang 2026;2026🧗Wujiang;B
+Sport Climbing;World Climbing Series Innsbruck 2026;2026🧗Innsbruck;B
+Sport Climbing;World Climbing Series Prague 2026;2026🧗Praga;B
+Sport Climbing;World Climbing Series Chamonix 2026;2026🧗Chamonix;B
+Sport Climbing;World Climbing Series Krakow 2026;2026🧗Krakow;B
+Sport Climbing;World Climbing Series Chongqing 2026;2026🧗Chongqing;B
+Sport Climbing;World Climbing Series Guiyang 2026;2026🧗Guiyang;B
+Sport Climbing;World Climbing Series Koper 2026;2026🧗Koper;B
+Sport Climbing;World Climbing Series Salt Lake City 2026;2026🧗‍♀️SLCity;B
+Sport Climbing;World Climbing Series Santiago 2026;2026🧗‍♀️Santiago;B
+Sport Climbing;World Climbing Europe Championship Barcelona 2026;2026🇪🇺Boulder;A
+Sport Climbing;World Climbing Europe Championship Laval 2026;2026🇪🇺Climbing;A
+# Arrampicata: gare che Gualtiero non ha inserito
+Sport Climbing;World Climbing Europe Series Kaunas 2026;-;-
+Sport Climbing;World Climbing Europe Series Liptovský Mikuláš 2026;-;-
+Sport Climbing;World Climbing Europe Series Zakopane 2026;-;-
+Sport Climbing;World Climbing Europe Series Barcelona 2026;-;-
+Sport Climbing;World Climbing Europe Series St. Pölten 2026;-;-
+Sport Climbing;World Climbing Europe Series Žilina 2026;-;-
+Sport Climbing;World Climbing Europe Series Ostermundigen 2026;-;-
+Sport Climbing;World Climbing Europe Series Leipzig 2026;-;-

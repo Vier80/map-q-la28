@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Ponte risultati · dagli agenti a Risultati A e B – repo map-q-la28        versione 0.5 (30/12/2026)
+"""Ponte risultati · dagli agenti a Risultati A e B – repo map-q-la28        versione 0.6 (30/12/2026)
 
 DUE MODI DI LANCIO (variabile MODO)
   prova    (predefinito) legge e scrive solo il rapporto: Notion non cambia.
@@ -9,9 +9,9 @@ DUE MODI DI LANCIO (variabile MODO)
 
 CHE COSA FA
   1. Legge i risultati dai database degli agenti (Pentathlon, Trampoline, Badminton, Scherma, Tiro,
-     Ginnastica artistica).
-  2. Tiene i primi 8 di ogni gara e TUTTI gli italiani (decisione del 29/12/2026; nella scherma, per ora,
-     gli italiani oltre l'8° posto si contano soltanto; nel tiro e nella ginnastica si scrivono in Risultati A e si contano in B).
+     Ginnastica artistica e ritmica).
+  2. Tiene i primi 8 di ogni gara (nella ritmica i primi 10) e TUTTI gli italiani (decisione del 29/12/2026; nella scherma, per ora,
+     gli italiani oltre l'8° posto si contano soltanto; nel tiro e nell'artistica si scrivono in Risultati A e si contano in B).
   3. Trova la pagina dell'atleta in Athletes: prima con il codice federale, poi con nome + NOC.
      Chi non ha una pagina, o ha un nome solo simile, resta nel rapporto: lo sistema Gualtiero.
   4. Prepara la riga: Result, Evento, Anno, Mese, Disciplina, Athlete, Nations, 🏟️ Rating (badminton e scherma), PFM (ginnastica).
@@ -24,7 +24,7 @@ GLI STATI DI UNA RIGA
   DA CONTROLLARE            quel posto è già occupato da un altro atleta
   SENZA RATING              badminton e scherma: il Rating non si può calcolare
   IN ATTESA                 torneo finito da meno di 2 giorni: i dati possono ancora cambiare
-  OLTRE L'8°                scherma, e tiro e ginnastica in Risultati B: italiano dopo l'8° posto, solo contato (vedi «oltre» in SPORT)
+  OLTRE L'8°                scherma, e tiro e artistica in Risultati B: italiano dopo l'8° posto, solo contato (vedi «oltre» in SPORT)
   SOLO CONFRONTO            torneo che Gualtiero inserisce solo in parte (quinta colonna «confronta» in ponte_eventi.csv)
   DISCIPLINA ASSENTE        in Risultati A o B manca l'opzione della Disciplina: va aggiunta da Gualtiero
   INCERTO / DA CREARE       atleta non riconosciuto con certezza / senza pagina in Athletes
@@ -45,9 +45,10 @@ IL TIRO
   Squadre miste: la pagina è quella della coppia («Nome COGNOME/Nome COGNOME»); si tengono le 4 finaliste e le italiane.
   Lo skeet a squadre miste non si prepara: Gualtiero non lo inserisce.
 
-LA GINNASTICA ARTISTICA
+LA GINNASTICA ARTISTICA E RITMICA
   Il piazzamento è la colonna Posizione dell'agente; in più si scrive il punteggio in PFM (finale, o qualificazione
   per chi non è arrivato in finale). Solo Senior. Le squadre usano le pagine «ITA MAG Team», «ITA WAG Team»…
+  Ritmica: solo i due concorsi generali, come nell'agente; i gruppi usano le pagine «ITA RGI Group».
   Gli Eventi «26WC_…», NCAA, campionati nazionali ecc. sono l'elenco dei migliori punteggi di Gualtiero: non si toccano.
 
 FILE NELLA STESSA CARTELLA
@@ -110,9 +111,9 @@ def da_tenere(posto, noc, primi=PRIMI):
     return posto <= primi or A.pulisci_noc(noc) == CASA
 
 
-def da_classifica(righe):
+def da_classifica(righe, primi=PRIMI):
     """Sport a classifica: la colonna Posizione è già il piazzamento finale."""
-    return [(r, 1, str(int(r["Posizione"]))) for r in righe if r["Posizione"] and da_tenere(r["Posizione"], r["NOC"])]
+    return [(r, 1, str(int(r["Posizione"]))) for r in righe if r["Posizione"] and da_tenere(r["Posizione"], r["NOC"], primi)]
 
 
 def da_fasi(righe):
@@ -231,7 +232,7 @@ def da_tiro(righe):
 
 
 def prepara_ginnastica(righe):
-    """Ginnastica artistica: solo Senior; le squadre prendono il nome che hanno in Athletes («ITA MAG Team»)."""
+    """Ginnastica: solo Senior; squadre e gruppi prendono il nome che hanno in Athletes («ITA MAG Team», «ITA RGI Group»)."""
     righe = [dict(r) for r in righe if r["Fascia"] == "Senior"]
     gare = defaultdict(set)                                   # torneo -> gare FIG che portano lo stesso nome
     for r in righe:
@@ -243,6 +244,8 @@ def prepara_ginnastica(righe):
         if "Team" in r["Specialità"]:
             nome = r["Ginnasta"] if r["Ginnasta"] != r["NOC"] else r["NOC"]
             r["Ginnasta"] = f"{nome} {r['Specialità']}"
+        elif r["Specialità"].startswith("Group"):
+            r["Ginnasta"] = f"{r['Ginnasta']} RGI Group"
     return righe
 
 
@@ -265,6 +268,7 @@ RATING_SCHERMA = {"Coppa del Mondo": 320, "Grand Prix": 480, "Campionati contine
 # «oltre»  = False: gli italiani oltre l'8° posto si contano nel rapporto ma NON si scrivono (scherma: il FEN è
 #            una somma, e aggiungere piazzamenti ai soli italiani li farebbe salire rispetto agli altri)
 #          = "A": si scrivono solo in Risultati A, in B si contano soltanto (tiro: è come li inserisce Gualtiero)
+# «primi»  = quanti classificati si tengono, se non sono 8 (ritmica: 10, come li inserisce Gualtiero)
 # «punti»  = funzione che dà il punteggio da scrivere in PFM (solo ginnastica); se manca, PFM non si tocca
 # «agente» = nome nella lista AGENTI di athletes2.py; «disc» = Disciplina come è scritta in Risultati A e B
 SPORT = {
@@ -288,6 +292,10 @@ SPORT = {
                          colonne=["Posizione", "Specialità", "Fascia", "Finale punti", "Qualificazione punti", "ID univoco"],
                          posti=da_classifica, prepara=prepara_ginnastica, oltre="A", punti=punti_ginnastica,
                          disc=lambda r: GINNASTICA.get(r["Specialità"], r["Specialità"])),
+    "Gym Rhythmic": dict(agente="Gym Rhythmic", sport="Gym Rhythmic", codice="ID FIG", rating=None,
+                         colonne=["Posizione", "Specialità", "Fascia", "Finale punti", "Qualificazione punti", "ID univoco"],
+                         posti=lambda righe: da_classifica(righe, 10), primi=10, prepara=prepara_ginnastica, punti=punti_ginnastica,
+                         disc=lambda r: r["Specialità"]),
 }
 
 
@@ -439,7 +447,7 @@ def lavora(nome, sport, eventi, anno, athletes, manuali, discipline):
                 for lato in (1, 2):
                     partecipanti[r["Disciplina"]].add(A.chiave_id(r[f"ID BWF {lato}"]))
             valori_rating = {s: classifica.rating_torneo(torneo, s, p)[0] for s, p in partecipanti.items()}
-        opzioni = discipline[db]
+        opzioni, primi = discipline[db], sport.get("primi", PRIMI)
 
         def nome_disciplina(r):
             """La Disciplina con il nome esatto che ha in questo database."""
@@ -483,7 +491,7 @@ def lavora(nome, sport, eventi, anno, athletes, manuali, discipline):
                     if sbagliate:
                         nuova["stato"] = "ANNO SBAGLIATO"
                         nuova["motivo"] = f"la riga c'è già, con Anno = {sbagliate[0]['Anno'] or 'vuoto'}"
-                    elif posto <= PRIMI and len(occupati) >= previsti[disc, posto]:
+                    elif posto <= primi and len(occupati) >= previsti[disc, posto]:
                         nuova["stato"] = "DA CONTROLLARE"
                         nuova["motivo"] = "posto già occupato in Notion da un altro atleta"
                     elif sport["rating"] and not nuova[RATING]:
@@ -492,13 +500,14 @@ def lavora(nome, sport, eventi, anno, athletes, manuali, discipline):
                     else:
                         nuova["stato"] = "NUOVA" if ultimo <= limite else "IN ATTESA"
                 else:
-                    m = gemelle[0]
+                    # con due righe per la stessa gara (la finale e una «Q») si confronta quella con lo stesso posto
+                    m = next((x for x in gemelle if numero(x["Result"]) == numero(risultato)), gemelle[0])
                     nuova["Result a mano"], nuova["Rating a mano"] = m["Result"], m[RATING]
                     nuova["PFM a mano"] = (m[PUNTI] or "").strip()
                     nuova["stato"] = "UGUALE" if numero(m["Result"]) == numero(risultato) else "RESULT DIVERSO"
                     if len(gemelle) > 1:
                         nuova["motivo"] += f" · ATTENZIONE: {len(gemelle)} righe a mano per la stessa gara"
-            if (sport.get("oltre", True) not in (True, db) and numero(risultato) > PRIMI
+            if (sport.get("oltre", True) not in (True, db) and numero(risultato) > primi
                     and nuova["stato"] not in ("UGUALE", "RESULT DIVERSO", "ANNO SBAGLIATO")):
                 nuova["stato"] = "OLTRE L'8°"
             if nuova["stato"] == "NUOVA" and disc not in opzioni:
@@ -513,7 +522,7 @@ def lavora(nome, sport, eventi, anno, athletes, manuali, discipline):
             n = numero(m["Result"])
             solo_mano.append({"sport": nome, "db": db, "Evento": evento, "Disciplina": m["Disciplina"], "Result": m["Result"],
                               "atleta": ", ".join(per_pagina.get(a, a) for a in m["_atleti"]) or "(nessun atleta collegato)",
-                              "oltre i primi 8": "sì" if n and n > PRIMI else ""})
+                              "oltre i primi": "sì" if n and n > primi else ""})
         A.log(f"  {evento:<22} {db}  " + " · ".join(f"{k.lower()} {v}" for k, v in conta.most_common())
               + (f" · solo a mano {len(extra)}" if extra else ""))
     if esclusi:
@@ -546,7 +555,7 @@ def riepilogo(nome, pronte, solo_mano):
         if conta[stato]:
             A.log(f"  {stato.lower()} (non si scrivono): {conta[stato]}")
     A.log(f"  atleta senza pagina in Athletes: {conta['DA CREARE']} · incerti: {conta['INCERTO']}")
-    A.log(f"  presenti solo a mano: {len(extra)}, di cui {sum(1 for r in extra if r['oltre i primi 8'])} oltre i primi 8")
+    A.log(f"  presenti solo a mano: {len(extra)}, di cui {sum(1 for r in extra if r['oltre i primi'])} oltre i primi {SPORT[nome].get('primi', PRIMI)}")
     gare = {(r["Evento"], r["Disciplina"]): (r[RATING], r["Rating a mano"]) for r in mie if r["Rating a mano"]}
     scarti = [abs(a - b) for a, b in gare.values() if a and b]
     if scarti:
@@ -579,7 +588,7 @@ def riepilogo(nome, pronte, solo_mano):
         if a and b and abs(a - b) > 50:
             A.log(f"  RATING LONTANO  {evento} · {disc}: dall'ELO {a}, a mano {b}")
     for r in extra:
-        if not r["oltre i primi 8"]:
+        if not r["oltre i primi"]:
             A.log(f"  SOLO A MANO  {r['Evento']} · {r['Disciplina']} · {r['Result']} · {r['atleta']}")
 
 
@@ -673,7 +682,7 @@ def main():
     if MODO not in ("prova", "scrivi"):
         sys.exit(f"ERRORE: MODO sconosciuto: {MODO}. Ammessi: prova, scrivi")
     scelti = {n: s for n, s in SPORT.items() if scelto in ("tutti", n)}
-    A.log(f"PONTE RISULTATI · versione 0.5 · {', '.join(scelti)} · anno {anno} · "
+    A.log(f"PONTE RISULTATI · versione 0.6 · {', '.join(scelti)} · anno {anno} · "
           + ("SCRITTURA delle sole righe nuove" if MODO == "scrivi" else "SOLO PROVA: Notion non cambia"))
 
     athletes = A.leggi(A.DS_ATHLETES, ["Cognome e Nome", "Sport", "NOC", "Disciplina", "Nations"] +

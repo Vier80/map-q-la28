@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Ponte risultati · dagli agenti a Risultati A e B – repo map-q-la28        versione 0.17 (30/12/2026)
+"""Ponte risultati · dagli agenti a Risultati A e B – repo map-q-la28        versione 0.18 (30/12/2026)
 
 DUE MODI DI LANCIO (variabile MODO)
   prova    (predefinito) legge e scrive solo il rapporto: Notion non cambia.
@@ -9,12 +9,12 @@ DUE MODI DI LANCIO (variabile MODO)
 
 CHE COSA FA
   1. Legge i risultati dai database degli agenti (Pentathlon, Trampoline, Badminton, Scherma, Tiro,
-     Ginnastica artistica e ritmica, Canottaggio e beach sprint, Surf, Equitazione, Pugilato, Lotta, Tuffi, Tennistavolo).
+     Ginnastica artistica e ritmica, Canottaggio e beach sprint, Surf, Equitazione, Pugilato, Lotta, Tuffi, Tennistavolo, Vela).
   2. Tiene i primi 8 di ogni gara (nella ritmica i primi 10, ai Mondiali i primi 18) e TUTTI gli italiani (decisione del 29/12/2026; nella scherma, per ora,
      gli italiani oltre l'8° posto si contano soltanto; nel tiro e nell'artistica si scrivono in Risultati A e si contano in B).
   3. Trova la pagina dell'atleta in Athletes: prima con il codice federale, poi con nome + NOC.
      Chi non ha una pagina, o ha un nome solo simile, resta nel rapporto: lo sistema Gualtiero.
-  4. Prepara la riga: Result, Evento, Anno, Mese, Disciplina, Athlete, Nations, 🏟️ Rating (badminton, scherma e tennistavolo), PFM (ginnastica), Draw (pugilato e lotta), Score (tuffi).
+  4. Prepara la riga: Result, Evento, Anno, Mese, Disciplina, Athlete, Nations, 🏟️ Rating (badminton, scherma, tennistavolo e vela), PFM (ginnastica), Draw (pugilato e lotta), Score (tuffi).
   5. La confronta con le righe che ci sono già e scrive un rapporto.
 
 GLI STATI DI UNA RIGA
@@ -22,7 +22,7 @@ GLI STATI DI UNA RIGA
   NUOVA                     manca: è l'unico stato che viene scritto con MODO=scrivi
   ANNO SBAGLIATO            c'è già, ma con un Anno che non corrisponde all'Evento: scriverla farebbe un doppione
   DA CONTROLLARE            quel posto è già occupato da un altro atleta
-  SENZA RATING              badminton, scherma e tennistavolo: il Rating non si può calcolare
+  SENZA RATING              badminton, scherma, tennistavolo e vela: il Rating non si può calcolare
   IN ATTESA                 torneo finito da meno di 2 giorni: i dati possono ancora cambiare
   OLTRE L'8°                scherma, e tiro, artistica e tennistavolo in Risultati B: italiano dopo l'8° posto, solo contato (vedi «oltre» in SPORT)
   SOLO CONFRONTO            torneo che Gualtiero inserisce solo in parte (quinta colonna «confronta» in ponte_eventi.csv)
@@ -79,10 +79,17 @@ IL TENNISTAVOLO
   Se manca un incontro (Europe Smash 2026, una semifinale), chi ha vinto il turno prima e non compare più è uscito al turno dopo.
   Italiani oltre l'8° posto: si scrivono in Risultati A e si contano soltanto in B.
 
+LA VELA
+  Il posto è la colonna Posizione dell'agente (classifica finale assoluta); le barche mai partite non si preparano.
+  49er, 49er FX, 470 e Nacra 17: la pagina è quella dell'equipaggio («Timoniere/Prodiere»). Barche riconosciute dal codice
+  «ID WS», poi dal nome + NOC, poi dall'abbinamento già fatto dallo script ELO (vela-elo.json). Primi 10 a Mondiali ed Europei, primi 8 nelle altre regate, più tutti gli italiani.
+  In Risultati A la classe ILCA 6 è scritta «Women's Laser Radial ILCA6», in B «Women's Laser Radial ILCA 6».
+  Rating: come il badminton, con l'ELO di vela-elo.json, moltiplicato per FATTORE_VELA (valore provvisorio).
+
 FILE NELLA STESSA CARTELLA
   athletes2.py        lettura di Notion e confronto dei nomi (funzioni già collaudate, non si modifica)
   ponte_eventi.csv    tabella «torneo dell'agente -> tuo Evento -> database A o B»
-  badminton-elo.json, tennistavolo-elo.json   storico degli ELO, scritto da «ELO Badminton» e «ELO Tennis Tavolo»
+  badminton-elo.json, tennistavolo-elo.json, vela-elo.json   storico degli ELO, scritto dagli script ELO
 
 USO    NOTION_TOKEN=... SPORT=tutti ANNO=2026 MODO=prova python ponte_risultati.py
 """
@@ -106,7 +113,8 @@ MAX_NUOVE = int(os.getenv("MAX_NUOVE") or 100)                    # oltre questo
 GIORNI_ATTESA = 2              # un torneo si scrive solo se è finito da almeno 2 giorni
 # opzioni di Disciplina scritte in un altro modo in Risultati A o B: si usano solo se il nome giusto non esiste.
 # Se un giorno Gualtiero corregge l'opzione in Notion, lo script usa da solo il nome corretto.
-VARIANTI = {"Women's 10m Air Rifle": "Women's 10m Air Rilfe"}      # refuso presente in Risultati B
+VARIANTI = {"Women's 10m Air Rifle": "Women's 10m Air Rilfe",      # refuso presente in Risultati B
+            "Women's Laser Radial ILCA 6": "Women's Laser Radial ILCA6"}   # vela: in Risultati A è scritta senza spazio
 PRIMI = 8                      # quanti classificati tenere per ogni gara, oltre agli italiani
 CASA = "ITA"
 RATING = "🏟️ Rating"
@@ -709,6 +717,30 @@ def stessi_tuffatori(a, b):
     return all(stesso_tuffatore(x, y) for x, y in zip(a, b)) or len(a) == 2 and all(stesso_tuffatore(x, y) for x, y in zip(a, b[::-1]))
 
 
+FATTORE_VELA = 0.66            # Rating a mano / Rating dall'ELO nelle regate del 2026 (scheda 96 §5): valore provvisorio
+
+
+def prepara_vela(righe):
+    """Vela: toglie le barche mai partite e mette nome e codice dell'equipaggio nelle colonne del timoniere."""
+    fuori = []
+    for r in righe:
+        if (r["Note"] or "").startswith("mai partita") or not r["Posizione"]:
+            continue
+        ids = [(r[c] or "").strip().upper() for c in ("ID WS 1", "ID WS 2")]
+        ids = ["" if re.fullmatch(r"[A-Z]{3}\d+", x) else x for x in ids]          # «AUS81» è un numero velico, non un codice
+        if r["Prodiere"]:
+            r["Timoniere"] = f"{r['Timoniere']}/{r['Prodiere']}"
+            r["ID WS 1"] = "/".join(ids) if all(ids) else ""
+        else:
+            r["ID WS 1"] = ids[0]
+        fuori.append(r)
+    return fuori
+
+
+def primi_vela(righe):
+    return 10 if righe[0]["Tipo Evento"] in ("Mondiali", "Europei") else PRIMI
+
+
 # Rating della scherma: verificato su tutte le gare individuali del 2026 messe a mano (scheda 96)
 RATING_SCHERMA = {"Coppa del Mondo": 320, "Grand Prix": 480, "Campionati continentali": 520,
                   "Giochi continentali": 520, "Campionati del Mondo": 650}      # Olimpiadi: da decidere nel 2028
@@ -718,6 +750,7 @@ RATING_SCHERMA = {"Coppa del Mondo": 320, "Grand Prix": 480, "Campionati contine
 # «oltre»  = False: gli italiani oltre l'8° posto si contano nel rapporto ma NON si scrivono (scherma: il FEN è
 #            una somma, e aggiungere piazzamenti ai soli italiani li farebbe salire rispetto agli altri)
 #          = "A": si scrivono solo in Risultati A, in B si contano soltanto (tiro: è come li inserisce Gualtiero)
+# «spec»   = funzione che dà la specialità nel file ELO, se non è la colonna Disciplina (vela: Classe)
 # «primi»  = funzione che dice quanti classificati si tengono in un torneo, se non sono 8 (ritmica: 10, ai Mondiali 18)
 # «score»  = funzione che dà il punteggio da scrivere in Score (solo tuffi)
 # «draw»   = funzione che dà il numero da scrivere in Draw (pugilato e lotta)
@@ -770,6 +803,11 @@ SPORT = {
     "Tennis Tavolo": dict(agente="Tennis Tavolo", sport="Table Tennis", codice="ID ITTF", rating="tennistavolo-elo.json",
                           colonne=["Disciplina", "Turno", "Categoria", "Tabellone"], posti=da_tennistavolo, oltre="A", correggi=correggi_rating_tt,
                           disc=lambda r: "🏓" + A.DOPPI[r["Disciplina"]]),
+    "Vela": dict(agente="Vela", sport="Sailing", codice="ID WS", rating="vela-elo.json",
+                 colonne=["Classe", "Prodiere", "ID WS 2", "Posizione", "Note", "Tipo Evento"], prepara=prepara_vela,
+                 posti=lambda righe: da_classifica(righe, primi_vela(righe)), primi=primi_vela,
+                 spec=lambda r: r["Classe"], correggi=lambda v, spec, righe: v and round(v * FATTORE_VELA),
+                 disc=lambda r: r["Classe"]),
     "Rowing": dict(agente="Rowing", sport="Rowing", codice=None, rating=None,
                    colonne=["Disciplina", "Specialità", "Turno", "Barca", "Piazzamento finale", "Livello"],
                    posti=da_canottaggio, primi=primi_canottaggio, prepara=prepara_canottaggio("Rowing"), oltre="A",
@@ -800,8 +838,22 @@ class ClassificaElo:
 
     def __init__(self, percorso):
         dati = json.loads(Path(percorso).read_text(encoding="utf-8"))
+        if "barche" in dati:                                                       # vela: nomi diversi, stesso contenuto
+            self.inizio = {e["nome"]: e["inizio"] for e in dati["eventi"]}
+            self.atleti = [dict(b, spec=b["classe"], id_bwf=f"{b['classe']}|{A.chiave_nome(b['nome'])}") for b in dati["barche"]]
+            self.regate = {(e["nome"], e["classe"]): e["id"] for e in dati["eventi"]}
+            return
         self.inizio = {t["nome"]: t["data"] for t in dati["tornei"].values()}      # torneo -> primo giorno
         self.atleti = dati["atleti"]
+
+    def pagina_della_barca(self, torneo, spec, posto, nome):
+        """Vela: la pagina che lo script ELO ha già abbinato alla barca arrivata in quel posto (Matt / Matthew WEARN)."""
+        regata, buone = self.regate.get((torneo, spec)), []
+        for b in self.atleti:
+            if b["spec"] == spec and b["notion"] and any(x[2] == regata and x[3] == posto for x in b["storico"]):
+                if SequenceMatcher(None, A.chiave_nome(b["nome"]), A.chiave_nome(nome)).ratio() >= 0.7:
+                    buone.append(b["notion"].replace("-", ""))
+        return buone[0] if len(buone) == 1 else ""
 
     def rating_torneo(self, torneo, spec, partecipanti):
         """(Rating, quanti dei partecipanti avevano già un ELO)."""
@@ -966,7 +1018,12 @@ def lavora(nome, sport, eventi, anno, athletes, manuali, discipline):
     """Tutto il lavoro di uno sport. Restituisce le righe preparate e quelle presenti solo a mano."""
     agente = next(a for a in A.AGENTI if a["nome"] == sport["agente"])
     colonne = {c for voce in agente["chi"] for c in voce if c} | set(sport["colonne"]) | {"Torneo", "Data"} | (set() if agente.get("senza_genere") else {"Gender"})
-    righe = [r for r in A.leggi(agente["ds"], sorted(colonne), f"Agente {nome}") if (r["Data"] or "")[:4] == str(anno)]
+    col_torneo, col_data = agente.get("torneo", "Torneo"), agente.get("data", "Data")      # vela: «Evento» e «Data fine»
+    colonne = colonne - {"Torneo", "Data"} | {col_torneo, col_data}
+    righe = A.leggi(agente["ds"], sorted(colonne), f"Agente {nome}")
+    for r in righe:
+        r["Torneo"], r["Data"] = r[col_torneo], r[col_data]
+    righe = [r for r in righe if (r["Data"] or "")[:4] == str(anno)]
     if sport.get("prepara"):
         righe = sport["prepara"](righe)
     pagine = [p for p in athletes if p["Sport"] == sport["sport"]
@@ -1002,6 +1059,12 @@ def lavora(nome, sport, eventi, anno, athletes, manuali, discipline):
             for r in rr:
                 if r.get("Tabellone") == "Qualificazione":    # tennistavolo: conta solo il tabellone principale
                     continue
+                if hasattr(classifica, "regate"):             # vela: chi ha corso la regata lo dice lo storico dell'ELO
+                    spec = r["Classe"]
+                    if spec not in partecipanti:
+                        regata = classifica.regate.get((torneo, spec))
+                        partecipanti[spec] = {A.chiave_id(b["id_bwf"]) for b in classifica.atleti if b["spec"] == spec and any(x[2] == regata for x in b["storico"])}
+                    continue
                 for lato in (1, 2):
                     partecipanti[r["Disciplina"]].add(A.chiave_id(r[f"{sport['codice']} {lato}"]))
             valori_rating = {s: classifica.rating_torneo(torneo, s, p)[0] for s, p in partecipanti.items()}
@@ -1031,8 +1094,13 @@ def lavora(nome, sport, eventi, anno, athletes, manuali, discipline):
             disc = nome_disciplina(r)
             persona = (r[c_nome], A.pulisci_noc(r[c_noc]), A.chiave_id(r[c_id]) if c_id else "", sport.get("disc_atleti", sport["disc"])(r))   # in Athletes vale il nome giusto
             esito, pagina, motivo = trova_atleta(persona, pagine, sport)
+            if esito != "trovato" and hasattr(classifica, "regate"):                     # vela: l'ha già riconosciuta lo script ELO?
+                gia = classifica.pagina_della_barca(torneo, r["Classe"], int(r["Posizione"]), r[c_nome])
+                scelta = [p for p in pagine if gia and p["_page"].replace("-", "") == gia]
+                if scelta:
+                    esito, pagina, motivo = "trovato", scelta[0], "abbinata dallo script ELO"
             nuova = {"sport": nome, "db": db, "Evento": evento, "Anno": anno, "Mese": mese,
-                     "Disciplina": disc, "Result": risultato, RATING: fisso.get(r.get("Livello")) or valori_rating.get(r.get("Disciplina")),
+                     "Disciplina": disc, "Result": risultato, RATING: fisso.get(r.get("Livello")) or valori_rating.get(sport["spec"](r) if sport.get("spec") else r.get("Disciplina")),
                      "nazione": (",".join(x["id"] for x in pagina["Nations"] or []) or nazioni.get(A.codice_noc(pagina["NOC"]) or persona[1], "")) if pagina else "",
                      "atleta": pagina["Cognome e Nome"] if pagina else r[c_nome], "NOC": persona[1],
                      "pagina": pagina["_page"] if pagina else "", "motivo": motivo, "torneo": torneo,
@@ -1263,7 +1331,7 @@ def main():
     if MODO not in ("prova", "scrivi"):
         sys.exit(f"ERRORE: MODO sconosciuto: {MODO}. Ammessi: prova, scrivi")
     scelti = {n: s for n, s in SPORT.items() if scelto in ("tutti", n)}
-    A.log(f"PONTE RISULTATI · versione 0.17 · {', '.join(scelti)} · anno {anno} · "
+    A.log(f"PONTE RISULTATI · versione 0.18 · {', '.join(scelti)} · anno {anno} · "
           + ("SCRITTURA delle sole righe nuove" if MODO == "scrivi" else "SOLO PROVA: Notion non cambia"))
 
     athletes = A.leggi(A.DS_ATHLETES, ["Cognome e Nome", "Sport", "NOC", "Disciplina", "Nations"] +

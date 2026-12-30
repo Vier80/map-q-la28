@@ -1,4 +1,4 @@
-# ponte_eventi.csv · versione 0.20 (30/12/2026) · tabella «torneo dell'agente -> tuo Evento -> database»
+# ponte_eventi.csv · versione 0.21 (30/12/2026) · tabella «torneo dell'agente -> tuo Evento -> database»
 # Una riga per torneo. L'Evento va scritto IDENTICO all'opzione di Notion: le formule cercano simboli come 🌐 e 🇪🇺.
 # Un torneo che non è qui non viene preparato: compare nel rapporto. Con evento e db = - il torneo è escluso per scelta.
 # Quinta colonna facoltativa: «confronta» = il torneo si confronta soltanto, senza aggiungere righe.
@@ -294,3 +294,18 @@ Vela;2026 iQFOiL International Games Lanzarote;2026⛵︎Games#1;B
 Vela;2026 Dutch Water Week (SGS3);2026DutchWaterWeek;B
 Vela;2026 Kieler Woche (SGS4);2026KielerWoche;B
 Vela;2026 Sardinia Kiteboard Grand Slam (Quartu Sant'Elena);2026SardiniaKite;B
+# Tiro con l'arco
+Archery;Puebla 2026 Hyundai Archery World Cup stage 1;2026Puebla🏹;B
+Archery;Shanghai 2026 Hyundai Archery World Cup stage 2;2026Shanghai🏹;B
+Archery;Antalya 2026 Hyundai Archery World Cup stage 3;2026Antalya🏹;B
+Archery;Madrid 2026 Hyundai Archery World Cup stage 4;2026Madrid🏹;B
+Archery;Saltillo 2026 Hyundai Archery World Cup Final;2026Final🏹;B
+Archery;European Outdoor Championships 2026;2026🇪🇺Archery;A
+Archery;20th Asian Games Aichi-Nagoya 2026;⚛️AG2026;A
+Archery;Taranto 2026 Mediterranean Games;2026✘✘MeG;A
+Archery;XXV Juegos Centroamericanos y del Caribe Santo Domingo 2026;2026CA&CGames;A
+# Tiro con l'arco: gare che Gualtiero non ha inserito
+Archery;2026 World Archery Oceania Target Championships;-;-
+Archery;Tlaxcala 2026 Pan American Championships;-;-
+Archery;Oran 2026 African Archery Championships;-;-
+Archery;Juegos Suramericanos;-;-

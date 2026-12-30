@@ -1,4 +1,4 @@
-# ponte_eventi.csv · versione 0.10 (30/12/2026) · tabella «torneo dell'agente -> tuo Evento -> database»
+# ponte_eventi.csv · versione 0.11 (30/12/2026) · tabella «torneo dell'agente -> tuo Evento -> database»
 # Una riga per torneo. L'Evento va scritto IDENTICO all'opzione di Notion: le formule cercano simboli come 🌐 e 🇪🇺.
 # Un torneo che non è qui non viene preparato: compare nel rapporto. Con evento e db = - il torneo è escluso per scelta.
 # Quinta colonna facoltativa: «confronta» = il torneo si confronta soltanto, senza aggiungere righe.
@@ -195,3 +195,16 @@ Surfing;MEO Rip Curl Pro Portugal 2026;26RipCurl#10;B
 Surfing;Philippines Pro 2026;26PhiPRO#11;B
 Surfing;Lexus Pipe Masters 2026;26Masters#12;B
 Surfing;ISA World Surfing Games 2026;2026ISAGames;A
+# Equitazione (campionati, Finale di Coppa del Mondo, Rolex Grand Slam, completo a 5 stelle)
+Equestrian;The Dutch Masters 2026 - Rolex Grand Prix;2026👑DutchMasters;A
+Equestrian;The FEI World Cup Finals Fort Worth 2026;2026FEI🏆;A
+Equestrian;Kentucky Three-Day Event 2026;2026Kentucky⑶;A
+Equestrian;Badminton Horse Trials 2026;2026BadHorseTrials;A
+Equestrian;CHIO Aachen 2026 - Rolex Grand Prix;2026👑CHIOAachen;A
+Equestrian;Longines Luhmühlen Horse Trials 2026;-;-
+Equestrian;FEI World Championships Aachen 2026;2026🌐FEI;A
+Equestrian;FEI World Championships Aachen 2026 · Freestyle;2026🌐Freestyle;A
+Equestrian;Burghley Horse Trials 2026;2026Burghley;A
+Equestrian;Spruce Meadows Masters 2026 - CPKC International;2026SprugeMeadows;A
+Equestrian;Les 5 Etoiles de Pau 2026;-;-
+Equestrian;CHI Geneva 2026 - Rolex Grand Prix;2026Ginevra👑;A

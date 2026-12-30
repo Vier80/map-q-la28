@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Ponte risultati · dagli agenti a Risultati A e B – repo map-q-la28        versione 0.9 (30/12/2026)
+"""Ponte risultati · dagli agenti a Risultati A e B – repo map-q-la28        versione 0.10 (30/12/2026)
 
 DUE MODI DI LANCIO (variabile MODO)
   prova    (predefinito) legge e scrive solo il rapporto: Notion non cambia.
@@ -9,7 +9,7 @@ DUE MODI DI LANCIO (variabile MODO)
 
 CHE COSA FA
   1. Legge i risultati dai database degli agenti (Pentathlon, Trampoline, Badminton, Scherma, Tiro,
-     Ginnastica artistica e ritmica, Canottaggio e beach sprint, Surf).
+     Ginnastica artistica e ritmica, Canottaggio e beach sprint, Surf, Equitazione).
   2. Tiene i primi 8 di ogni gara (nella ritmica i primi 10, ai Mondiali i primi 18) e TUTTI gli italiani (decisione del 29/12/2026; nella scherma, per ora,
      gli italiani oltre l'8° posto si contano soltanto; nel tiro e nell'artistica si scrivono in Risultati A e si contano in B).
   3. Trova la pagina dell'atleta in Athletes: prima con il codice federale, poi con nome + NOC.
@@ -317,14 +317,14 @@ def da_beach_sprint(righe):
 
 
 # ---- surf
-def prepara_surf(righe):
-    """Il sito ISA non dà il codice WSL: se lo stesso surfista (nome + NOC) ha anche righe WSL, si copia il suo codice."""
-    codici = {}
+def copia_codici(righe, nome, codice):
+    """Alcune fonti non danno il codice federale: se la stessa persona (nome + NOC) lo ha in altre righe, si copia."""
+    chi, codici = (lambda r: (A.chiave_nome(r[nome]), r["NOC"])), defaultdict(set)
     for r in righe:
-        if A.chiave_id(r["ID WSL"]):
-            codici.setdefault((A.chiave_nome(r["Surfista"]), r["NOC"]), set()).add(r["ID WSL"])
-    unico = lambda r: next(iter(codici[k])) if len(codici.get(k := (A.chiave_nome(r["Surfista"]), r["NOC"]), ())) == 1 else ""
-    return [r if A.chiave_id(r["ID WSL"]) else dict(r, **{"ID WSL": unico(r)}) for r in righe]
+        if A.chiave_id(r[codice]):
+            codici[chi(r)].add(r[codice])
+    unico = lambda r: next(iter(codici[chi(r)])) if len(codici.get(chi(r), ())) == 1 else ""
+    return [r if A.chiave_id(r[codice]) else dict(r, **{codice: unico(r)}) for r in righe]
 
 
 def da_surf(righe):
@@ -352,6 +352,85 @@ def da_surf(righe):
                 t for limite, t in ((4, "SF"), (8, "QF"), (16, "R16"), (32, "R32"), (64, "R64"), (999, "R128")) if posto <= limite)
             if da_tenere(posto, r["NOC"]):
                 fuori.append((r, 1, esito))
+    return fuori
+
+
+# ---- equitazione
+RITIRI = {"EL": "EL", "RT": "RET", "RET": "RET", "WD": "WD", "DNS": "DNS", "DSQ": "DSQ"}     # sigle usate da Gualtiero
+CAMPIONATI = ("Campionati del Mondo", "Campionati Europei")
+
+
+def giri(r):
+    """Penalità dei giri di una prova di salto dal Dettaglio: «4 · 1 / (0 + 1) · = 5» -> [4, 1]. None = eliminato o ritirato."""
+    fuori = []
+    for pezzo in ((r or {}).get("Dettaglio") or "").split("·"):
+        pezzo = pezzo.strip()
+        if pezzo.startswith("="):
+            break
+        if pezzo:
+            m = re.match(r"\d+(?:\.\d+)?", pezzo)
+            fuori.append(float(m[0]) if m else None)
+    return fuori
+
+
+def generale_salto(righe):
+    """Campionati di salto: la classifica individuale somma le penalità di tre gare, che l'agente ha separate.
+
+    Sta davanti chi ha fatto più giri (la finale ne ha due, il secondo solo per i migliori 12); a parità di giri,
+    la somma delle penalità; chi non ha finito l'ultimo giro va in fondo al suo gruppo."""
+    gare = [{A.chiave_id(r["ID FEI"]) or r["Cavaliere"]: r for r in righe if f"{n} Competition" in r["Prova"]} for n in ("First", "Second", "Third")]
+    if not all(gare):
+        return []                                             # manca una gara: la classifica non è completa
+    ordine = {}
+    for chi, prima in gare[0].items():
+        m = re.search(r"\d+(?:\.\d+)?", prima["Punteggio"] or "")   # prima gara: tempo già convertito in penalità
+        if prima["Stato"] or not m:
+            continue
+        fatti = giri(gare[1].get(chi)) + giri(gare[2].get(chi))
+        ordine[chi] = (-len(fatti), None in fatti, round(float(m[0]) + sum(x or 0 for x in fatti), 2))
+    tutti = sorted(ordine.values())
+    return [dict(gare[0][chi], Posizione=tutti.index(o) + 1, Stato="") for chi, o in ordine.items()]
+
+
+def prepara_equitazione(righe):
+    """Tiene solo le gare che Gualtiero inserisce: campionati, Finale di Coppa del Mondo, Rolex Grand Slam e completo a 5 stelle.
+
+    Dressage: ai campionati il Grand Prix Special, e il Freestyle come torneo a parte («… · Freestyle»); in Finale il Freestyle."""
+    righe, fuori, salto = copia_codici(righe, "Cavaliere", "ID FEI"), [], defaultdict(list)
+    for r in righe:
+        prova, livello, disc = r["Prova"] or "", r["Livello"], r["Disciplina"]
+        if r["Tipo"] == "Squadra":
+            if livello in CAMPIONATI:
+                fuori.append(dict(r, Cavaliere=f"{r['NOC']} {disc} Team"))
+        elif livello in ("Rolex Grand Slam", "CCI5*-L") or livello in CAMPIONATI and disc == "Eventing":
+            fuori.append(r)
+        elif livello in CAMPIONATI and disc == "Dressage" and re.search("Special|Freestyle", prova):
+            fuori.append(dict(r, Torneo=r["Torneo"] + (" · Freestyle" if "Freestyle" in prova else "")))
+        elif livello in CAMPIONATI and disc == "Jumping":
+            salto[r["Torneo"]].append(r)
+        elif livello == "Finale Coppa del Mondo" and ("Freestyle" in prova if disc == "Dressage" else "Third Final Competition" in prova):
+            fuori.append(r)
+    return fuori + [x for rr in salto.values() for x in generale_salto(rr)]
+
+
+def primi_equitazione(righe):
+    """Quanti posti inserisce Gualtiero: campionati 20 squadre (e 15 cavalieri, vedi sotto), Rolex Grand Slam 12, altri 8."""
+    return {"Campionati del Mondo": 20, "Campionati Europei": 20, "Rolex Grand Slam": 12}.get(righe[0]["Livello"], 8)
+
+
+def da_equitazione(righe):
+    """Classifica: di un cavaliere con due cavalli vale il migliore. Gli italiani ritirati o eliminati solo nei campionati."""
+    fuori, visti = [], set()
+    for r in sorted(righe, key=lambda r: r["Posizione"] or 9999):
+        chi = (r["Disciplina"], r["Tipo"], r["Cavaliere"], r["NOC"])
+        if chi in visti:
+            continue
+        limite = 15 if r["Livello"] in CAMPIONATI and r["Tipo"] != "Squadra" else primi_equitazione(righe)
+        if r["Posizione"] and da_tenere(r["Posizione"], r["NOC"], limite):
+            fuori.append((r, 1, str(int(r["Posizione"]))))
+        elif not r["Posizione"] and r["Livello"] in CAMPIONATI and A.pulisci_noc(r["NOC"]) == CASA and r["Stato"] in RITIRI:
+            fuori.append((r, 1, RITIRI[r["Stato"]]))
+        visti.add(chi)
     return fuori
 
 
@@ -393,8 +472,12 @@ SPORT = {
                          posti=lambda righe: da_classifica(righe, primi_ritmica(righe)), primi=primi_ritmica, prepara=prepara_ginnastica, punti=punti_ginnastica,
                          disc=lambda r: r["Specialità"]),
     "Surfing": dict(agente="Surfing", sport="Surfing", codice="ID WSL", rating=None,
-                    colonne=["Turno", "Ordine turno", "Posizione", "Circuito"], posti=da_surf, prepara=prepara_surf,
+                    colonne=["Turno", "Ordine turno", "Posizione", "Circuito"], posti=da_surf, prepara=lambda righe: copia_codici(righe, "Surfista", "ID WSL"),
                     disc=lambda r: f"{r['Gender']}'s Surfing"),
+    "Equestrian": dict(agente="Equestrian", sport="Equestrian", codice="ID FEI", rating=None,
+                       colonne=["Disciplina", "Tipo", "Prova", "Livello", "Posizione", "Stato", "Punteggio", "Dettaglio"], posti=da_equitazione,
+                       primi=primi_equitazione, prepara=prepara_equitazione,
+                       disc=lambda r: f"{r['Disciplina']} {'Team' if r['Tipo'] == 'Squadra' else 'Individual'}"),
     "Rowing": dict(agente="Rowing", sport="Rowing", codice=None, rating=None,
                    colonne=["Disciplina", "Specialità", "Turno", "Barca", "Piazzamento finale", "Livello"],
                    posti=da_canottaggio, primi=primi_canottaggio, prepara=prepara_canottaggio("Rowing"), oltre="A",
@@ -523,6 +606,11 @@ def trova_atleta(persona, pagine, sport):
 
 
 # ====================================================================== CONFRONTO
+def stesso_risultato(a, b):
+    """Stesso posto (QF = 5); per EL, RET, WD deve essere uguale la sigla."""
+    return numero(a) == numero(b) and (numero(a) is not None or (a or "").strip() == (b or "").strip())
+
+
 def numero(risultato):
     """SF e 3 sono lo stesso piazzamento, QF e 5 pure: come nelle formule di Notion."""
     t = (risultato or "").strip()
@@ -549,7 +637,7 @@ def leggi_eventi():
 def lavora(nome, sport, eventi, anno, athletes, manuali, discipline):
     """Tutto il lavoro di uno sport. Restituisce le righe preparate e quelle presenti solo a mano."""
     agente = next(a for a in A.AGENTI if a["nome"] == sport["agente"])
-    colonne = {c for voce in agente["chi"] for c in voce if c} | set(sport["colonne"]) | {"Gender", "Torneo", "Data"}
+    colonne = {c for voce in agente["chi"] for c in voce if c} | set(sport["colonne"]) | {"Torneo", "Data"} | (set() if agente.get("senza_genere") else {"Gender"})
     righe = [r for r in A.leggi(agente["ds"], sorted(colonne), f"Agente {nome}") if (r["Data"] or "")[:4] == str(anno)]
     if sport.get("prepara"):
         righe = sport["prepara"](righe)
@@ -619,7 +707,7 @@ def lavora(nome, sport, eventi, anno, athletes, manuali, discipline):
                 if not gemelle:
                     if a_mano_rating:                         # la gara ha già il Rating di Gualtiero: vale quello
                         nuova[RATING] = a_mano_rating[0][0]
-                    posto = numero(risultato)
+                    posto = numero(risultato) or 9999         # EL, RET, WD: nessun posto
                     occupati = [m for m in gara if numero(m["Result"]) == posto]
                     sbagliate = [m for m in fuori_anno if m["Disciplina"] == disc and pagina["_page"] in m["_atleti"]]
                     if sbagliate:
@@ -635,13 +723,13 @@ def lavora(nome, sport, eventi, anno, athletes, manuali, discipline):
                         nuova["stato"] = "NUOVA" if ultimo <= limite else "IN ATTESA"
                 else:
                     # con due righe per la stessa gara (la finale e una «Q») si confronta quella con lo stesso posto
-                    m = next((x for x in gemelle if numero(x["Result"]) == numero(risultato)), gemelle[0])
+                    m = next((x for x in gemelle if stesso_risultato(x["Result"], risultato)), gemelle[0])
                     nuova["Result a mano"], nuova["Rating a mano"] = m["Result"], m[RATING]
                     nuova["PFM a mano"] = (m[PUNTI] or "").strip()
-                    nuova["stato"] = "UGUALE" if numero(m["Result"]) == numero(risultato) else "RESULT DIVERSO"
+                    nuova["stato"] = "UGUALE" if stesso_risultato(m["Result"], risultato) else "RESULT DIVERSO"
                     if len(gemelle) > 1:
                         nuova["motivo"] += f" · ATTENZIONE: {len(gemelle)} righe a mano per la stessa gara"
-            if (sport.get("oltre", True) not in (True, db) and numero(risultato) > primi
+            if (sport.get("oltre", True) not in (True, db) and (numero(risultato) or 9999) > primi
                     and nuova["stato"] not in ("UGUALE", "RESULT DIVERSO", "ANNO SBAGLIATO")):
                 nuova["stato"] = "OLTRE L'8°"
             if nuova["stato"] == "NUOVA" and disc not in opzioni:
@@ -816,7 +904,7 @@ def main():
     if MODO not in ("prova", "scrivi"):
         sys.exit(f"ERRORE: MODO sconosciuto: {MODO}. Ammessi: prova, scrivi")
     scelti = {n: s for n, s in SPORT.items() if scelto in ("tutti", n)}
-    A.log(f"PONTE RISULTATI · versione 0.9 · {', '.join(scelti)} · anno {anno} · "
+    A.log(f"PONTE RISULTATI · versione 0.10 · {', '.join(scelti)} · anno {anno} · "
           + ("SCRITTURA delle sole righe nuove" if MODO == "scrivi" else "SOLO PROVA: Notion non cambia"))
 
     athletes = A.leggi(A.DS_ATHLETES, ["Cognome e Nome", "Sport", "NOC", "Disciplina", "Nations"] +

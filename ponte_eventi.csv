@@ -1,4 +1,4 @@
-# ponte_eventi.csv · versione 0.3 (30/12/2026) · tabella «torneo dell'agente -> tuo Evento -> database»
+# ponte_eventi.csv · versione 0.4 (30/12/2026) · tabella «torneo dell'agente -> tuo Evento -> database»
 # Una riga per torneo. L'Evento va scritto IDENTICO all'opzione di Notion: le formule cercano simboli come 🌐 e 🇪🇺.
 # Un torneo che non è qui non viene preparato: compare nel rapporto. Con evento e db = - il torneo è escluso per scelta.
 sport;torneo;evento;db
@@ -100,3 +100,20 @@ Scherma;Coppa del Mondo Berne 2026 · 11;26WC#Berna;B
 Scherma;Coppa del Mondo Shanghai 2026 · 12;26WC#Shanghai;B
 Scherma;Grand Prix Orléans 2026 · 12;26GPOrleans;B
 Scherma;Coppa del Mondo Tashkent 2026 · 12;26WC#Tashkent;B
+# Tiro
+Shooting;Campionati continentali Doha 2026;2026Asian🎯;A
+Shooting;Campionati continentali New Delhi 2026;2026Asian🎯;A
+Shooting;Campionati continentali Yerevan 2026;2026🇪🇺Shooting;A
+Shooting;Coppa del Mondo Tangier 2026;26WCTangeri;B
+Shooting;Coppa del Mondo Granada 2026;26WCGranada;B
+Shooting;Campionati continentali Osijek 2026;2026🇪🇺🎯;A
+Shooting;Coppa del Mondo Almaty 2026;26WCAlmaty;B
+Shooting;Coppa del Mondo Munich 2026;26WCMonaco;B
+Shooting;Coppa del Mondo Lonato 2026;26WCLonato;B
+Shooting;Coppa del Mondo Hangzhou 2026;26WCHangzhou;B
+Shooting;Giochi continentali Aichi-Nagoya 2026;⚛️AG2026;A
+Shooting;Campionati continentali Athens 2026;2026🇪🇺Shotgun;A
+Shooting;Coppa del Mondo Cairo 2026;26WCCairo;B
+Shooting;Campionati del Mondo Doha 2026;2026🌐ISSF;A
+Shooting;Campionati continentali Lima 2026;2026🎯AME;A
+Shooting;Finale di Coppa del Mondo Rome 2026;2026🔫ISSF;A

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Ponte risultati · dagli agenti a Risultati A e B – repo map-q-la28        versione 0.16 (30/12/2026)
+"""Ponte risultati · dagli agenti a Risultati A e B – repo map-q-la28        versione 0.17 (30/12/2026)
 
 DUE MODI DI LANCIO (variabile MODO)
   prova    (predefinito) legge e scrive solo il rapporto: Notion non cambia.
@@ -34,6 +34,8 @@ IL RATING
   Badminton e tennistavolo: formula di Gualtiero: gli 8 partecipanti messi meglio in classifica, un punteggio per ognuno, somma.
   Come classifica si usa l'ELO PRIMA del torneo (decisione del 29/12/2026), letto da badminton-elo.json
   e da tennistavolo-elo.json.
+  Doppi del tennistavolo: le coppie con un ELO sono poche, quindi il valore verrebbe troppo alto. Si moltiplica per un
+  fattore ricavato dalle gare del 2026 (FATTORE_DOPPI_TT); non nelle WTT Finals, dove il Rating a mano è quasi il massimo.
   Se per quella gara c'è già un Rating messo a mano, si usa quello.
 
 LA SCHERMA
@@ -198,6 +200,17 @@ def da_tabellone(righe):
 TURNI_TT = [("Round of 128", "R128"), ("Round of 64", "R64"), ("Round of 32", "R32"), ("Round of 16", "R16"),
             ("Quarter Final", "QF"), ("Semi Final", "SF"), ("Final", "2")]      # turno -> Result di chi perde
 QUALIFICAZIONI_TT = {f"Qualifying Round {n}": f"q{n}" for n in range(1, 5)}
+
+
+# correzione del Rating dei doppi, ricavata dalle gare del 2026 con il Rating a mano (scheda 96 §5); WD va già bene così
+FATTORE_DOPPI_TT = {"MD": 0.58, "XD": 0.55}
+
+
+def correggi_rating_tt(valore, spec, righe):
+    """Rating dei doppi del tennistavolo: valore dall'ELO x fattore, arrotondato. WTT Finals e singolari restano uguali."""
+    if not valore or righe[0]["Categoria"] == "WTT Finals":
+        return valore
+    return round(valore * FATTORE_DOPPI_TT.get(spec, 1))
 
 
 def da_tennistavolo(righe):
@@ -708,6 +721,7 @@ RATING_SCHERMA = {"Coppa del Mondo": 320, "Grand Prix": 480, "Campionati contine
 # «primi»  = funzione che dice quanti classificati si tengono in un torneo, se non sono 8 (ritmica: 10, ai Mondiali 18)
 # «score»  = funzione che dà il punteggio da scrivere in Score (solo tuffi)
 # «draw»   = funzione che dà il numero da scrivere in Draw (pugilato e lotta)
+# «correggi» = funzione che corregge il Rating calcolato dall'ELO (solo tennistavolo, doppi)
 # «punti»  = funzione che dà il punteggio da scrivere in PFM (solo ginnastica); se manca, PFM non si tocca
 # «agente» = nome nella lista AGENTI di athletes2.py; «disc» = Disciplina come è scritta in Risultati A e B
 SPORT = {
@@ -754,7 +768,7 @@ SPORT = {
                    posti=da_tuffi, primi=primi_tuffi, score=punteggio_tuffi,
                    disc=lambda r: f"{A.G[r['Gender']]} {r['Specialità']}", disc_atleti=A.disciplina_tuffi),
     "Tennis Tavolo": dict(agente="Tennis Tavolo", sport="Table Tennis", codice="ID ITTF", rating="tennistavolo-elo.json",
-                          colonne=["Disciplina", "Turno", "Categoria", "Tabellone"], posti=da_tennistavolo, oltre="A",
+                          colonne=["Disciplina", "Turno", "Categoria", "Tabellone"], posti=da_tennistavolo, oltre="A", correggi=correggi_rating_tt,
                           disc=lambda r: "🏓" + A.DOPPI[r["Disciplina"]]),
     "Rowing": dict(agente="Rowing", sport="Rowing", codice=None, rating=None,
                    colonne=["Disciplina", "Specialità", "Turno", "Barca", "Piazzamento finale", "Livello"],
@@ -991,6 +1005,8 @@ def lavora(nome, sport, eventi, anno, athletes, manuali, discipline):
                 for lato in (1, 2):
                     partecipanti[r["Disciplina"]].add(A.chiave_id(r[f"{sport['codice']} {lato}"]))
             valori_rating = {s: classifica.rating_torneo(torneo, s, p)[0] for s, p in partecipanti.items()}
+            if sport.get("correggi"):
+                valori_rating = {s: sport["correggi"](v, s, rr) for s, v in valori_rating.items()}
         opzioni, primi = discipline[db], sport["primi"](rr) if sport.get("primi") else PRIMI
 
         def nome_disciplina(r):
@@ -1247,7 +1263,7 @@ def main():
     if MODO not in ("prova", "scrivi"):
         sys.exit(f"ERRORE: MODO sconosciuto: {MODO}. Ammessi: prova, scrivi")
     scelti = {n: s for n, s in SPORT.items() if scelto in ("tutti", n)}
-    A.log(f"PONTE RISULTATI · versione 0.16 · {', '.join(scelti)} · anno {anno} · "
+    A.log(f"PONTE RISULTATI · versione 0.17 · {', '.join(scelti)} · anno {anno} · "
           + ("SCRITTURA delle sole righe nuove" if MODO == "scrivi" else "SOLO PROVA: Notion non cambia"))
 
     athletes = A.leggi(A.DS_ATHLETES, ["Cognome e Nome", "Sport", "NOC", "Disciplina", "Nations"] +

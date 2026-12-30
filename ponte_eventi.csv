@@ -1,4 +1,4 @@
-# ponte_eventi.csv · versione 0.7 (30/12/2026) · tabella «torneo dell'agente -> tuo Evento -> database»
+# ponte_eventi.csv · versione 0.8 (30/12/2026) · tabella «torneo dell'agente -> tuo Evento -> database»
 # Una riga per torneo. L'Evento va scritto IDENTICO all'opzione di Notion: le formule cercano simboli come 🌐 e 🇪🇺.
 # Un torneo che non è qui non viene preparato: compare nel rapporto. Con evento e db = - il torneo è escluso per scelta.
 # Quinta colonna facoltativa: «confronta» = il torneo si confronta soltanto, senza aggiungere righe.
@@ -169,3 +169,15 @@ Gym Rhythmic;XX Mediterranean Games 2026 - Taranto (ITA);2026MedGames;A
 Gym Rhythmic;Grand Prix Brno 2026 - Brno (CZE);-;-
 Gym Rhythmic;XIII Juegos Suramericanos - Santa Fe 2026 - Rosario Santa Fe (ARG);2026SAGames🔥;A
 Gym Rhythmic;20th Asian Games Aichi-Nagoya 2026 - Nagoya (JPN);⚛️AG2026;A
+# Canottaggio
+Rowing;2026 World Rowing Cup I (ESP);2026Siviglia;B
+Rowing;2026 World Rowing Cup II (BUL);2026Plovdiv;B
+Rowing;2026 World Rowing Cup III (SUI);2026Lucerna;B
+Rowing;2026 European Rowing Championships (ITA);-;-
+Rowing;2026 World Rowing Championships (NED);2026🌐Rowing;A
+Rowing;2026 Mediterranean Games (ITA);-;-
+Rowing;2026 18th African Rowing Championships (TUN);-;-
+# Canottaggio, beach sprint
+Rowing Coastal;2026 Asian Rowing Beach Sprint Championships (THA);-;-
+Rowing Coastal;2026 European Rowing Beach Sprint Championships (ESP);2026🇪🇺Sprint;A
+Rowing Coastal;2026 World Rowing Beach Sprint Finals (CHN);2026🚣🏻Finals;A

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Ponte risultati · dagli agenti a Risultati A e B – repo map-q-la28        versione 0.12 (30/12/2026)
+"""Ponte risultati · dagli agenti a Risultati A e B – repo map-q-la28        versione 0.13 (30/12/2026)
 
 DUE MODI DI LANCIO (variabile MODO)
   prova    (predefinito) legge e scrive solo il rapporto: Notion non cambia.
@@ -9,12 +9,12 @@ DUE MODI DI LANCIO (variabile MODO)
 
 CHE COSA FA
   1. Legge i risultati dai database degli agenti (Pentathlon, Trampoline, Badminton, Scherma, Tiro,
-     Ginnastica artistica e ritmica, Canottaggio e beach sprint, Surf, Equitazione, Pugilato).
+     Ginnastica artistica e ritmica, Canottaggio e beach sprint, Surf, Equitazione, Pugilato, Lotta).
   2. Tiene i primi 8 di ogni gara (nella ritmica i primi 10, ai Mondiali i primi 18) e TUTTI gli italiani (decisione del 29/12/2026; nella scherma, per ora,
      gli italiani oltre l'8° posto si contano soltanto; nel tiro e nell'artistica si scrivono in Risultati A e si contano in B).
   3. Trova la pagina dell'atleta in Athletes: prima con il codice federale, poi con nome + NOC.
      Chi non ha una pagina, o ha un nome solo simile, resta nel rapporto: lo sistema Gualtiero.
-  4. Prepara la riga: Result, Evento, Anno, Mese, Disciplina, Athlete, Nations, 🏟️ Rating (badminton e scherma), PFM (ginnastica), Draw (pugilato).
+  4. Prepara la riga: Result, Evento, Anno, Mese, Disciplina, Athlete, Nations, 🏟️ Rating (badminton e scherma), PFM (ginnastica), Draw (pugilato e lotta).
   5. La confronta con le righe che ci sono già e scrive un rapporto.
 
 GLI STATI DI UNA RIGA
@@ -57,6 +57,12 @@ IL PUGILATO
   Giochi del Mediterraneo, centroamericani e sudamericani: solo le 4 medaglie, più tutti gli italiani.
   Draw = numero di pugili della categoria. I nomi scritti in modo troppo diverso sono nella tabella SOPRANNOMI.
 
+LA LOTTA
+  Ogni riga dell'agente è un incontro. 1 e 2 dalla finale, 3 e 5 dalle finali per il bronzo; dal 7° posto in giù
+  l'ordine lo danno i punti di classifica UWW (5 schienata, 4 superiorità, 3 ai punti…), come sul sito UWW.
+  Atleti riconosciuti dal codice «ID UWW». Primi 8 ai Mondiali, 4 ai Panamericani e ai Giochi asiatici, 6 negli altri,
+  più tutti gli italiani. Il nome del torneo in ponte_eventi.csv porta l'anno («Zagreb Open · 2026»), perché UWW lo ripete.
+
 FILE NELLA STESSA CARTELLA
   athletes2.py        lettura di Notion e confronto dei nomi (funzioni già collaudate, non si modifica)
   ponte_eventi.csv    tabella «torneo dell'agente -> tuo Evento -> database A o B»
@@ -92,7 +98,7 @@ PUNTI = "PFM"                  # colonna di testo in cui Gualtiero scrive il pun
 
 
 # ====================================================================== SICUREZZA
-DRAW = "Draw"                  # numero di pugili nella categoria (pugilato)
+DRAW = "Draw"                  # numero di atleti nella categoria (pugilato e lotta)
 COLONNE_SCRITTE = {"Result", "Evento", "Anno", "Mese", "Disciplina", "Athlete", "Nations", RATING, PUNTI, DRAW}
 
 
@@ -486,6 +492,108 @@ def da_pugilato(righe):
     return fuori
 
 
+# ---------------------------------------------------------------------- lotta
+# Le 18 categorie olimpiche; le altre 12 in Notion hanno 🔴 davanti
+LOTTA_OLIMPICA = {f"Men's {k}kg FS" for k in (57, 65, 74, 86, 97, 125)} | {f"Men's {k}kg GR" for k in (60, 67, 77, 87, 97, 130)} | {
+    f"Women's {k}kg WW" for k in (50, 53, 57, 62, 68, 76)}
+# Punti di classifica UWW per tipo di vittoria: (a chi vince, a chi perde)
+PUNTI_UWW = {"VFA": (5, 0), "VFO": (5, 0), "VIN": (5, 0), "DSQ": (5, 0), "VCA": (5, 0), "2DSQ": (0, 0),
+             "VSU": (4, 0), "VSU1": (4, 1), "VPO": (3, 0), "VPO1": (3, 1)}
+
+
+def categoria_lotta(r):
+    """«Freestyle» + «57 kg» -> «Men's 57kg FS»; le categorie non olimpiche prendono il 🔴."""
+    d = f"{A.G[r['Gender']]} {r['Categoria'].replace(' ', '')} {A.STILI[r['Stile']]}"
+    return d if d in LOTTA_OLIMPICA else "🔴" + d
+
+
+def chi_lotta(r, lato):
+    """Il lottatore: il codice UWW (due indiani possono avere lo stesso nome), altrimenti il nome."""
+    return r[f"ID UWW {lato}"] or r[f"Player {lato}"]
+
+
+def prepara_lotta(righe):
+    """UWW ripete ogni anno lo stesso nome («Senior World Championships»): si aggiunge l'anno.
+    Conta anche i lottatori della categoria (Draw) e toglie gli incontri doppi."""
+    viste, buone, lottatori = set(), [], defaultdict(set)
+    for r in righe:
+        if r["ID Univoco"] and r["ID Univoco"] in viste:
+            continue
+        viste.add(r["ID Univoco"])
+        r = dict(r, Torneo=f"{' '.join(r['Torneo'].split())} · {r['Data'][:4]}", _disc=categoria_lotta(r),
+                 _lato=1 if r["Vincitore"] == r["Player 1"] else 2 if r["Vincitore"] == r["Player 2"] else 0)
+        buone.append(r)
+        lottatori[r["Torneo"], r["_disc"]] |= {chi_lotta(r, 1), chi_lotta(r, 2)}
+    return [dict(r, _draw=len(lottatori[r["Torneo"], r["_disc"]])) for r in buone]
+
+
+def bilancio_lotta(incontri):
+    """Per ogni lottatore: vittorie e i criteri UWW, dal più importante (punti di classifica, schienate, superiorità, punti fatti, punti subiti)."""
+    conto = defaultdict(lambda: [0, 0, 0, 0, 0, 0])
+    for r in incontri:
+        m = re.search(r"(?:(\d+)-(\d+))?\s*\((\w+)\)", r["Score"] or "")
+        fatti, tipo = ((int(m[1] or 0), int(m[2] or 0)), m[3]) if m else ((0, 0), "")
+        vince, perde = PUNTI_UWW.get(tipo, (3, 1))
+        for lato in (1, 2):
+            c, ha_vinto = conto[chi_lotta(r, lato)], r["_lato"] == lato
+            c[0] += ha_vinto
+            c[1] += vince if ha_vinto else perde
+            c[2] += ha_vinto and tipo == "VFA"
+            c[3] += ha_vinto and tipo.startswith("VSU")
+            c[4] += fatti[lato - 1]
+            c[5] -= fatti[2 - lato]                           # con il segno meno: chi subisce meno sta davanti
+    return conto
+
+
+def classifica_lotta(incontri):
+    """{lottatore: posto} di una categoria, oppure {} se non è finita.
+
+    Tabellone: 1 e 2 dalla finale, 3 e 5 dalle due finali per il bronzo (3 e 4 se la finale è una sola), poi tutti gli
+    altri in ordine di punti di classifica. Girone unico: vittorie; a parità tra due lo scontro diretto, poi gli stessi criteri."""
+    conto, posti = bilancio_lotta(incontri), {}
+    premi = {"Final 1-2": (1, 2), "Gold": (1, 2), "Final 3-5": (3, 5), "Final 3-4": (3, 4)}
+    for r in incontri:
+        if r["Turno"] in premi and r["_lato"]:
+            for lato in (1, 2):
+                posti[chi_lotta(r, lato)] = premi[r["Turno"]][0 if lato == r["_lato"] else 1]
+    if 1 in posti.values():
+        resto = sorted((c for c in conto if c not in posti), key=lambda c: conto[c][1:], reverse=True)
+        return posti | {c: len(posti) + i for i, c in enumerate(resto, 1)}
+    n = len(conto)
+    if not all(re.fullmatch(r"Round \d+", r["Turno"] or "") for r in incontri) or len(incontri) < n * (n - 1) // 2:
+        return {}                                             # manca la finale, o il girone non è completo
+    ordine = sorted(conto, key=lambda c: conto[c], reverse=True)
+    pari = Counter(conto[c][0] for c in conto)
+    for i in range(n - 1):
+        a, b = ordine[i], ordine[i + 1]
+        if conto[a][0] == conto[b][0] and pari[conto[a][0]] == 2 and any(
+                {chi_lotta(r, 1), chi_lotta(r, 2)} == {a, b} and r["_lato"] and chi_lotta(r, r["_lato"]) == b for r in incontri):
+            ordine[i], ordine[i + 1] = b, a
+    return {c: i for i, c in enumerate(ordine, 1)}
+
+
+def primi_lotta(righe):
+    """Quanti classificati inserisce Gualtiero: 8 ai Mondiali, 4 ai Panamericani e ai Giochi (solo medaglie), altrimenti 6."""
+    if righe[0]["Tipo Torneo"] in ("Mondiali", "Olimpiadi"):
+        return 8
+    return 4 if re.search("Pan-American|Asian Games", righe[0]["Torneo"]) else 6
+
+
+def da_lotta(righe):
+    """Una riga per lottatore: i primi della categoria e tutti gli italiani, con il posto in cifre."""
+    gare, primi, fuori = defaultdict(list), primi_lotta(righe), []
+    for r in righe:
+        gare[r["_disc"]].append(r)
+    for incontri in gare.values():
+        posti = classifica_lotta(incontri)
+        dove = {chi_lotta(r, lato): (r, lato) for r in incontri for lato in (1, 2)}
+        for c, posto in sorted(posti.items(), key=lambda x: x[1]):
+            r, lato = dove[c]
+            if da_tenere(posto, r[f"NOC {lato}"], primi):
+                fuori.append((r, lato, str(posto)))
+    return fuori
+
+
 # Rating della scherma: verificato su tutte le gare individuali del 2026 messe a mano (scheda 96)
 RATING_SCHERMA = {"Coppa del Mondo": 320, "Grand Prix": 480, "Campionati continentali": 520,
                   "Giochi continentali": 520, "Campionati del Mondo": 650}      # Olimpiadi: da decidere nel 2028
@@ -496,7 +604,7 @@ RATING_SCHERMA = {"Coppa del Mondo": 320, "Grand Prix": 480, "Campionati contine
 #            una somma, e aggiungere piazzamenti ai soli italiani li farebbe salire rispetto agli altri)
 #          = "A": si scrivono solo in Risultati A, in B si contano soltanto (tiro: è come li inserisce Gualtiero)
 # «primi»  = funzione che dice quanti classificati si tengono in un torneo, se non sono 8 (ritmica: 10, ai Mondiali 18)
-# «draw»   = funzione che dà il numero da scrivere in Draw (solo pugilato)
+# «draw»   = funzione che dà il numero da scrivere in Draw (pugilato e lotta)
 # «punti»  = funzione che dà il punteggio da scrivere in PFM (solo ginnastica); se manca, PFM non si tocca
 # «agente» = nome nella lista AGENTI di athletes2.py; «disc» = Disciplina come è scritta in Risultati A e B
 SPORT = {
@@ -534,6 +642,10 @@ SPORT = {
     "Boxing": dict(agente="Boxing", sport="Boxing", codice=None, rating=None, colonne=["Categoria", "Turno"],
                    posti=da_pugilato, primi=primi_pugilato, prepara=prepara_pugilato, draw=lambda r: r["_draw"],
                    disc=lambda r: r["Categoria"]),
+    "Wrestling": dict(agente="Wrestling", sport="Wrestling", codice="ID UWW", rating=None,
+                      colonne=["Categoria", "Stile", "Turno", "Vincitore", "Score", "Tipo Torneo", "ID Univoco"],
+                      posti=da_lotta, primi=primi_lotta, prepara=prepara_lotta, draw=lambda r: r["_draw"],
+                      disc=lambda r: r["_disc"]),
     "Rowing": dict(agente="Rowing", sport="Rowing", codice=None, rating=None,
                    colonne=["Disciplina", "Specialità", "Turno", "Barca", "Piazzamento finale", "Livello"],
                    posti=da_canottaggio, primi=primi_canottaggio, prepara=prepara_canottaggio("Rowing"), oltre="A",
@@ -885,7 +997,7 @@ def riepilogo(nome, pronte, solo_mano):
                   f"agente {r[PUNTI]}, a mano {r['PFM a mano']}")
     con_draw = {(r["Evento"], r["Disciplina"]): (r[DRAW], r["Draw a mano"]) for r in mie if r[DRAW] and r["Draw a mano"]}
     if con_draw:
-        A.log(f"  Draw (numero di pugili): {len(con_draw)} categorie confrontate, {sum(1 for a, b in con_draw.values() if a == b)} uguali")
+        A.log(f"  Draw (atleti nella categoria): {len(con_draw)} categorie confrontate, {sum(1 for a, b in con_draw.values() if a == b)} uguali")
         for (evento, disc), (a, b) in con_draw.items():
             if a != b:
                 A.log(f"  DRAW DIVERSO  {evento} · {disc}: agente {a}, a mano {b:g}")
@@ -995,7 +1107,7 @@ def main():
     if MODO not in ("prova", "scrivi"):
         sys.exit(f"ERRORE: MODO sconosciuto: {MODO}. Ammessi: prova, scrivi")
     scelti = {n: s for n, s in SPORT.items() if scelto in ("tutti", n)}
-    A.log(f"PONTE RISULTATI · versione 0.12 · {', '.join(scelti)} · anno {anno} · "
+    A.log(f"PONTE RISULTATI · versione 0.13 · {', '.join(scelti)} · anno {anno} · "
           + ("SCRITTURA delle sole righe nuove" if MODO == "scrivi" else "SOLO PROVA: Notion non cambia"))
 
     athletes = A.leggi(A.DS_ATHLETES, ["Cognome e Nome", "Sport", "NOC", "Disciplina", "Nations"] +

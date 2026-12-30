@@ -1,4 +1,4 @@
-# ponte_eventi.csv · versione 0.13 (30/12/2026) · tabella «torneo dell'agente -> tuo Evento -> database»
+# ponte_eventi.csv · versione 0.14 (30/12/2026) · tabella «torneo dell'agente -> tuo Evento -> database»
 # Una riga per torneo. L'Evento va scritto IDENTICO all'opzione di Notion: le formule cercano simboli come 🌐 e 🇪🇺.
 # Un torneo che non è qui non viene preparato: compare nel rapporto. Con evento e db = - il torneo è escluso per scelta.
 # Quinta colonna facoltativa: «confronta» = il torneo si confronta soltanto, senza aggiungere righe.
@@ -226,3 +226,13 @@ Boxing;Papp Cup 2026 (solo finali);-;-
 Boxing;Europei U23 2026;-;-
 Boxing;IBA President Cup Istanbul 2026;-;-
 Boxing;World Boxing Cup Finals 2026;WorldCup#🥊Finals;B
+# LOTTA (agente UWW): il nome del torneo porta l'anno, perché UWW ripete ogni anno gli stessi nomi
+Wrestling;Zagreb Open · 2026;🤼2026 Zagreb Open;B
+Wrestling;Muhamet Malo · 2026;🤼2026MuhametMalo;B
+Wrestling;Senior Asian Championships · 2026;2026🤼Asian;A
+Wrestling;Senior European Championships · 2026;2026🤼🇪🇺;A
+Wrestling;Senior Pan-American Championships · 2026;2026🤼PanAm;A
+Wrestling;Ulaanbaatar Open · 2026;🤼2026UlaaOpen;B
+Wrestling;Polyák Imre Varga János & Kozma István Memorial · 2026;🤼2026Imre;B
+Wrestling;Asian Games · 2026;⚛️AG2026;A
+Wrestling;Senior World Championships · 2026;2026🌐Wrestling;A

@@ -1,4 +1,4 @@
-# ponte_eventi.csv · versione 0.2 (29/12/2026) · tabella «torneo dell'agente -> tuo Evento -> database»
+# ponte_eventi.csv · versione 0.3 (30/12/2026) · tabella «torneo dell'agente -> tuo Evento -> database»
 # Una riga per torneo. L'Evento va scritto IDENTICO all'opzione di Notion: le formule cercano simboli come 🌐 e 🇪🇺.
 # Un torneo che non è qui non viene preparato: compare nel rapporto. Con evento e db = - il torneo è escluso per scelta.
 sport;torneo;evento;db
@@ -59,3 +59,44 @@ Badminton;YEOSU VICTOR Korea Open 2026;-;-
 Badminton;Kumamoto Masters Japan 2026;-;-
 Badminton;LI-NING Hong Kong Open 2026;-;-
 Badminton;Syed Modi India International 2026;-;-
+# Scherma, solo gare individuali: il torneo porta il mese in cui finisce, perché la FIE ripete i nomi nello stesso anno
+Scherma;Grand Prix Doha 2026 · 01;GP Doha;B
+Scherma;Coppa del Mondo Salt Lake City 2026 · 01;WC# SLC;B
+Scherma;Grand Prix Tunis 2026 · 01;GP Tunisi;B
+Scherma;Coppa del Mondo Paris 2026 · 01;WC#Paris;B
+Scherma;Coppa del Mondo Hong Kong 2026 · 01;WC# HKG;B
+Scherma;Coppa del Mondo Fujairah 2026 · 01;WC# UAE;B
+Scherma;Grand Prix Turin 2026 · 02;GP Torino;B
+Scherma;Coppa del Mondo Wuxi 2026 · 02;WC# Wuxi;B
+Scherma;Coppa del Mondo Heidenheim 2026 · 02;WC# Heidenheim;B
+Scherma;Coppa del Mondo Astana 2026 · 03;WC#Astana;B
+Scherma;Coppa del Mondo Budapest 2026 · 03;WC# Budapest;B
+Scherma;Coppa del Mondo Tashkent 2026 · 03;WC# Tashkent;B
+Scherma;Grand Prix Lima 2026 · 03;GP Lima;B
+Scherma;Grand Prix Budapest 2026 · 04;GP Budapest;B
+Scherma;Coppa del Mondo Athènes 2026 · 04;WC#Atene;B
+Scherma;Coppa del Mondo Padua 2026 · 04;WC# Padova;B
+Scherma;Coppa del Mondo Cairo 2026 · 04;WC#Cairo;B
+Scherma;Coppa del Mondo Berne 2026 · 05;WC#Berna;B
+Scherma;Coppa del Mondo Lima 2026 · 05;WC#Lima;B
+Scherma;Coppa del Mondo St-Maur 2026 · 05;WC#St-Maur;B
+Scherma;Coppa del Mondo Cairo 2026 · 05;WC#Cairo;B
+Scherma;Grand Prix Shanghai 2026 · 05;GP Shanghai;B
+Scherma;Grand Prix Medellín 2026 · 05;GP Medellin;B
+Scherma;Grand Prix Incheon 2026 · 05;GP Incheon;B
+Scherma;Coppa del Mondo Istanbul 2026 · 05;WC#Istanbul;B
+Scherma;Campionati Asiatici Delhi 2026 · 06;2026🤺Asian;A
+Scherma;Campionati Europei Antony 2026 · 06;2026🇪🇺Fencing;A
+Scherma;Campionati Panamericani Lima 2026 · 06;2026🤺PanAm;A
+Scherma;Campionati Africani Abidjan 2026 · 06;-;-
+Scherma;Campionati del Mondo Hong Kong 2026 · 07;2026🌐Fencing;A
+Scherma;Coppa del Mondo Takamatsu City 2026 · 10;WC#Takamatsu;B
+Scherma;Coppa del Mondo Casablanca 2026 · 10;WC#Casablanca;B
+Scherma;Coppa del Mondo Oran 2026 · 10;WC#Oran;B
+Scherma;Coppa del Mondo Wuxi 2026 · 11;26WC#Wuxi;B
+Scherma;Coppa del Mondo Cairo 2026 · 11;26WC#Cairo;B
+Scherma;Coppa del Mondo Plovdiv 2026 · 11;WC#Plovdiv;B
+Scherma;Coppa del Mondo Berne 2026 · 11;26WC#Berna;B
+Scherma;Coppa del Mondo Shanghai 2026 · 12;26WC#Shanghai;B
+Scherma;Grand Prix Orléans 2026 · 12;26GPOrleans;B
+Scherma;Coppa del Mondo Tashkent 2026 · 12;26WC#Tashkent;B

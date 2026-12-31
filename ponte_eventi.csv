@@ -1,4 +1,4 @@
-# ponte_eventi.csv · versione 0.33 (31/12/2026) · tabella «torneo dell'agente -> tuo Evento -> database»
+# ponte_eventi.csv · versione 0.34 (31/12/2026) · tabella «torneo dell'agente -> tuo Evento -> database»
 # Una riga per torneo. L'Evento va scritto IDENTICO all'opzione di Notion: le formule cercano simboli come 🌐 e 🇪🇺.
 # Un torneo che non è qui non viene preparato: compare nel rapporto. Con evento e db = - il torneo è escluso per scelta.
 # Quinta colonna facoltativa: «confronta» = il torneo si confronta soltanto, senza aggiungere righe.
@@ -676,3 +676,13 @@ BMX-Race;Asian Continental Championships 2026 (MAS);-;-
 BMX-Race;XIII Juegos Sudamericanos ODESUR 2026 (ARG);-;-
 BMX-Race;20th Asian Games Aichi-Nagoya 2026 (JPN);-;-
 BMX-Race;African Continental Championships 2026 (RSA);-;-
+BMX Freestyle;UCI BMX Freestyle World Cup 2026 - Montpellier (FRA) 17-05;2026BMXFree🇫🇷;B
+BMX Freestyle;UCI BMX Freestyle World Cup 2026 - Birmingham (USA) 09-08;2026BMXFree🇺🇸;B
+BMX Freestyle;UCI BMX Freestyle World Cup 2026 - Shanghai (CHN) 18-10;2026BMXFree🇨🇳;B
+BMX Freestyle;UCI BMX Freestyle World Cup 2026 - Sakai (JPN) 29-11;-;-
+BMX Freestyle;UEC BMX Freestyle European Continental Championships 2026 (GER);-;-
+BMX Freestyle;Oceanian Continental Championships 2026 (AUS);-;-
+BMX Freestyle;Asian Continental Championships 2026 (CHN);-;-
+BMX Freestyle;XIII Juegos Sudamericanos ODESUR 2026 (ARG);-;-
+BMX Freestyle;20th Asian Games Aichi-Nagoya BMX Freestyle 2026 (JPN);-;-
+BMX Freestyle;American Continental Championships 2026 (CHI);-;-

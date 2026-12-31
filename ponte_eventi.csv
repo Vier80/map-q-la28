@@ -1,4 +1,4 @@
-# ponte_eventi.csv · versione 0.34 (31/12/2026) · tabella «torneo dell'agente -> tuo Evento -> database»
+# ponte_eventi.csv · versione 0.35 (31/12/2026) · tabella «torneo dell'agente -> tuo Evento -> database»
 # Una riga per torneo. L'Evento va scritto IDENTICO all'opzione di Notion: le formule cercano simboli come 🌐 e 🇪🇺.
 # Un torneo che non è qui non viene preparato: compare nel rapporto. Con evento e db = - il torneo è escluso per scelta.
 # Quinta colonna facoltativa: «confronta» = il torneo si confronta soltanto, senza aggiungere righe.
@@ -679,10 +679,28 @@ BMX-Race;African Continental Championships 2026 (RSA);-;-
 BMX Freestyle;UCI BMX Freestyle World Cup 2026 - Montpellier (FRA) 17-05;2026BMXFree🇫🇷;B
 BMX Freestyle;UCI BMX Freestyle World Cup 2026 - Birmingham (USA) 09-08;2026BMXFree🇺🇸;B
 BMX Freestyle;UCI BMX Freestyle World Cup 2026 - Shanghai (CHN) 18-10;2026BMXFree🇨🇳;B
-BMX Freestyle;UCI BMX Freestyle World Cup 2026 - Sakai (JPN) 29-11;-;-
-BMX Freestyle;UEC BMX Freestyle European Continental Championships 2026 (GER);-;-
+BMX Freestyle;UCI BMX Freestyle World Cup 2026 - Sakai (JPN) 29-11;2026BMXFree🇯🇵;B
+BMX Freestyle;UEC BMX Freestyle European Continental Championships 2026 (GER);2026🇪🇺BMX Freestyle;A
 BMX Freestyle;Oceanian Continental Championships 2026 (AUS);-;-
 BMX Freestyle;Asian Continental Championships 2026 (CHN);-;-
 BMX Freestyle;XIII Juegos Sudamericanos ODESUR 2026 (ARG);-;-
 BMX Freestyle;20th Asian Games Aichi-Nagoya BMX Freestyle 2026 (JPN);-;-
 BMX Freestyle;American Continental Championships 2026 (CHI);-;-
+MTB;UCI MTB World Cup 2026 - YongPyong (KOR) 03-05;2026MTB🚵#1;B
+MTB;UCI MTB World Cup 2026 - Nove Mesto Na Morave (CZE) 24-05;2026MTB🚵#2;B
+MTB;UCI MTB World Cup 2026 - Saalfelden-Leogang Salzburgerland (AUT) 14-06;2026MTB🚵#3;B
+MTB;UCI MTB World Cup 2026 - Lenzerheide (SUI) 21-06;2026MTB🚵4;B
+MTB;UCI MTB World Cup 2026 - La Thuile - Valle d'Aosta (ITA) 05-07;2026MTB🚵5;B
+MTB;UCI MTB World Cup 2026 - Pal Arinsal (AND) 12-07;2026MTB🚵6;B
+MTB;UEC Mountainbike European Continental Championships 2026 (SUI);2026🇪🇺UCI MTB;A
+MTB;UCI MTB World Cup 2026 - Haute-Savoie - Sallanches / Annecy (FRA) 23-08;2026MTB🚵7;B
+MTB;UCI MTB World Championships 2026 - Val di Sole (ITA);2026🌐UCI MTB;A
+MTB;UCI MTB World Cup 2026 - Soldier Hollow (USA) 20-09;2026MTB🚵#8;B
+MTB;UCI MTB World Cup 2026 - Lake Placid Olympic Sites (USA) 04-10;2026MTB🚵#9;B
+MTB;Oceanian Continental Championships 2026 (AUS);-;-
+MTB;American Continental Championships 2026 (PAR);-;-
+MTB;African Continental Championships 2026 (CIV);-;-
+MTB;Asian Continental Championships 2026 (UZB);-;-
+MTB;Juegos Centro Americanos y del Caribe Santo Domingo 2026 (DOM);-;-
+MTB;XIII Juegos Sudamericanos ODESUR 2026 (ARG);-;-
+MTB;20th Asian Games Aichi-Nagoya 2026 (JPN);-;-

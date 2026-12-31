@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Ponte risultati · dagli agenti a Risultati A e B – repo map-q-la28        versione 0.33 (31/12/2026)
+"""Ponte risultati · dagli agenti a Risultati A e B – repo map-q-la28        versione 0.34 (31/12/2026)
 
 DUE MODI DI LANCIO (variabile MODO)
   prova    (predefinito) legge e scrive solo il rapporto: Notion non cambia.
@@ -9,7 +9,7 @@ DUE MODI DI LANCIO (variabile MODO)
 
 CHE COSA FA
   1. Legge i risultati dai database degli agenti (Pentathlon, Trampoline, Badminton, Scherma, Tiro,
-     Ginnastica artistica e ritmica, Canottaggio e beach sprint, Surf, Equitazione, Pugilato, Lotta, Tuffi, Tennistavolo, Vela, Tiro con l'arco, Arrampicata, Judo, Taekwondo, Tennis ATP e WTA, Triathlon, Canoa slalom e sprint, Skateboarding, Beach volley, BMX Racing e Freestyle).
+     Ginnastica artistica e ritmica, Canottaggio e beach sprint, Surf, Equitazione, Pugilato, Lotta, Tuffi, Tennistavolo, Vela, Tiro con l'arco, Arrampicata, Judo, Taekwondo, Tennis ATP e WTA, Triathlon, Canoa slalom e sprint, Skateboarding, Beach volley, BMX Racing e Freestyle, Mountain bike).
   2. Tiene i primi 8 di ogni gara (nella ritmica i primi 10, ai Mondiali i primi 18) e TUTTI gli italiani (decisione del 29/12/2026; nella scherma, per ora,
      gli italiani oltre l'8° posto si contano soltanto; nel tiro e nell'artistica si scrivono in Risultati A e si contano in B).
   3. Trova la pagina dell'atleta in Athletes: prima con il codice federale, poi con nome + NOC.
@@ -162,6 +162,11 @@ IL BMX RACING
 IL BMX FREESTYLE
   Solo il Park. Una riga per corridore, con la Posizione della classifica finale (vale anche per chi non è partito nella finale). Primi 8, più gli
   italiani, scritti in Risultati A e solo contati in B. L'atleta si riconosce dall'ID UCI, poi da nome + NOC. Non usa il Rating.
+
+LA MOUNTAIN BIKE
+  Solo il cross-country olimpico (XCO). Una riga per corridore, con la Posizione della classifica finale: i doppiati (LAP) sono classificati.
+  Coppa del Mondo: primi 8; Europei: primi 10; Mondiali: primi 20; più gli italiani, scritti in Risultati A e solo contati in B. A Mondiali ed
+  Europei si scrive anche l'italiano ritirato (DNF). L'atleta si riconosce dall'ID UCI, se c'è, poi da nome + NOC. Non usa il Rating.
 
 FILE NELLA STESSA CARTELLA
   athletes2.py        lettura di Notion e confronto dei nomi (funzioni già collaudate, non si modifica)
@@ -851,6 +856,20 @@ def da_bmx(righe):
     return fuori
 
 
+# ---------------------------------------------------------------------- mountain bike
+def primi_mtb(righe):
+    livello = righe[0]["Livello"]
+    return 20 if livello == "Campionati del Mondo" else 10 if livello == "Campionati continentali" else PRIMI
+
+
+def da_mtb(righe):
+    """Classifica finale; a Mondiali ed Europei anche gli italiani ritirati, con la sigla DNF come nelle righe a mano."""
+    fuori = da_classifica(righe, primi_mtb(righe))
+    if righe[0]["Livello"] in ("Campionati del Mondo", "Campionati continentali"):
+        fuori += [(r, 1, "DNF") for r in righe if not r["Posizione"] and r["Stato"] == "DNF" and A.pulisci_noc(r["NOC"]) == CASA]
+    return fuori
+
+
 # ---------------------------------------------------------------------- lotta
 # Le 18 categorie olimpiche; le altre 12 in Notion hanno 🔴 davanti
 LOTTA_OLIMPICA = {f"Men's {k}kg FS" for k in (57, 65, 74, 86, 97, 125)} | {f"Men's {k}kg GR" for k in (60, 67, 77, 87, 97, 130)} | {
@@ -1370,6 +1389,8 @@ SPORT = {
                      disc=lambda r: f"{A.G[r['Gender']]} BMX Race"),
     "BMX Freestyle": dict(agente="BMX Freestyle", sport="Cycling", codice="ID UCI", rating=None, colonne=["Posizione"],
                           posti=da_classifica, oltre="A", disc=lambda r: f"{A.G[r['Gender']]} Freestyle Park"),
+    "MTB": dict(agente="MTB", sport="Cycling", codice="ID UCI", rating=None, colonne=["Posizione", "Stato", "Livello"],
+                posti=da_mtb, primi=primi_mtb, oltre="A", disc=lambda r: f"{A.G[r['Gender']]} MTB Event"),
     "Rowing": dict(agente="Rowing", sport="Rowing", codice=None, rating=None,
                    colonne=["Disciplina", "Specialità", "Turno", "Barca", "Piazzamento finale", "Livello"],
                    posti=da_canottaggio, primi=primi_canottaggio, prepara=prepara_canottaggio("Rowing"), oltre="A",
@@ -1983,7 +2004,7 @@ def main():
     if MODO not in ("prova", "scrivi"):
         sys.exit(f"ERRORE: MODO sconosciuto: {MODO}. Ammessi: prova, scrivi")
     scelti = {n: s for n, s in SPORT.items() if scelto in ("tutti", n)}
-    A.log(f"PONTE RISULTATI · versione 0.33 · {', '.join(scelti)} · anno {anno} · "
+    A.log(f"PONTE RISULTATI · versione 0.34 · {', '.join(scelti)} · anno {anno} · "
           + ("SCRITTURA delle sole righe nuove" if MODO == "scrivi" else "SOLO PROVA: Notion non cambia"))
 
     athletes = A.leggi(A.DS_ATHLETES, ["Cognome e Nome", "Sport", "NOC", "Disciplina", "Nations"] +

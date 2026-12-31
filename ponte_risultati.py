@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Ponte risultati · dagli agenti a Risultati A e B – repo map-q-la28        versione 0.34 (31/12/2026)
+"""Ponte risultati · dagli agenti a Risultati A e B – repo map-q-la28        versione 0.35 (31/12/2026)
 
 DUE MODI DI LANCIO (variabile MODO)
   prova    (predefinito) legge e scrive solo il rapporto: Notion non cambia.
@@ -9,7 +9,7 @@ DUE MODI DI LANCIO (variabile MODO)
 
 CHE COSA FA
   1. Legge i risultati dai database degli agenti (Pentathlon, Trampoline, Badminton, Scherma, Tiro,
-     Ginnastica artistica e ritmica, Canottaggio e beach sprint, Surf, Equitazione, Pugilato, Lotta, Tuffi, Tennistavolo, Vela, Tiro con l'arco, Arrampicata, Judo, Taekwondo, Tennis ATP e WTA, Triathlon, Canoa slalom e sprint, Skateboarding, Beach volley, BMX Racing e Freestyle, Mountain bike).
+     Ginnastica artistica e ritmica, Canottaggio e beach sprint, Surf, Equitazione, Pugilato, Lotta, Tuffi, Tennistavolo, Vela, Tiro con l'arco, Arrampicata, Judo, Taekwondo, Tennis ATP e WTA, Triathlon, Canoa slalom e sprint, Skateboarding, Beach volley, BMX Racing e Freestyle, Mountain bike, Ciclismo su pista).
   2. Tiene i primi 8 di ogni gara (nella ritmica i primi 10, ai Mondiali i primi 18) e TUTTI gli italiani (decisione del 29/12/2026; nella scherma, per ora,
      gli italiani oltre l'8° posto si contano soltanto; nel tiro e nell'artistica si scrivono in Risultati A e si contano in B).
   3. Trova la pagina dell'atleta in Athletes: prima con il codice federale, poi con nome + NOC.
@@ -167,6 +167,13 @@ LA MOUNTAIN BIKE
   Solo il cross-country olimpico (XCO). Una riga per corridore, con la Posizione della classifica finale: i doppiati (LAP) sono classificati.
   Coppa del Mondo: primi 8; Europei: primi 10; Mondiali: primi 20; più gli italiani, scritti in Risultati A e solo contati in B. A Mondiali ed
   Europei si scrive anche l'italiano ritirato (DNF). L'atleta si riconosce dall'ID UCI, se c'è, poi da nome + NOC. Non usa il Rating.
+
+IL CICLISMO SU PISTA
+  Sprint, Keirin, Omnium, Madison, velocità e inseguimento a squadre: è la Posizione della classifica finale. Coppa del Mondo e Giochi del
+  Commonwealth: primi 8; Mondiali ed Europei: primi 10; più gli italiani, scritti in Risultati A e solo contati in B.
+  Squadre con le pagine «ITA Men's Team Pursuit»: se una nazione ne ha due vale la migliore. Madison: la pagina è quella della coppia.
+  Ai Giochi del Commonwealth niente squadre: per l'UCI Inghilterra, Scozia e Galles sono tutte GBR, quindi le inserisce Gualtiero.
+  In Athletes le pagine sono divise tra Sport «Cycling Track» e «Cycling»: si cercano in tutti e due. Non usa il Rating.
 
 FILE NELLA STESSA CARTELLA
   athletes2.py        lettura di Notion e confronto dei nomi (funzioni già collaudate, non si modifica)
@@ -611,7 +618,8 @@ PESI = {f"Men's {k}kg" for k in ("50", "55", "60", "65", "70", "80", "90", "+90"
 
 # Nome scritto dall'agente -> nome della pagina in Athletes, quando sono troppo diversi per riconoscerli da soli.
 # Tutti confermati dalle righe a mano del 2026: stessa gara, stessa categoria, stesso risultato.
-SOPRANNOMI = {"MAY Bella": "Isabell MAY",      # BMX Racing: stessi posti nelle righe a mano
+SOPRANNOMI = {"BURLAKOVA Iana": "Yana BURLAKOVA", "SAVEKIN Ilia": "Ilya SAVEKIN", "TAMME Veronika": "Veronika JABORNIKOVA",      # pista: stessi posti a mano
+              "MAY Bella": "Isabell MAY",      # BMX Racing: stessi posti nelle righe a mano
               "Daubas/Aye, C.": "Rèmi BASSEREAU/Aye CALVIN", "Savvy/Newberry": "Savannah CORY/Devon NEWBERRY",      # beach volley: stessi posti nelle righe a mano
               "Ana Patrícia/Duda": "Eduarda SANTOS/Ana Patricia RAMOS", "Chouikh/Genevieve-Gardoque": "Elouan CHOUIKH/Joadel GARDOQUE",
               "GONZALEZ Jhanka": "Jhancarlos GONZALEZ", "MIDLER Alexander": "Alex MIDLER", "JEANGAGLIARDI Julian": "Julian AGLIARDI",      # skateboarding
@@ -868,6 +876,28 @@ def da_mtb(righe):
     if righe[0]["Livello"] in ("Campionati del Mondo", "Campionati continentali"):
         fuori += [(r, 1, "DNF") for r in righe if not r["Posizione"] and r["Stato"] == "DNF" and A.pulisci_noc(r["NOC"]) == CASA]
     return fuori
+
+
+# ---------------------------------------------------------------------- ciclismo su pista
+PISTA = {f"{g} {s}" for g in ("Men's", "Women's") for s in ("Sprint", "Keirin", "Omnium", "Madison", "Team Sprint", "Team Pursuit")}
+
+
+def prepara_pista(righe):
+    """Squadre con il nome della pagina («ITA Men's Team Pursuit»), Madison con i nomi della coppia («KLUGE Roger/AUGENSTEIN Moritz»)."""
+    fuori = []
+    for r in righe:
+        if r["Specialità"].startswith("Team"):
+            if "Commonwealth" in r["Torneo"] or "(" in r["Corridore"]:      # «Australia (2)» = seconda squadra
+                continue
+            r = dict(r, Corridore=f"{r['NOC']} {A.G[r['Gender']]} {r['Specialità']}")
+        elif r["Specialità"] == "Madison":
+            r = dict(r, Corridore="/".join(x.strip() for x in (r["Componenti"] or "").split("/")) or r["Corridore"])
+        fuori.append(r)
+    return fuori
+
+
+def primi_pista(righe):
+    return 10 if righe[0]["Livello"] in ("Campionati del Mondo", "Campionati continentali") else PRIMI
 
 
 # ---------------------------------------------------------------------- lotta
@@ -1391,6 +1421,9 @@ SPORT = {
                           posti=da_classifica, oltre="A", disc=lambda r: f"{A.G[r['Gender']]} Freestyle Park"),
     "MTB": dict(agente="MTB", sport="Cycling", codice="ID UCI", rating=None, colonne=["Posizione", "Stato", "Livello"],
                 posti=da_mtb, primi=primi_mtb, oltre="A", disc=lambda r: f"{A.G[r['Gender']]} MTB Event"),
+    "Cycling Track": dict(agente="Cycling Track", sport="Cycling Track", anche="Cycling", anche_disc=PISTA, codice="ID UCI", rating=None,
+                          colonne=["Specialità", "Posizione", "Livello"], prepara=prepara_pista, primi=primi_pista, oltre="A",
+                          posti=lambda righe: da_classifica(righe, primi_pista(righe)), disc=lambda r: f"{A.G[r['Gender']]} {r['Specialità']}"),
     "Rowing": dict(agente="Rowing", sport="Rowing", codice=None, rating=None,
                    colonne=["Disciplina", "Specialità", "Turno", "Barca", "Piazzamento finale", "Livello"],
                    posti=da_canottaggio, primi=primi_canottaggio, prepara=prepara_canottaggio("Rowing"), oltre="A",
@@ -1559,7 +1592,7 @@ def nazione_pugilato(pagina, noc):
 def trova_atleta(persona, pagine, sport):
     """(esito, pagina, motivo). Codice federale, poi nome + NOC; nel dubbio NON si sceglie."""
     nome, noc, ident, gara = persona
-    if sport["sport"] in ("Boxing", "Diving", "Archery", "Canoe Slalom", "Canoe Sprint", "Skateboarding", "Beachvolley", "Cycling"):
+    if sport["sport"] in ("Boxing", "Diving", "Archery", "Canoe Slalom", "Canoe Sprint", "Skateboarding", "Beachvolley", "Cycling", "Cycling Track"):
         nome = SOPRANNOMI.get(A.chiave_nome(nome), nome)
     if sport["sport"] == "Diving":                             # una pagina per disciplina: si cerca solo lì
         nella_gara = [p for p in pagine if gara in (p["Disciplina"] or []) and A.noc_compatibili(A.codice_noc(p["NOC"]), noc)
@@ -1593,6 +1626,9 @@ def trova_atleta(persona, pagine, sport):
     uguali = [p for p in pagine if A.chiave_nome(p["Cognome e Nome"]) == chiave
               and (not p["Disciplina"] or not genere or any(re.search(rf"\b{genere}\b", d) for d in p["Disciplina"]))]
     buoni = [p for p in uguali if A.noc_compatibili(A.codice_noc(p["NOC"]), noc)]
+    if len(buoni) > 1 and sport["sport"] == "Cycling Track":    # stesso atleta in «Cycling» e «Cycling Track»: vale la pagina della gara, con il NOC
+        for scelta in (lambda p: gara in (p["Disciplina"] or []), lambda p: A.codice_noc(p["NOC"]) == noc, lambda p: p["Sport"] == "Cycling Track"):
+            buoni = [p for p in buoni if scelta(p)] or buoni
     if len(buoni) == 1:
         return "trovato", buoni[0], "nome + NOC"
     if buoni:
@@ -1601,6 +1637,10 @@ def trova_atleta(persona, pagine, sport):
     if "/" in chiave:
         stesse = [p for p in pagine if "/" in p["Cognome e Nome"] and stessa_coppia(chiave, A.chiave_nome(p["Cognome e Nome"]))
                   and A.noc_compatibili(A.codice_noc(p["NOC"]), noc) and (not p["Disciplina"] or gara in p["Disciplina"])]
+        if not stesse and sport["sport"] == "Cycling Track":      # «NILSSON JULIEN» = «NILSSON-JULIEN»
+            spazi = lambda t: A.chiave_nome(re.sub("[-'’]", " ", t))
+            stesse = [p for p in pagine if "/" in p["Cognome e Nome"] and stessa_coppia(spazi(nome), spazi(p["Cognome e Nome"]))
+                      and A.noc_compatibili(A.codice_noc(p["NOC"]), noc) and (not p["Disciplina"] or gara in p["Disciplina"])]
         if len(stesse) == 1:
             return "trovato", stesse[0], "coppia: nomi + NOC"
     if sport["sport"].startswith("Rowing") or sport["sport"] == "Canoe Sprint" and "/" in nome:
@@ -1608,7 +1648,7 @@ def trova_atleta(persona, pagine, sport):
                   and stesso_equipaggio(nome, p["Cognome e Nome"])]
         if len(stesse) == 1:
             return "trovato", stesse[0], "equipaggio: cognomi + NOC"
-    if sport["sport"] in ("Boxing", "Taekwondo", "Canoe Slalom", "Skateboarding", "Cycling") or sport["sport"] in ("Archery", "Canoe Sprint") and "/" not in nome and " K4 " not in nome:
+    if sport["sport"] in ("Boxing", "Taekwondo", "Canoe Slalom", "Skateboarding", "Cycling") or sport["sport"] in ("Archery", "Canoe Sprint", "Cycling Track") and "/" not in nome and " K4 " not in nome:
         stesse = [p for p in pagine if nazione_pugilato(A.codice_noc(p["NOC"]), noc) and nome_contenuto(nome, p["Cognome e Nome"])
                   and (not p["Disciplina"] or any(re.search(rf"\b{genere}\b", d) for d in p["Disciplina"]))]
         if len(stesse) == 1:
@@ -1673,7 +1713,7 @@ def lavora(nome, sport, eventi, anno, athletes, manuali, discipline):
     if sport.get("prepara"):
         righe = sport["prepara"](righe)
     pagine = [p for p in athletes if p["Sport"] == sport["sport"]
-              or sport.get("anche") and p["Sport"] == sport["anche"] and set(p["Disciplina"] or []) & set(BEACH)]
+              or sport.get("anche") and p["Sport"] == sport["anche"] and set(p["Disciplina"] or []) & set(sport.get("anche_disc", BEACH))]
     # le pagine create dagli script ELO hanno NOC ma non Nations: si usa la nazione più frequente tra gli atleti con lo stesso NOC
     conta_nazioni = defaultdict(Counter)
     for p in athletes:
@@ -2004,7 +2044,7 @@ def main():
     if MODO not in ("prova", "scrivi"):
         sys.exit(f"ERRORE: MODO sconosciuto: {MODO}. Ammessi: prova, scrivi")
     scelti = {n: s for n, s in SPORT.items() if scelto in ("tutti", n)}
-    A.log(f"PONTE RISULTATI · versione 0.34 · {', '.join(scelti)} · anno {anno} · "
+    A.log(f"PONTE RISULTATI · versione 0.35 · {', '.join(scelti)} · anno {anno} · "
           + ("SCRITTURA delle sole righe nuove" if MODO == "scrivi" else "SOLO PROVA: Notion non cambia"))
 
     athletes = A.leggi(A.DS_ATHLETES, ["Cognome e Nome", "Sport", "NOC", "Disciplina", "Nations"] +

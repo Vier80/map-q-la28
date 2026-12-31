@@ -1,4 +1,4 @@
-# ponte_eventi.csv · versione 0.35 (31/12/2026) · tabella «torneo dell'agente -> tuo Evento -> database»
+# ponte_eventi.csv · versione 0.36 (31/12/2026) · tabella «torneo dell'agente -> tuo Evento -> database»
 # Una riga per torneo. L'Evento va scritto IDENTICO all'opzione di Notion: le formule cercano simboli come 🌐 e 🇪🇺.
 # Un torneo che non è qui non viene preparato: compare nel rapporto. Con evento e db = - il torneo è escluso per scelta.
 # Quinta colonna facoltativa: «confronta» = il torneo si confronta soltanto, senza aggiungere righe.
@@ -704,3 +704,16 @@ MTB;Asian Continental Championships 2026 (UZB);-;-
 MTB;Juegos Centro Americanos y del Caribe Santo Domingo 2026 (DOM);-;-
 MTB;XIII Juegos Sudamericanos ODESUR 2026 (ARG);-;-
 MTB;20th Asian Games Aichi-Nagoya 2026 (JPN);-;-
+Cycling Track;UEC Track Elite European Championships 2026 (TUR);2026 🇪🇺 UEC Track;A
+Cycling Track;UCI Track World Cup 2026 (AUS) 08-03;2026WorldCup-Perth;B
+Cycling Track;UCI Track World Cup 2026 (HKG) 19-04;2026WordCupHKG;B
+Cycling Track;UCI Track World Cup 2026 (MAS) 26-04;2026WorldCupNilai;B
+Cycling Track;Commonwealth Games 2026 (GBR);2026❃CWGames;A
+Cycling Track;Tissot UCI Track World Championships 2026 (CHN);2026🌐UCI Track;A
+Cycling Track;Oceania Track Championships 2026 (NZL);-;-
+Cycling Track;Campeonato Panamericano Pista Elite 2026 (CHI);-;-
+Cycling Track;Asian Track Cycling Continental Championships 2026 (PHI);-;-
+Cycling Track;CAC Track African Championships - Championnats Africains CAC Piste 2026 (NGR);-;-
+Cycling Track;Pista Juegos Centroamericanos y del Caribe Santo Domingo 2026 (DOM);-;-
+Cycling Track;XIII Juegos Suramericanos Santa Fe 2026 (ARG);-;-
+Cycling Track;Asian Games Aichi-Nagoya 2026 (JPN);-;-

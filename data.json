@@ -142,17 +142,17 @@
   },
   "Cricket": {
    "quota": 180,
-   "atleti": 75,
-   "M": 15,
+   "atleti": 135,
+   "M": 75,
    "W": 60,
    "O": 0,
-   "pass": 5,
+   "pass": 9,
    "noc": {
     "USA": 15,
-    "AUS": 15,
-    "IND": 15,
-    "GBR": 15,
-    "RSA": 15
+    "AUS": 30,
+    "IND": 30,
+    "GBR": 30,
+    "RSA": 30
    }
   },
   "Cycling": {
@@ -595,8 +595,8 @@
   }
  },
  "totali": {
-  "atleti": 962,
-  "pass": 207,
+  "atleti": 1022,
+  "pass": 211,
   "noc": 58
  },
  "noc": {
@@ -1653,8 +1653,8 @@
   },
   "IND": {
    "nome": "India",
-   "atleti": 53,
-   "pass": 8,
+   "atleti": 68,
+   "pass": 9,
    "righe": [
     {
      "nome": "Chikitha TANIPARTHI/Sahil Rajesh JADHAV",
@@ -1693,6 +1693,26 @@
      },
      "atleti": 1,
      "squadra": false,
+     "ospitante": false,
+     "nota": ""
+    },
+    {
+     "nome": "IND Men's Cricket",
+     "sport": "Cricket",
+     "card": "Cricket",
+     "discipline": [
+      "Men's Cricket T20"
+     ],
+     "genere": {
+      "M": 15,
+      "W": 0,
+      "O": 0
+     },
+     "gare": {
+      "Men's Cricket T20": "M"
+     },
+     "atleti": 15,
+     "squadra": true,
      "ospitante": false,
      "nota": ""
     },
@@ -1939,6 +1959,260 @@
       "Women's Volley": "W"
      },
      "atleti": 12,
+     "squadra": true,
+     "ospitante": false,
+     "nota": ""
+    }
+   ]
+  },
+  "AUS": {
+   "nome": "Australia",
+   "atleti": 39,
+   "pass": 7,
+   "righe": [
+    {
+     "nome": "Haftu STRINTZOS",
+     "sport": "Athletics",
+     "card": "Athletics",
+     "discipline": [
+      "Men's Marathon"
+     ],
+     "genere": {
+      "M": 1,
+      "W": 0,
+      "O": 0
+     },
+     "gare": {
+      "Men's Marathon": "M"
+     },
+     "atleti": 1,
+     "squadra": false,
+     "ospitante": false,
+     "nota": ""
+    },
+    {
+     "nome": "Mark NICOLAIDIS/Izac CARRACHER",
+     "sport": "Beachvolley",
+     "card": "Beachvolley",
+     "discipline": [
+      "Beach Volley Men's"
+     ],
+     "genere": {
+      "M": 2,
+      "W": 0,
+      "O": 0
+     },
+     "gare": {
+      "Beach Volley Men's": "M"
+     },
+     "atleti": 2,
+     "squadra": true,
+     "ospitante": false,
+     "nota": ""
+    },
+    {
+     "nome": "Stefanie FEJES/Taliqua CLANCY",
+     "sport": "Beachvolley",
+     "card": "Beachvolley",
+     "discipline": [
+      "Beach Volley Women's"
+     ],
+     "genere": {
+      "M": 0,
+      "W": 2,
+      "O": 0
+     },
+     "gare": {
+      "Beach Volley Women's": "W"
+     },
+     "atleti": 2,
+     "squadra": true,
+     "ospitante": false,
+     "nota": ""
+    },
+    {
+     "nome": "AUS Men's Cricket",
+     "sport": "Cricket",
+     "card": "Cricket",
+     "discipline": [
+      "Men's Cricket T20"
+     ],
+     "genere": {
+      "M": 15,
+      "W": 0,
+      "O": 0
+     },
+     "gare": {
+      "Men's Cricket T20": "M"
+     },
+     "atleti": 15,
+     "squadra": true,
+     "ospitante": false,
+     "nota": ""
+    },
+    {
+     "nome": "AUS Women's Cricket",
+     "sport": "Cricket",
+     "card": "Cricket",
+     "discipline": [
+      "Women's Cricket T20"
+     ],
+     "genere": {
+      "M": 0,
+      "W": 15,
+      "O": 0
+     },
+     "gare": {
+      "Women's Cricket T20": "W"
+     },
+     "atleti": 15,
+     "squadra": true,
+     "ospitante": false,
+     "nota": ""
+    },
+    {
+     "nome": "AUS Dressage Team",
+     "sport": "Equestrian",
+     "card": "Equestrian",
+     "discipline": [
+      "Dressage Team"
+     ],
+     "genere": {
+      "M": 0,
+      "W": 0,
+      "O": 3
+     },
+     "gare": {
+      "Dressage Team": "O"
+     },
+     "atleti": 3,
+     "squadra": true,
+     "ospitante": false,
+     "nota": ""
+    },
+    {
+     "nome": "Leihani ZORIC",
+     "sport": "Surfing",
+     "card": "Surfing",
+     "discipline": [
+      "Women's Surfing"
+     ],
+     "genere": {
+      "M": 0,
+      "W": 1,
+      "O": 0
+     },
+     "gare": {
+      "Women's Surfing": "W"
+     },
+     "atleti": 1,
+     "squadra": false,
+     "ospitante": false,
+     "nota": ""
+    }
+   ]
+  },
+  "GBR": {
+   "nome": "Regno Unito",
+   "atleti": 39,
+   "pass": 5,
+   "righe": [
+    {
+     "nome": "ENG Men's Cricket",
+     "sport": "Cricket",
+     "card": "Cricket",
+     "discipline": [
+      "Men's Cricket T20"
+     ],
+     "genere": {
+      "M": 15,
+      "W": 0,
+      "O": 0
+     },
+     "gare": {
+      "Men's Cricket T20": "M"
+     },
+     "atleti": 15,
+     "squadra": true,
+     "ospitante": false,
+     "nota": ""
+    },
+    {
+     "nome": "GBR Women's Cricket",
+     "sport": "Cricket",
+     "card": "Cricket",
+     "discipline": [
+      "Women's Cricket T20"
+     ],
+     "genere": {
+      "M": 0,
+      "W": 15,
+      "O": 0
+     },
+     "gare": {
+      "Women's Cricket T20": "W"
+     },
+     "atleti": 15,
+     "squadra": true,
+     "ospitante": false,
+     "nota": ""
+    },
+    {
+     "nome": "GBR Dressage Team",
+     "sport": "Equestrian",
+     "card": "Equestrian",
+     "discipline": [
+      "Dressage Team"
+     ],
+     "genere": {
+      "M": 0,
+      "W": 0,
+      "O": 3
+     },
+     "gare": {
+      "Dressage Team": "O"
+     },
+     "atleti": 3,
+     "squadra": true,
+     "ospitante": false,
+     "nota": ""
+    },
+    {
+     "nome": "GBR Eventing Team",
+     "sport": "Equestrian",
+     "card": "Equestrian",
+     "discipline": [
+      "Eventing Team"
+     ],
+     "genere": {
+      "M": 0,
+      "W": 0,
+      "O": 3
+     },
+     "gare": {
+      "Eventing Team": "O"
+     },
+     "atleti": 3,
+     "squadra": true,
+     "ospitante": false,
+     "nota": ""
+    },
+    {
+     "nome": "GBR Jumping Team",
+     "sport": "Equestrian",
+     "card": "Equestrian",
+     "discipline": [
+      "Jumping Team"
+     ],
+     "genere": {
+      "M": 0,
+      "W": 0,
+      "O": 3
+     },
+     "gare": {
+      "Jumping Team": "O"
+     },
+     "atleti": 3,
      "squadra": true,
      "ospitante": false,
      "nota": ""
@@ -2221,6 +2495,53 @@
     }
    ]
   },
+  "RSA": {
+   "nome": "Sudafrica",
+   "atleti": 30,
+   "pass": 2,
+   "righe": [
+    {
+     "nome": "RSA Men's Cricket",
+     "sport": "Cricket",
+     "card": "Cricket",
+     "discipline": [
+      "Men's Cricket T20"
+     ],
+     "genere": {
+      "M": 15,
+      "W": 0,
+      "O": 0
+     },
+     "gare": {
+      "Men's Cricket T20": "M"
+     },
+     "atleti": 15,
+     "squadra": true,
+     "ospitante": false,
+     "nota": ""
+    },
+    {
+     "nome": "RSA Women's Cricket",
+     "sport": "Cricket",
+     "card": "Cricket",
+     "discipline": [
+      "Women's Cricket T20"
+     ],
+     "genere": {
+      "M": 0,
+      "W": 15,
+      "O": 0
+     },
+     "gare": {
+      "Women's Cricket T20": "W"
+     },
+     "atleti": 15,
+     "squadra": true,
+     "ospitante": false,
+     "nota": ""
+    }
+   ]
+  },
   "MEX": {
    "nome": "Messico",
    "atleti": 29,
@@ -2372,133 +2693,6 @@
      },
      "atleti": 16,
      "squadra": true,
-     "ospitante": false,
-     "nota": ""
-    }
-   ]
-  },
-  "AUS": {
-   "nome": "Australia",
-   "atleti": 24,
-   "pass": 6,
-   "righe": [
-    {
-     "nome": "Haftu STRINTZOS",
-     "sport": "Athletics",
-     "card": "Athletics",
-     "discipline": [
-      "Men's Marathon"
-     ],
-     "genere": {
-      "M": 1,
-      "W": 0,
-      "O": 0
-     },
-     "gare": {
-      "Men's Marathon": "M"
-     },
-     "atleti": 1,
-     "squadra": false,
-     "ospitante": false,
-     "nota": ""
-    },
-    {
-     "nome": "Mark NICOLAIDIS/Izac CARRACHER",
-     "sport": "Beachvolley",
-     "card": "Beachvolley",
-     "discipline": [
-      "Beach Volley Men's"
-     ],
-     "genere": {
-      "M": 2,
-      "W": 0,
-      "O": 0
-     },
-     "gare": {
-      "Beach Volley Men's": "M"
-     },
-     "atleti": 2,
-     "squadra": true,
-     "ospitante": false,
-     "nota": ""
-    },
-    {
-     "nome": "Stefanie FEJES/Taliqua CLANCY",
-     "sport": "Beachvolley",
-     "card": "Beachvolley",
-     "discipline": [
-      "Beach Volley Women's"
-     ],
-     "genere": {
-      "M": 0,
-      "W": 2,
-      "O": 0
-     },
-     "gare": {
-      "Beach Volley Women's": "W"
-     },
-     "atleti": 2,
-     "squadra": true,
-     "ospitante": false,
-     "nota": ""
-    },
-    {
-     "nome": "AUS Women's Cricket",
-     "sport": "Cricket",
-     "card": "Cricket",
-     "discipline": [
-      "Women's Cricket T20"
-     ],
-     "genere": {
-      "M": 0,
-      "W": 15,
-      "O": 0
-     },
-     "gare": {
-      "Women's Cricket T20": "W"
-     },
-     "atleti": 15,
-     "squadra": true,
-     "ospitante": false,
-     "nota": ""
-    },
-    {
-     "nome": "AUS Dressage Team",
-     "sport": "Equestrian",
-     "card": "Equestrian",
-     "discipline": [
-      "Dressage Team"
-     ],
-     "genere": {
-      "M": 0,
-      "W": 0,
-      "O": 3
-     },
-     "gare": {
-      "Dressage Team": "O"
-     },
-     "atleti": 3,
-     "squadra": true,
-     "ospitante": false,
-     "nota": ""
-    },
-    {
-     "nome": "Leihani ZORIC",
-     "sport": "Surfing",
-     "card": "Surfing",
-     "discipline": [
-      "Women's Surfing"
-     ],
-     "genere": {
-      "M": 0,
-      "W": 1,
-      "O": 0
-     },
-     "gare": {
-      "Women's Surfing": "W"
-     },
-     "atleti": 1,
-     "squadra": false,
      "ospitante": false,
      "nota": ""
     }
@@ -2880,93 +3074,6 @@
     }
    ]
   },
-  "GBR": {
-   "nome": "Regno Unito",
-   "atleti": 24,
-   "pass": 4,
-   "righe": [
-    {
-     "nome": "GBR Women's Cricket",
-     "sport": "Cricket",
-     "card": "Cricket",
-     "discipline": [
-      "Women's Cricket T20"
-     ],
-     "genere": {
-      "M": 0,
-      "W": 15,
-      "O": 0
-     },
-     "gare": {
-      "Women's Cricket T20": "W"
-     },
-     "atleti": 15,
-     "squadra": true,
-     "ospitante": false,
-     "nota": ""
-    },
-    {
-     "nome": "GBR Dressage Team",
-     "sport": "Equestrian",
-     "card": "Equestrian",
-     "discipline": [
-      "Dressage Team"
-     ],
-     "genere": {
-      "M": 0,
-      "W": 0,
-      "O": 3
-     },
-     "gare": {
-      "Dressage Team": "O"
-     },
-     "atleti": 3,
-     "squadra": true,
-     "ospitante": false,
-     "nota": ""
-    },
-    {
-     "nome": "GBR Eventing Team",
-     "sport": "Equestrian",
-     "card": "Equestrian",
-     "discipline": [
-      "Eventing Team"
-     ],
-     "genere": {
-      "M": 0,
-      "W": 0,
-      "O": 3
-     },
-     "gare": {
-      "Eventing Team": "O"
-     },
-     "atleti": 3,
-     "squadra": true,
-     "ospitante": false,
-     "nota": ""
-    },
-    {
-     "nome": "GBR Jumping Team",
-     "sport": "Equestrian",
-     "card": "Equestrian",
-     "discipline": [
-      "Jumping Team"
-     ],
-     "genere": {
-      "M": 0,
-      "W": 0,
-      "O": 3
-     },
-     "gare": {
-      "Jumping Team": "O"
-     },
-     "atleti": 3,
-     "squadra": true,
-     "ospitante": false,
-     "nota": ""
-    }
-   ]
-  },
   "VEN": {
    "nome": "Venezuela",
    "atleti": 24,
@@ -3299,33 +3406,6 @@
      },
      "atleti": 1,
      "squadra": false,
-     "ospitante": false,
-     "nota": ""
-    }
-   ]
-  },
-  "RSA": {
-   "nome": "Sudafrica",
-   "atleti": 15,
-   "pass": 1,
-   "righe": [
-    {
-     "nome": "RSA Women's Cricket",
-     "sport": "Cricket",
-     "card": "Cricket",
-     "discipline": [
-      "Women's Cricket T20"
-     ],
-     "genere": {
-      "M": 0,
-      "W": 15,
-      "O": 0
-     },
-     "gare": {
-      "Women's Cricket T20": "W"
-     },
-     "atleti": 15,
-     "squadra": true,
      "ospitante": false,
      "nota": ""
     }

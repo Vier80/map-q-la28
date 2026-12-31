@@ -1,14 +1,14 @@
 {
  "aggiornato": "2026-12-31",
  "totali": {
-  "posti_qualificati": 962,
+  "posti_qualificati": 1022,
   "noc": 58,
-  "rimanenti": 10236,
+  "rimanenti": 10176,
   "posti_totali": 11198,
-  "righe": 207,
+  "righe": 211,
   "athlete_quota": 8,
   "noc_quota": 94,
-  "team_quota": 105
+  "team_quota": 109
  },
  "fonte_regole": "https://www.olympics.com/ioc/documents/olympic-games/los-angeles-2028-olympic-games",
  "righe": [
@@ -1135,6 +1135,86 @@
    "documento": "https://stillmed.olympics.com/media/Documents/Olympic-Games/LA28/VBV-LA28-Qualification-System.pdf",
    "verifica": false,
    "notion": "https://app.notion.com/p/Esther-MBAH-Pamela-BAWA-3c4f48c9aad98035b467ee546a5b2a4d"
+  },
+  {
+   "chiave": "31af48c9aad98039a46dcf72b5afcb81",
+   "nome": "AUS Men's Cricket",
+   "noc": "AUS",
+   "bandiera": "🇦🇺",
+   "paese": "Australia",
+   "sport": "Cricket",
+   "gare": [
+    "Men's Cricket T20"
+   ],
+   "tipo": "Team Quota",
+   "via": "Ranking",
+   "evento": "",
+   "posti": 15,
+   "nota": "",
+   "regola": "Sport di squadra: il posto è dell'NOC per la sua squadra.",
+   "documento": "https://stillmed.olympics.com/media/Documents/Olympic-Games/LA28/CRT-LA28-Qualification-System.pdf",
+   "verifica": false,
+   "notion": "https://app.notion.com/p/AUS-Men-s-Cricket-31af48c9aad98039a46dcf72b5afcb81"
+  },
+  {
+   "chiave": "31af48c9aad98080bfa4e73d9aedf9b1",
+   "nome": "ENG Men's Cricket",
+   "noc": "GBR",
+   "bandiera": "🏴󠁧󠁢󠁥󠁮󠁧󠁿",
+   "paese": "Regno Unito",
+   "sport": "Cricket",
+   "gare": [
+    "Men's Cricket T20"
+   ],
+   "tipo": "Team Quota",
+   "via": "Ranking",
+   "evento": "",
+   "posti": 15,
+   "nota": "",
+   "regola": "Sport di squadra: il posto è dell'NOC per la sua squadra.",
+   "documento": "https://stillmed.olympics.com/media/Documents/Olympic-Games/LA28/CRT-LA28-Qualification-System.pdf",
+   "verifica": false,
+   "notion": "https://app.notion.com/p/ENG-Men-s-Cricket-31af48c9aad98080bfa4e73d9aedf9b1"
+  },
+  {
+   "chiave": "31af48c9aad980e7a3e2c3e16a171c03",
+   "nome": "IND Men's Cricket",
+   "noc": "IND",
+   "bandiera": "🇮🇳",
+   "paese": "India",
+   "sport": "Cricket",
+   "gare": [
+    "Men's Cricket T20"
+   ],
+   "tipo": "Team Quota",
+   "via": "Ranking",
+   "evento": "",
+   "posti": 15,
+   "nota": "",
+   "regola": "Sport di squadra: il posto è dell'NOC per la sua squadra.",
+   "documento": "https://stillmed.olympics.com/media/Documents/Olympic-Games/LA28/CRT-LA28-Qualification-System.pdf",
+   "verifica": false,
+   "notion": "https://app.notion.com/p/IND-Men-s-Cricket-31af48c9aad980e7a3e2c3e16a171c03"
+  },
+  {
+   "chiave": "31af48c9aad9807bba03f04d08f2b439",
+   "nome": "RSA Men's Cricket",
+   "noc": "RSA",
+   "bandiera": "🇿🇦",
+   "paese": "Sudafrica",
+   "sport": "Cricket",
+   "gare": [
+    "Men's Cricket T20"
+   ],
+   "tipo": "Team Quota",
+   "via": "Ranking",
+   "evento": "",
+   "posti": 15,
+   "nota": "",
+   "regola": "Sport di squadra: il posto è dell'NOC per la sua squadra.",
+   "documento": "https://stillmed.olympics.com/media/Documents/Olympic-Games/LA28/CRT-LA28-Qualification-System.pdf",
+   "verifica": false,
+   "notion": "https://app.notion.com/p/RSA-Men-s-Cricket-31af48c9aad9807bba03f04d08f2b439"
   },
   {
    "chiave": "31af48c9aad9803a973dd3e234c5bf7c",

@@ -1,4 +1,4 @@
-# ponte_eventi.csv · versione 0.23 (31/12/2026) · tabella «torneo dell'agente -> tuo Evento -> database»
+# ponte_eventi.csv · versione 0.24 (31/12/2026) · tabella «torneo dell'agente -> tuo Evento -> database»
 # Una riga per torneo. L'Evento va scritto IDENTICO all'opzione di Notion: le formule cercano simboli come 🌐 e 🇪🇺.
 # Un torneo che non è qui non viene preparato: compare nel rapporto. Con evento e db = - il torneo è escluso per scelta.
 # Quinta colonna facoltativa: «confronta» = il torneo si confronta soltanto, senza aggiungere righe.
@@ -361,3 +361,73 @@ Judo;Zagreb Grand Prix 2026;-;-
 Judo;Oceania Senior Championships 2026 Individuals;-;-
 Judo;XX Mediterranean Games 2026 Individuals;-;-
 Judo;XXV Central American and Caribbean Games 2026 Ind;-;-
+# Taekwondo
+Taekwondo;27th Asian Taekwondo Championships 2026;2026Asian🙅🏼;A
+Taekwondo;2026 Central American & Carribean Games;2026CA&CGames;A
+Taekwondo;Astana 2026 World Taekwondo Grand Prix Final;2026GPAstana;A
+Taekwondo;Muju Taekwondowon 2026 World Taekwondo Grand Prix;2026GPMuju;A
+Taekwondo;Paris 2026 World Taekwondo Grand Prix;2026GPParis;A
+Taekwondo;Roma 2026 World Taekwondo Grand Prix;2026GPRoma;A
+Taekwondo;Wuxi 2026 World Taekwondo Grand Slam Challenge;2026GSCha;A
+Taekwondo;Taiyuan 2026 World Taekwondo Women’s Open Championships;2026OpenCh;A
+Taekwondo;Wuxi 2026 World Taekwondo Grand Slam Champions Series;2026WuxiSlam;A
+Taekwondo;2026 European Senior Championships;2026🇪🇺TAE;A
+Taekwondo;Pan American Taekwondo Championship 2026;2026🙅🏼PanAm;A
+Taekwondo;20th Asian Games Aichi-Nagoya 2026;⚛️AG2026;A
+Taekwondo;Belgian Open 2026;2026BELOpen;B
+Taekwondo;Bulgaria Open 2026;2026BULOpen;B
+Taekwondo;Dutch Open 2026;2026DutchOpen;B
+Taekwondo;13th Fujairah International Taekwondo Open Championships;2026Fujairah;B
+Taekwondo;Spanish Open 2026;2026🇪🇸Open;B
+# Taekwondo: gare che Gualtiero non ha inserito
+Taekwondo;10th El Hassan International Open Taekwondo Championship 2026;-;-
+Taekwondo;13th Turkiye Open;-;-
+Taekwondo;2026 African Championships;-;-
+Taekwondo;2026 Austrian Open;-;-
+Taekwondo;2026 Canada Open;-;-
+Taekwondo;2026 China Open International Taekwondo Championships;-;-
+Taekwondo;2026 Chuncheon Korea Open;-;-
+Taekwondo;2026 South American Games;-;-
+Taekwondo;2026 US Open;-;-
+Taekwondo;23rd Galeb Belgrade Trophy-Serbia Open 2026;-;-
+Taekwondo;30th Zagreb Croatia Open 2026;-;-
+Taekwondo;4th Mt. Everest International Open Taekwondo Championships;-;-
+Taekwondo;6th Qatar Open Championships 2026;-;-
+Taekwondo;7th Wt President's Cup - Africa;-;-
+Taekwondo;8th Asian Taekwondo Indonesia Open Championships 2026;-;-
+Taekwondo;Africa Open Solidarity 2026;-;-
+Taekwondo;Albania Open 2026;-;-
+Taekwondo;Altaic Open Championships 2026;-;-
+Taekwondo;Australian Open 2026;-;-
+Taekwondo;Balkan Cup 2026;-;-
+Taekwondo;Bosnia Open 2026;-;-
+Taekwondo;Brazil Open 2026;-;-
+Taekwondo;British Taekwondo International Open Manchester 2026;-;-
+Taekwondo;Dakar 2023 World Taekwondo Grand Prix Challenge;-;-
+Taekwondo;Dominican Open 2026;-;-
+Taekwondo;Dracula Open 2026;-;-
+Taekwondo;Fujairah 6th Arab Cup 2026;-;-
+Taekwondo;German Open 2026;-;-
+Taekwondo;Greece Open 2026;-;-
+Taekwondo;India International Open Championship 2026;-;-
+Taekwondo;Kazakhstan Open 2026;-;-
+Taekwondo;Luxembourg Open 2026;-;-
+Taekwondo;Mediterranean Games Taranto 2026;-;-
+Taekwondo;Montenegro Podgorica Open 2026;-;-
+Taekwondo;Multi European Games 2026;-;-
+Taekwondo;Nations Cup 2026;-;-
+Taekwondo;Oceania Championships 2026;-;-
+Taekwondo;Polish Open Warsaw Cup 2026;-;-
+Taekwondo;Portugal Open 2026;-;-
+Taekwondo;Riga Open 2026;-;-
+Taekwondo;Skopje Open Ramus 2026;-;-
+Taekwondo;Slovenia Open 2026;-;-
+Taekwondo;Solidarity Open 2026;-;-
+Taekwondo;Swiss Open 2026;-;-
+Taekwondo;The 2nd CJ Vietnam Open 2026;-;-
+Taekwondo;The 7th Kimunyong Cup International Open Taekwondo Championships;-;-
+Taekwondo;Uzbekistan Open 2026;-;-
+Taekwondo;WT President's Cup - Asia 2026;-;-
+Taekwondo;WT President's Cup Europe 2026;-;-
+Taekwondo;WT President's Cup Oceania 2026;-;-
+Taekwondo;WT President's Cup Pan Am 2026;-;-

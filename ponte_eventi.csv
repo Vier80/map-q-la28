@@ -1,4 +1,4 @@
-# ponte_eventi.csv · versione 0.36 (31/12/2026) · tabella «torneo dell'agente -> tuo Evento -> database»
+# ponte_eventi.csv · versione 0.37 (31/12/2026) · tabella «torneo dell'agente -> tuo Evento -> database»
 # Una riga per torneo. L'Evento va scritto IDENTICO all'opzione di Notion: le formule cercano simboli come 🌐 e 🇪🇺.
 # Un torneo che non è qui non viene preparato: compare nel rapporto. Con evento e db = - il torneo è escluso per scelta.
 # Quinta colonna facoltativa: «confronta» = il torneo si confronta soltanto, senza aggiungere righe.
@@ -717,3 +717,56 @@ Cycling Track;CAC Track African Championships - Championnats Africains CAC Piste
 Cycling Track;Pista Juegos Centroamericanos y del Caribe Santo Domingo 2026 (DOM);-;-
 Cycling Track;XIII Juegos Suramericanos Santa Fe 2026 (ARG);-;-
 Cycling Track;Asian Games Aichi-Nagoya 2026 (JPN);-;-
+Cycling Road;Strade Bianche 2026 (ITA);26StradeBianche;B
+Cycling Road;Strade Bianche Donne 2026 (ITA);26StradeBianche;B
+Cycling Road;Tirreno-Adriatico 2026 (ITA) · Stage 1;26TirrenoAD;B
+Cycling Road;Trofeo Alfredo Binda - Comune di Cittiglio 2026 (ITA);2026Binda;B
+Cycling Road;Milano-Sanremo 2026 (ITA);2026MI-SMR;A
+Cycling Road;Milano-Sanremo Donne 2026 (ITA);2026MI-SMR;A
+Cycling Road;Ronde van Vlaanderen 2026 (BEL);2026Fiandre;A
+Cycling Road;Paris-Roubaix Femmes Hauts-de-France 2026 (FRA);2026🇫🇷PAR-ROU;A
+Cycling Road;Paris-Roubaix Hauts-de-France 2026 (FRA);2026🇫🇷PAR-ROU;A
+Cycling Road;Amstel Gold Race 2026 (NED);2026Amstel🍺;A
+Cycling Road;Amstel Gold Race Ladies Edition 2026 (NED);2026Amstel🍺;A
+Cycling Road;La Flèche Wallonne Femmes 2026 (BEL);2026↗Vallone;A
+Cycling Road;La Flèche Wallonne 2026 (BEL);2026↗Vallone;A
+Cycling Road;Liège-Bastogne-Liège Femmes 2026 (BEL);2026Liegi🪈Liegi;A
+Cycling Road;Liège-Bastogne-Liège 2026 (BEL);2026Liegi🪈Liegi;A
+Cycling Road;Tour de Romandie 2026 (SUI) · Prologue;TDR🇨🇭;B
+Cycling Road;Giro d'Italia 2026 (ITA) · Stage 10;2026Giro🇮🇹St.10;B
+Cycling Road;Giro d'Italia Women 2026 (ITA) · Stage 4;2026Giro🇮🇹St.4;B
+Cycling Road;Tour de Suisse 2026 (SUI) · Stage 4;2026Tour🇨🇭;B
+Cycling Road;Tour de France 2026 (FRA) · Stage 16;2026TDF🇫🇷St.16;B
+Cycling Road;Tour de France Femmes avec Zwift 2026 (FRA) · Stage 4;2026TDF🇫🇷St.4;B
+Cycling Road;2026 UCI Road World Championships (CAN);2026🌐UCI Road;A
+Cycling Road;UEC Road European Championships 2026 (SLO);2026🇪🇺UCI Road;A
+Cycling Road;Il Lombardia 2026 (ITA);2026🇮🇹Lombardia;A
+Cycling Road;Santos Tour Down Under 2026 (AUS) · Prologue;-;-
+Cycling Road;Mapei Cadel Evans Great Ocean Road Race - Women 2026 (AUS);-;-
+Cycling Road;Mapei Cadel Evans Great Ocean Road Race - Men 2026 (AUS);-;-
+Cycling Road;Asian Road Cycling Championships 2026 (KSA);-;-
+Cycling Road;UAE Tour 2026 (UAE) · Stage 2;-;-
+Cycling Road;Omloop Nieuwsblad 2026 (BEL);-;-
+Cycling Road;Road Continental Pan-Am Championships 2026 (COL);-;-
+Cycling Road;Ronde Van Brugge - Tour of Bruges 2026 (BEL);-;-
+Cycling Road;E3 Saxo Classic 2026 (BEL);-;-
+Cycling Road;In Flanders Fields - In Wevelgem 2026 (BEL);-;-
+Cycling Road;In Flanders Fields - From Middelkerke to Wevelgem 2026 (BEL);-;-
+Cycling Road;Dwars door Vlaanderen - A travers la Flandre 2026 (BEL);-;-
+Cycling Road;Dwars door Vlaanderen / A travers la Flandre 2026 (BEL);-;-
+Cycling Road;Itzulia Basque Country 2026 (ESP) · Stage 1;-;-
+Cycling Road;Oceania Road Championships 2026 (AUS);-;-
+Cycling Road;Eschborn-Frankfurt 2026 (GER);-;-
+Cycling Road;Copenhagen Sprint 2026 (DEN);-;-
+Cycling Road;Tour de Suisse Women 2026 (SUI) · Stage 4;-;-
+Cycling Road;DSSK (Donostia San Sebastian Klasikoa) 2026 (ESP);-;-
+Cycling Road;Tour de Pologne 2026 (POL) · Stage 7;-;-
+Cycling Road;ADAC Cyclassics 2026 (GER);-;-
+Cycling Road;La Vuelta Ciclista a España 2026 (ESP) · Stage 1;-;-
+Cycling Road;Classic Lorient Agglomération 2026 (FRA);-;-
+Cycling Road;Bretagne Classic - CIC 2026 (FRA);-;-
+Cycling Road;La Vuelta Ciclista a España 2026 (ESP) · Stage 18;-;-
+Cycling Road;Grand Prix Cycliste de Québec 2026 (CAN);-;-
+Cycling Road;Grand Prix Cycliste de Montréal 2026 (CAN);-;-
+Cycling Road;Aichi Nagoya Asian Games Cycling - Road 2026 (JPN);-;-
+Cycling Road;CAC Road Cycling African Championships 2026 (KEN);-;-

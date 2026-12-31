@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Ponte risultati · dagli agenti a Risultati A e B – repo map-q-la28        versione 0.35 (31/12/2026)
+"""Ponte risultati · dagli agenti a Risultati A e B – repo map-q-la28        versione 0.36 (31/12/2026)
 
 DUE MODI DI LANCIO (variabile MODO)
   prova    (predefinito) legge e scrive solo il rapporto: Notion non cambia.
@@ -9,7 +9,7 @@ DUE MODI DI LANCIO (variabile MODO)
 
 CHE COSA FA
   1. Legge i risultati dai database degli agenti (Pentathlon, Trampoline, Badminton, Scherma, Tiro,
-     Ginnastica artistica e ritmica, Canottaggio e beach sprint, Surf, Equitazione, Pugilato, Lotta, Tuffi, Tennistavolo, Vela, Tiro con l'arco, Arrampicata, Judo, Taekwondo, Tennis ATP e WTA, Triathlon, Canoa slalom e sprint, Skateboarding, Beach volley, BMX Racing e Freestyle, Mountain bike, Ciclismo su pista).
+     Ginnastica artistica e ritmica, Canottaggio e beach sprint, Surf, Equitazione, Pugilato, Lotta, Tuffi, Tennistavolo, Vela, Tiro con l'arco, Arrampicata, Judo, Taekwondo, Tennis ATP e WTA, Triathlon, Canoa slalom e sprint, Skateboarding, Beach volley, BMX Racing e Freestyle, Mountain bike, Ciclismo su pista e su strada).
   2. Tiene i primi 8 di ogni gara (nella ritmica i primi 10, ai Mondiali i primi 18) e TUTTI gli italiani (decisione del 29/12/2026; nella scherma, per ora,
      gli italiani oltre l'8° posto si contano soltanto; nel tiro e nell'artistica si scrivono in Risultati A e si contano in B).
   3. Trova la pagina dell'atleta in Athletes: prima con il codice federale, poi con nome + NOC.
@@ -174,6 +174,12 @@ IL CICLISMO SU PISTA
   Squadre con le pagine «ITA Men's Team Pursuit»: se una nazione ne ha due vale la migliore. Madison: la pagina è quella della coppia.
   Ai Giochi del Commonwealth niente squadre: per l'UCI Inghilterra, Scozia e Galles sono tutte GBR, quindi le inserisce Gualtiero.
   In Athletes le pagine sono divise tra Sport «Cycling Track» e «Cycling»: si cercano in tutti e due. Non usa il Rating.
+
+IL CICLISMO SU STRADA
+  Gara in linea e cronometro, con la Posizione ufficiale; le classifiche generali dei giri non si preparano (in Notion non c'è una Disciplina).
+  Le crono dentro i giri sono tornei a parte: nella tabella il nome ha in fondo la tappa («Tour de France 2026 (FRA) · Stage 16»).
+  Mondiali ed Europei: primi 10 e tutti gli italiani classificati; classiche e crono dei giri: solo i primi 8, gli altri italiani si contano.
+  L'atleta si riconosce da nome + NOC, anche nelle pagine della pista (Sport «Cycling Track»). Non usa il Rating.
 
 FILE NELLA STESSA CARTELLA
   athletes2.py        lettura di Notion e confronto dei nomi (funzioni già collaudate, non si modifica)
@@ -618,7 +624,8 @@ PESI = {f"Men's {k}kg" for k in ("50", "55", "60", "65", "70", "80", "90", "+90"
 
 # Nome scritto dall'agente -> nome della pagina in Athletes, quando sono troppo diversi per riconoscerli da soli.
 # Tutti confermati dalle righe a mano del 2026: stessa gara, stessa categoria, stesso risultato.
-SOPRANNOMI = {"BURLAKOVA Iana": "Yana BURLAKOVA", "SAVEKIN Ilia": "Ilya SAVEKIN", "TAMME Veronika": "Veronika JABORNIKOVA",      # pista: stessi posti a mano
+SOPRANNOMI = {"IZAGUIRRE INSAUSTI Ion": "Ion IZAGIRRE",      # strada: stesso posto nella riga a mano
+              "BURLAKOVA Iana": "Yana BURLAKOVA", "SAVEKIN Ilia": "Ilya SAVEKIN", "TAMME Veronika": "Veronika JABORNIKOVA",      # pista: stessi posti a mano
               "MAY Bella": "Isabell MAY",      # BMX Racing: stessi posti nelle righe a mano
               "Daubas/Aye, C.": "Rèmi BASSEREAU/Aye CALVIN", "Savvy/Newberry": "Savannah CORY/Devon NEWBERRY",      # beach volley: stessi posti nelle righe a mano
               "Ana Patrícia/Duda": "Eduarda SANTOS/Ana Patricia RAMOS", "Chouikh/Genevieve-Gardoque": "Elouan CHOUIKH/Joadel GARDOQUE",
@@ -898,6 +905,18 @@ def prepara_pista(righe):
 
 def primi_pista(righe):
     return 10 if righe[0]["Livello"] in ("Campionati del Mondo", "Campionati continentali") else PRIMI
+
+
+# ---------------------------------------------------------------------- ciclismo su strada
+def prepara_strada(righe):
+    """Solo gara in linea e cronometro. La crono di un giro porta la tappa nel nome del torneo: in Notion ogni crono ha il suo Evento."""
+    return [dict(r, Torneo=f"{r['Torneo']} · {r['Tappa']}" if r["Tappa"] else r["Torneo"])
+            for r in righe if r["Specialità"] in ("Road Race", "Time Trial")]
+
+
+def oltre_strada(r):
+    """Italiani oltre i primi: si scrivono solo a Mondiali ed Europei (in Risultati A); nelle classiche si contano soltanto."""
+    return "A" if r["Livello"] in ("Campionati del Mondo", "Campionati continentali") else "nessuno"
 
 
 # ---------------------------------------------------------------------- lotta
@@ -1321,7 +1340,8 @@ RATING_SCHERMA = {"Coppa del Mondo": 320, "Grand Prix": 480, "Campionati contine
 # «punti»  = funzione che dà il punteggio da scrivere in PFM (solo ginnastica); se manca, PFM non si tocca
 # Agenti che athletes2.py non conosce ancora: si leggono e basta, athletes2.py non si tocca.
 # ds = data source del database Notion; chi = (colonna del nome, colonna del NOC, colonna del codice, componenti)
-AGENTI_IN_PIU = [dict(nome="Skateboarding", ds="443f48c9-aad9-8107-99fa-000b7623fb45", chi=[("Skater", "NOC", None, None)])]
+AGENTI_IN_PIU = [dict(nome="Skateboarding", ds="443f48c9-aad9-8107-99fa-000b7623fb45", chi=[("Skater", "NOC", None, None)]),
+                 dict(nome="Cycling Road", ds="439f48c9-aad9-81be-b15c-000b007ff069", chi=[("Corridore", "NOC", "ID UCI", None)])]
 
 # «agente» = nome nella lista AGENTI di athletes2.py (o in AGENTI_IN_PIU); «disc» = Disciplina come è scritta in Risultati A e B
 SPORT = {
@@ -1424,6 +1444,9 @@ SPORT = {
     "Cycling Track": dict(agente="Cycling Track", sport="Cycling Track", anche="Cycling", anche_disc=PISTA, codice="ID UCI", rating=None,
                           colonne=["Specialità", "Posizione", "Livello"], prepara=prepara_pista, primi=primi_pista, oltre="A",
                           posti=lambda righe: da_classifica(righe, primi_pista(righe)), disc=lambda r: f"{A.G[r['Gender']]} {r['Specialità']}"),
+    "Cycling Road": dict(agente="Cycling Road", sport="Cycling", anche="Cycling Track", anche_disc=PISTA, codice="ID UCI", rating=None,
+                         colonne=["Specialità", "Tappa", "Posizione", "Livello"], prepara=prepara_strada, primi=primi_pista, oltre=oltre_strada,
+                         posti=lambda righe: da_classifica(righe, primi_pista(righe)), disc=lambda r: f"{A.G[r['Gender']]} {r['Specialità']}"),
     "Rowing": dict(agente="Rowing", sport="Rowing", codice=None, rating=None,
                    colonne=["Disciplina", "Specialità", "Turno", "Barca", "Piazzamento finale", "Livello"],
                    posti=da_canottaggio, primi=primi_canottaggio, prepara=prepara_canottaggio("Rowing"), oltre="A",
@@ -1626,8 +1649,8 @@ def trova_atleta(persona, pagine, sport):
     uguali = [p for p in pagine if A.chiave_nome(p["Cognome e Nome"]) == chiave
               and (not p["Disciplina"] or not genere or any(re.search(rf"\b{genere}\b", d) for d in p["Disciplina"]))]
     buoni = [p for p in uguali if A.noc_compatibili(A.codice_noc(p["NOC"]), noc)]
-    if len(buoni) > 1 and sport["sport"] == "Cycling Track":    # stesso atleta in «Cycling» e «Cycling Track»: vale la pagina della gara, con il NOC
-        for scelta in (lambda p: gara in (p["Disciplina"] or []), lambda p: A.codice_noc(p["NOC"]) == noc, lambda p: p["Sport"] == "Cycling Track"):
+    if len(buoni) > 1 and sport.get("anche") and sport["sport"].startswith("Cycling"):    # stesso atleta in «Cycling» e «Cycling Track»: vale la pagina della gara, con il NOC
+        for scelta in (lambda p: gara in (p["Disciplina"] or []), lambda p: A.codice_noc(p["NOC"]) == noc, lambda p: p["Sport"] == sport["sport"]):
             buoni = [p for p in buoni if scelta(p)] or buoni
     if len(buoni) == 1:
         return "trovato", buoni[0], "nome + NOC"
@@ -2044,7 +2067,7 @@ def main():
     if MODO not in ("prova", "scrivi"):
         sys.exit(f"ERRORE: MODO sconosciuto: {MODO}. Ammessi: prova, scrivi")
     scelti = {n: s for n, s in SPORT.items() if scelto in ("tutti", n)}
-    A.log(f"PONTE RISULTATI · versione 0.35 · {', '.join(scelti)} · anno {anno} · "
+    A.log(f"PONTE RISULTATI · versione 0.36 · {', '.join(scelti)} · anno {anno} · "
           + ("SCRITTURA delle sole righe nuove" if MODO == "scrivi" else "SOLO PROVA: Notion non cambia"))
 
     athletes = A.leggi(A.DS_ATHLETES, ["Cognome e Nome", "Sport", "NOC", "Disciplina", "Nations"] +

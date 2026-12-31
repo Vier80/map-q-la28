@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Ponte risultati · dagli agenti a Risultati A e B – repo map-q-la28        versione 0.37 (31/12/2026)
+"""Ponte risultati · dagli agenti a Risultati A e B – repo map-q-la28        versione 0.38 (31/12/2026)
 
 DUE MODI DI LANCIO (variabile MODO)
   prova    (predefinito) legge e scrive solo il rapporto: Notion non cambia.
@@ -9,7 +9,7 @@ DUE MODI DI LANCIO (variabile MODO)
 
 CHE COSA FA
   1. Legge i risultati dai database degli agenti (Pentathlon, Trampoline, Badminton, Scherma, Tiro,
-     Ginnastica artistica e ritmica, Canottaggio e beach sprint, Surf, Equitazione, Pugilato, Lotta, Tuffi, Tennistavolo, Vela, Tiro con l'arco, Arrampicata, Judo, Taekwondo, Tennis ATP e WTA, Triathlon, Canoa slalom e sprint, Skateboarding, Beach volley, BMX Racing e Freestyle, Mountain bike, Ciclismo su pista e su strada, Sollevamento pesi).
+     Ginnastica artistica e ritmica, Canottaggio e beach sprint, Surf, Equitazione, Pugilato, Lotta, Tuffi, Tennistavolo, Vela, Tiro con l'arco, Arrampicata, Judo, Taekwondo, Tennis ATP e WTA, Triathlon, Canoa slalom e sprint, Skateboarding, Beach volley, BMX Racing e Freestyle, Mountain bike, Ciclismo su pista e su strada, Sollevamento pesi, Squash).
   2. Tiene i primi 8 di ogni gara (nella ritmica i primi 10, ai Mondiali i primi 18) e TUTTI gli italiani (decisione del 29/12/2026; nella scherma, per ora,
      gli italiani oltre l'8° posto si contano soltanto; nel tiro e nell'artistica si scrivono in Risultati A e si contano in B).
   3. Trova la pagina dell'atleta in Athletes: prima con il codice federale, poi con nome + NOC.
@@ -185,8 +185,13 @@ IL SOLLEVAMENTO PESI
   Vale il Totale, con la Posizione calcolata dall'agente; il Totale va anche nella colonna «KG 🏋🏻‍♀️» (solo Risultati A).
   Quanti posti: Mondiali 5, Europei 8, altri continentali e Mondiali Junior 3; Qualifier 8 nelle categorie di LA28 e 3 nelle altre; più tutti
   gli italiani, con «NM» se non hanno un Totale. La categoria si scrive con i nomi di Risultati A (70 kg = «Men's -71kg IWF», vedi CATEGORIE_PESI).
-  Rating fisso come a mano: continentali 350, Mondiali Junior 300, gli altri nessuno. A parità di Totale il posto dell'agente può essere sbagliato
-  di 1: la fonte non dice chi l'ha raggiunto prima. Nessun codice, e spesso manca il NOC: vale il nome, e nel dubbio non si sceglie.
+  Rating fisso come a mano: continentali 350, Mondiali Junior 300, gli altri nessuno. A parità di Totale la fonte non dice chi l'ha raggiunto prima:
+  vale il posto scritto in POSTI_UFFICIALI; se non c'è, la riga nuova non si scrive (DA CONTROLLARE). Nessun codice, e spesso manca il NOC: vale il nome, e nel dubbio non si sceglie.
+
+LO SQUASH
+  Ogni riga dell'agente è un incontro: conta l'ultimo turno in cui compare il giocatore. 1, 2, SF, QF; per gli italiani anche R16, R32, R64,
+  scritti in Risultati A e solo contati in B. Nella finale il vincitore lo dà il punteggio (funzione «lato_squash» di athletes2.py).
+  Senza la finale il genere non si prepara. Nessun codice in Athletes: vale il nome + NOC, anche contenuto nell'altro. Non usa il Rating.
 
 FILE NELLA STESSA CARTELLA
   athletes2.py        lettura di Notion e confronto dei nomi (funzioni già collaudate, non si modifica)
@@ -940,12 +945,31 @@ CATEGORIE_PESI = {
     "Women 69kg": "Women's -69kg", "Women 77kg": "Women's 77kg", "Women 86kg": "Women's 86kg", "Women +86kg": "Women's +86kg"}
 PESI_LA28 = {"Men 65kg", "Men 75kg", "Men 85kg", "Men 95kg", "Men 110kg", "Men +110kg",
              "Women 53kg", "Women 61kg", "Women 69kg", "Women 77kg", "Women 86kg", "Women +86kg"}
+# A parità di Totale la fonte non dice chi è davanti: qui i posti dei libri ufficiali (Doha, Batumi) e, per Ningbo, della riga a mano.
+# Per un pari Totale che non è in questa tabella il ponte non scrive: lo segnala DA CONTROLLARE.
+POSTI_UFFICIALI = {
+    ("IWF Qualifier I 2026", "BURUN Muhammed Emin"): 8, ("IWF Qualifier I 2026", "RAINIBOGI Taniela Tuisuva"): 9,
+    ("IWF Qualifier I 2026", "LIADI Taiwo"): 10, ("IWF Qualifier I 2026", "KUZMINOVA Varvara"): 11,
+    ("IWF Qualifier I 2026", "NGAKE Madias Dodo Nzesso"): 8, ("IWF Qualifier I 2026", "DAJOMES BARRERA Neisi Patricia"): 9,
+    ("European Championships 2026", "KOSTADINOVA Boyana Todorova"): 3, ("European Championships 2026", "KILIC Ezgi"): 4,
+    ("European Championships 2026", "STRZYKALA Mara"): 7, ("European Championships 2026", "ARVA Cintia Andrea"): 8,
+    ("European Championships 2026", "MALAKMADZE Archil"): 5, ("European Championships 2026", "LIKHARAD Vadzim"): 6,
+    ("2026 IWF World Championships", "IBANEZ Emily"): 5, ("2026 IWF World Championships", "MATIAS MARCIAL Fransheska Mari"): 6}
 RATING_PESI = {"Campionati continentali": 350, "Mondiali Junior": 300}      # come nelle righe a mano
 
 
 def prepara_pesi(righe):
     """I Mondiali Junior diventano un livello a parte: hanno un altro Rating e meno posti."""
-    return [dict(r, Livello="Mondiali Junior") if r["Fascia"] == "Junior" and r["Livello"] == "Campionati del Mondo" else r for r in righe]
+    quanti, fuori = Counter((r["Torneo"], r["Categoria"], r["Totale"]) for r in righe if r["Totale"]), []
+    for r in righe:
+        posto = POSTI_UFFICIALI.get((r["Torneo"], r["Atleta"]))
+        r = dict(r, _pari=not posto and bool(r["Totale"]) and quanti[r["Torneo"], r["Categoria"], r["Totale"]] > 1)
+        if posto:
+            r["Posizione"] = posto
+        if r["Fascia"] == "Junior" and r["Livello"] == "Campionati del Mondo":
+            r["Livello"] = "Mondiali Junior"
+        fuori.append(r)
+    return fuori
 
 
 def primi_pesi(righe):
@@ -971,6 +995,35 @@ def da_pesi(righe):
 def uguale_pesi(a, b):
     """Chi non ha un Totale a mano è «NM», «-» oppure vuoto."""
     return (b or "").strip() in ("NM", "-", "") if a == "NM" else stesso_risultato(a, b)
+
+
+# ---------------------------------------------------------------------- squash
+TURNI_SQUASH = {"Final": 0, "Semi Final": 1, "Quarter Final": 2}
+
+
+def da_squash(righe):
+    """Ultimo turno raggiunto. I primi turni si contano a ritroso dai quarti: l'ultimo prima dei quarti è l'R16, quello prima l'R32."""
+    fuori = []
+    for genere in ("Men", "Women"):
+        rr = [r for r in righe if r["Gender"] == genere]
+        finale = [r for r in rr if r["Turno"] == "Final"]
+        lato_vince = A.lato_squash(finale[0]) if len(finale) == 1 else 0
+        if not lato_vince:
+            continue                                          # finale non ancora giocata, o vincitore non chiaro
+        primi_turni = sorted({r["Turno"] for r in rr if r["Turno"] not in TURNI_SQUASH}, reverse=True)      # Round 3, Round 2, Round 1
+        ordine = dict(TURNI_SQUASH, **{t: 3 + i for i, t in enumerate(primi_turni)})
+        visti = set()
+        for r in sorted(rr, key=lambda r: ordine[r["Turno"]]):
+            for lato in (1, 2):
+                chi = (A.chiave_nome(r[f"Player {lato}"]), r[f"NOC {lato}"])
+                if chi in visti or not chi[0]:
+                    continue
+                visti.add(chi)
+                livello = ordine[r["Turno"]]
+                esito = ("1" if lato == lato_vince else "2") if livello == 0 else ("SF", "QF", "R16", "R32", "R64")[livello - 1]
+                if livello <= 2 or A.pulisci_noc(r[f"NOC {lato}"]) == CASA:
+                    fuori.append((r, lato, esito))
+    return fuori
 
 
 # ---------------------------------------------------------------------- lotta
@@ -1503,7 +1556,9 @@ SPORT = {
                          posti=lambda righe: da_classifica(righe, primi_pista(righe)), disc=lambda r: f"{A.G[r['Gender']]} {r['Specialità']}"),
     "Weightlifting": dict(agente="Weightlifting", sport="Weightlifting", codice=None, rating=RATING_PESI, con_rating=lambda r: r["Livello"] in RATING_PESI,
                           colonne=["Categoria", "Posizione", "Totale", "Livello", "Fascia"], prepara=prepara_pesi, primi=primi_pesi, posti=da_pesi,
-                          uguale=uguale_pesi, mai_pari=True, kg=lambda r: r["Totale"] or "", oltre="A", disc=lambda r: CATEGORIE_PESI.get(r["Categoria"], r["Categoria"])),
+                          uguale=uguale_pesi, kg=lambda r: r["Totale"] or "", oltre="A", disc=lambda r: CATEGORIE_PESI.get(r["Categoria"], r["Categoria"])),
+    "Squash": dict(agente="Squash", sport="Squash", codice=None, rating=None, colonne=["Turno", "Score"], posti=da_squash, oltre="A",
+                   disc=lambda r: f"{A.G[r['Gender']]} Squash"),
     "Rowing": dict(agente="Rowing", sport="Rowing", codice=None, rating=None,
                    colonne=["Disciplina", "Specialità", "Turno", "Barca", "Piazzamento finale", "Livello"],
                    posti=da_canottaggio, primi=primi_canottaggio, prepara=prepara_canottaggio("Rowing"), oltre="A",
@@ -1672,7 +1727,7 @@ def nazione_pugilato(pagina, noc):
 def trova_atleta(persona, pagine, sport):
     """(esito, pagina, motivo). Codice federale, poi nome + NOC; nel dubbio NON si sceglie."""
     nome, noc, ident, gara = persona
-    if sport["sport"] in ("Boxing", "Diving", "Archery", "Canoe Slalom", "Canoe Sprint", "Skateboarding", "Beachvolley", "Cycling", "Cycling Track", "Weightlifting"):
+    if sport["sport"] in ("Boxing", "Diving", "Archery", "Canoe Slalom", "Canoe Sprint", "Skateboarding", "Beachvolley", "Cycling", "Cycling Track", "Weightlifting", "Squash"):
         nome = SOPRANNOMI.get(A.chiave_nome(nome), nome)
     if sport["sport"] == "Diving":                             # una pagina per disciplina: si cerca solo lì
         nella_gara = [p for p in pagine if gara in (p["Disciplina"] or []) and A.noc_compatibili(A.codice_noc(p["NOC"]), noc)
@@ -1728,7 +1783,7 @@ def trova_atleta(persona, pagine, sport):
                   and stesso_equipaggio(nome, p["Cognome e Nome"])]
         if len(stesse) == 1:
             return "trovato", stesse[0], "equipaggio: cognomi + NOC"
-    if sport["sport"] in ("Boxing", "Taekwondo", "Canoe Slalom", "Skateboarding", "Cycling", "Weightlifting") or sport["sport"] in ("Archery", "Canoe Sprint", "Cycling Track") and "/" not in nome and " K4 " not in nome:
+    if sport["sport"] in ("Boxing", "Taekwondo", "Canoe Slalom", "Skateboarding", "Cycling", "Weightlifting", "Squash") or sport["sport"] in ("Archery", "Canoe Sprint", "Cycling Track") and "/" not in nome and " K4 " not in nome:
         stesse = [p for p in pagine if nazione_pugilato(A.codice_noc(p["NOC"]), noc) and nome_contenuto(nome, p["Cognome e Nome"])
                   and (not p["Disciplina"] or any(re.search(rf"\b{genere}\b", d) for d in p["Disciplina"]))]
         if len(stesse) == 1:
@@ -1920,9 +1975,9 @@ def lavora(nome, sport, eventi, anno, athletes, manuali, discipline):
                     elif posto <= primi and len(occupati) >= previsti[disc, posto]:
                         nuova["stato"] = "DA CONTROLLARE"
                         nuova["motivo"] = "posto già occupato in Notion da un altro atleta"
-                    elif sport.get("mai_pari") and previsti[disc, posto] > 1:      # pesi: lo stesso posto a due atleti vuol dire che l'ordine non è noto
+                    elif r.get("_pari"):                       # pesi: un altro atleta ha lo stesso Totale, quindi l'ordine non è sicuro
                         nuova["stato"] = "DA CONTROLLARE"
-                        nuova["motivo"] = f"{previsti[disc, posto]} atleti con lo stesso Totale e lo stesso slancio: guarda l'ordine sul sito IWF"
+                        nuova["motivo"] = "un altro atleta ha lo stesso Totale: guarda il posto nel libro dei risultati IWF"
                     elif sport["rating"] and not nuova[RATING] and sport.get("con_rating", lambda r: True)(r):
                         nuova["stato"] = "SENZA RATING"
                         nuova["motivo"] = "livello senza Rating" if fisso else "torneo non ancora nell'ELO, o meno di 8 partecipanti con un ELO"
@@ -2138,7 +2193,7 @@ def main():
     if MODO not in ("prova", "scrivi"):
         sys.exit(f"ERRORE: MODO sconosciuto: {MODO}. Ammessi: prova, scrivi")
     scelti = {n: s for n, s in SPORT.items() if scelto in ("tutti", n)}
-    A.log(f"PONTE RISULTATI · versione 0.37 · {', '.join(scelti)} · anno {anno} · "
+    A.log(f"PONTE RISULTATI · versione 0.38 · {', '.join(scelti)} · anno {anno} · "
           + ("SCRITTURA delle sole righe nuove" if MODO == "scrivi" else "SOLO PROVA: Notion non cambia"))
 
     athletes = A.leggi(A.DS_ATHLETES, ["Cognome e Nome", "Sport", "NOC", "Disciplina", "Nations"] +

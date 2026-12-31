@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Ponte risultati · dagli agenti a Risultati A e B – repo map-q-la28        versione 0.24 (31/12/2026)
+"""Ponte risultati · dagli agenti a Risultati A e B – repo map-q-la28        versione 0.25 (31/12/2026)
 
 DUE MODI DI LANCIO (variabile MODO)
   prova    (predefinito) legge e scrive solo il rapporto: Notion non cambia.
@@ -9,7 +9,7 @@ DUE MODI DI LANCIO (variabile MODO)
 
 CHE COSA FA
   1. Legge i risultati dai database degli agenti (Pentathlon, Trampoline, Badminton, Scherma, Tiro,
-     Ginnastica artistica e ritmica, Canottaggio e beach sprint, Surf, Equitazione, Pugilato, Lotta, Tuffi, Tennistavolo, Vela, Tiro con l'arco, Arrampicata, Judo, Taekwondo).
+     Ginnastica artistica e ritmica, Canottaggio e beach sprint, Surf, Equitazione, Pugilato, Lotta, Tuffi, Tennistavolo, Vela, Tiro con l'arco, Arrampicata, Judo, Taekwondo, Tennis ATP e WTA).
   2. Tiene i primi 8 di ogni gara (nella ritmica i primi 10, ai Mondiali i primi 18) e TUTTI gli italiani (decisione del 29/12/2026; nella scherma, per ora,
      gli italiani oltre l'8° posto si contano soltanto; nel tiro e nell'artistica si scrivono in Risultati A e si contano in B).
   3. Trova la pagina dell'atleta in Athletes: prima con il codice federale, poi con nome + NOC.
@@ -115,6 +115,12 @@ IL TAEKWONDO
   e Grand Slam, il podio negli altri continentali, ai Giochi asiatici e negli Open, i primi 2 ai Centroamericani, più gli italiani
   (oltre quei posti: scritti in A, solo contati in B). Dove ci sono solo le 8 categorie olimpiche «Men +80kg» e «Women +67kg»
   diventano «Men's +87kg» e «Women's +73kg», come nelle righe a mano. Negli Open l'agente non ha i codici: si copiano dalle altre gare.
+
+IL TENNIS (ATP E WTA)
+  Solo il singolare e solo il tabellone principale: i doppi restano a mano, l'agente non li ha. Ogni riga è un incontro e il Player 1
+  è il vincitore: 1 e 2 dalla finale, poi SF, QF e, per gli italiani, R16, R32, R64, R128 (il turno in cui perdono). Gli italiani
+  oltre l'8° posto si scrivono in Risultati A (Slam) e si contano soltanto in B, come nelle righe a mano. Chi perde nelle
+  qualificazioni non si prepara. Atleti riconosciuti da «ID ATP» e «ID TML», poi nome + NOC. Il tennis non usa il Rating.
 
 FILE NELLA STESSA CARTELLA
   athletes2.py        lettura di Notion e confronto dei nomi (funzioni già collaudate, non si modifica)
@@ -594,6 +600,24 @@ def da_pugilato(righe):
         if r["Turno"] == "Finale":
             fuori.append((r, 1, "1"))
         if da_tenere(numero(perdente[r["Turno"]]), r["NOC 2"], primi):
+            fuori.append((r, 2, perdente[r["Turno"]]))
+    return fuori
+
+
+# ---------------------------------------------------------------------- tennis
+def da_tennis(righe):
+    """Il vincitore è sempre Player 1. Chi perde prende il turno in cui esce: 2, SF, QF, R16, R32, R64, R128."""
+    perdente = {"Finale": "2", "Semifinale": "SF", "Quarti di finale": "QF", "Tabellone da 16": "R16",
+                "Tabellone da 32": "R32", "Tabellone da 64": "R64", "Tabellone da 128": "R128"}
+    righe, fuori = [r for r in righe if r["Fase"] == "Tabellone principale"], []
+    if not any(r["Turno"] == "Finale" for r in righe):
+        return fuori                                          # senza la finale il torneo non è completo
+    for r in righe:
+        if r["Turno"] not in perdente:
+            continue                                          # gironi delle Finals e gare a squadre: nessun piazzamento
+        if r["Turno"] == "Finale":
+            fuori.append((r, 1, "1"))
+        if da_tenere(numero(perdente[r["Turno"]]), r["NOC 2"]):
             fuori.append((r, 2, perdente[r["Turno"]]))
     return fuori
 
@@ -1086,6 +1110,10 @@ SPORT = {
                       colonne=["Categoria", "Turno", "Livello"], prepara=prepara_taekwondo, posti=da_taekwondo, primi=primi_taekwondo,
                       oltre="A", spec=lambda r: r["Categoria"], disc=disciplina_tkd,
                       senza_codice=lambda r, n: f"{A.chiave_nome(r[f'Player {n}'])}|{r[f'NOC {n}']}"),
+    "Tennis ATP": dict(agente="Tennis ATP", sport="Tennis", codice="ID ATP", rating=None, colonne=["Turno", "Fase"],
+                       posti=da_tennis, oltre="A", disc=lambda r: "🎾Men's Singles"),
+    "Tennis WTA": dict(agente="Tennis WTA", sport="Tennis", codice="ID TML", rating=None, colonne=["Turno", "Fase"],
+                       posti=da_tennis, oltre="A", disc=lambda r: "🎾Women's Singles"),
     "Rowing": dict(agente="Rowing", sport="Rowing", codice=None, rating=None,
                    colonne=["Disciplina", "Specialità", "Turno", "Barca", "Piazzamento finale", "Livello"],
                    posti=da_canottaggio, primi=primi_canottaggio, prepara=prepara_canottaggio("Rowing"), oltre="A",
@@ -1132,6 +1160,7 @@ class ClassificaElo:
         if "incontri" in dati and "olimpiche" in dati:                              # taekwondo: gare e categorie sono numeri d'ordine
             self.inizio = {g[1]: g[3] for g in dati["gare"]}
             self.atleti = [{"spec": dati["categorie"][a["k"]], "id_bwf": a["id"] or f"{A.chiave_nome(a['n'])}|{a['c']}",
+                            "alias": f"{A.chiave_nome(a['n'])}|{a['c']}",
                             "storico": [(dati["gare"][g][3], v) for g, v in a["st"]]} for a in dati["atleti"] if a.get("st")]
             # la categoria del file è quella di oggi: chi ne ha cambiata una si conta lo stesso tra i partecipanti (dalla 0.24)
             self.unite = {"Men +80kg": ("Men +80kg", "Men -87kg", "Men +87kg"), "Women +67kg": ("Women +67kg", "Women -73kg", "Women +73kg")}
@@ -1163,10 +1192,11 @@ class ClassificaElo:
             return None, 0
         valori, unite = [], getattr(self, "unite", None)                           # «unite» c'è solo nel taekwondo
         for a in self.atleti:
-            if a["spec"] == spec or unite is not None and (a["spec"] in unite.get(spec, ()) or A.chiave_id(a["id_bwf"]) in partecipanti):
+            if a["spec"] == spec or unite is not None and (a["spec"] in unite.get(spec, ()) or A.chiave_id(a["id_bwf"]) in partecipanti or a["alias"] in partecipanti):
                 prima = [v for data, v, *_ in a["storico"] if data < giorno]      # solo le gare precedenti
                 if prima:
-                    valori.append((prima[-1], A.chiave_id(a.get("id_bwf") or a.get("id_ittf"))))
+                    ident = A.chiave_id(a.get("id_bwf") or a.get("id_ittf"))
+                    valori.append((prima[-1], a["alias"] if a.get("alias") in partecipanti else ident))
         valori.sort(reverse=True)
         posti = [i for i, (_, ident) in enumerate(valori, 1) if ident in partecipanti]
         if len(posti) < 8:
@@ -1369,7 +1399,9 @@ def lavora(nome, sport, eventi, anno, athletes, manuali, discipline):
                         partecipanti[spec] = {A.chiave_id(b["id_bwf"]) for b in classifica.atleti if b["spec"] == spec and any(x[2] == regata for x in b["storico"])}
                     continue
                 for lato in (1, 2):
-                    partecipanti[sport["spec"](r) if sport.get("spec") else r["Disciplina"]].add(A.chiave_id(r[f"{sport['codice']} {lato}"] or (sport["senza_codice"](r, lato) if sport.get("senza_codice") else "")))
+                    partecipanti[sport["spec"](r) if sport.get("spec") else r["Disciplina"]].add(A.chiave_id(r[f"{sport['codice']} {lato}"] ))
+                    if sport.get("senza_codice"):             # taekwondo: anche nome + NOC, perché il sito a volte dà due codici alla stessa persona
+                        partecipanti[sport["spec"](r)].add(sport["senza_codice"](r, lato))
             iscritti = Counter()                              # vela: barche in classifica per ogni classe
             for r in rr:
                 if sport.get("formula"):
@@ -1659,7 +1691,7 @@ def main():
     if MODO not in ("prova", "scrivi"):
         sys.exit(f"ERRORE: MODO sconosciuto: {MODO}. Ammessi: prova, scrivi")
     scelti = {n: s for n, s in SPORT.items() if scelto in ("tutti", n)}
-    A.log(f"PONTE RISULTATI · versione 0.24 · {', '.join(scelti)} · anno {anno} · "
+    A.log(f"PONTE RISULTATI · versione 0.25 · {', '.join(scelti)} · anno {anno} · "
           + ("SCRITTURA delle sole righe nuove" if MODO == "scrivi" else "SOLO PROVA: Notion non cambia"))
 
     athletes = A.leggi(A.DS_ATHLETES, ["Cognome e Nome", "Sport", "NOC", "Disciplina", "Nations"] +

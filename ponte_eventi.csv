@@ -1,4 +1,4 @@
-# ponte_eventi.csv · versione 0.24 (31/12/2026) · tabella «torneo dell'agente -> tuo Evento -> database»
+# ponte_eventi.csv · versione 0.25 (31/12/2026) · tabella «torneo dell'agente -> tuo Evento -> database»
 # Una riga per torneo. L'Evento va scritto IDENTICO all'opzione di Notion: le formule cercano simboli come 🌐 e 🇪🇺.
 # Un torneo che non è qui non viene preparato: compare nel rapporto. Con evento e db = - il torneo è escluso per scelta.
 # Quinta colonna facoltativa: «confronta» = il torneo si confronta soltanto, senza aggiungere righe.
@@ -431,3 +431,124 @@ Taekwondo;WT President's Cup - Asia 2026;-;-
 Taekwondo;WT President's Cup Europe 2026;-;-
 Taekwondo;WT President's Cup Oceania 2026;-;-
 Taekwondo;WT President's Cup Pan Am 2026;-;-
+Tennis ATP;Australian Open 2026;🎾2026 Australian Open;A
+Tennis ATP;Indian Wells 2026;2026IndianWells;B
+Tennis ATP;Miami 2026;2026MiamiOpen;B
+Tennis ATP;Roland Garros 2026;2026Roland Garros;A
+Tennis ATP;Wimbledon 2026;2026Wimbledon🌱;A
+Tennis ATP;Canada 2026;2026Can🇨🇦Open;B
+Tennis ATP;Cincinnati 2026;2026CincinnatiOpen;B
+Tennis ATP;US Open 2026;2026🎾US Open;A
+Tennis ATP;Brisbane 2026;-;-
+Tennis ATP;Hong Kong 2026;-;-
+Tennis ATP;United Cup 2026;-;-
+Tennis ATP;Adelaide 2026;-;-
+Tennis ATP;Auckland 2026;-;-
+Tennis ATP;Davis Cup Qualifiers 1st Round 2026;-;-
+Tennis ATP;Montpellier 2026;-;-
+Tennis ATP;Buenos Aires 2026;-;-
+Tennis ATP;Dallas 2026;-;-
+Tennis ATP;Rotterdam 2026;-;-
+Tennis ATP;Doha 2026;-;-
+Tennis ATP;Delray Beach 2026;-;-
+Tennis ATP;Rio de Janeiro 2026;-;-
+Tennis ATP;Acapulco 2026;-;-
+Tennis ATP;Dubai 2026;-;-
+Tennis ATP;Santiago 2026;-;-
+Tennis ATP;Bucharest 2026;-;-
+Tennis ATP;Houston 2026;-;-
+Tennis ATP;Marrakech 2026;-;-
+Tennis ATP;Monte Carlo 2026;-;-
+Tennis ATP;Barcelona 2026;-;-
+Tennis ATP;Munich 2026;-;-
+Tennis ATP;Madrid 2026;-;-
+Tennis ATP;Rome 2026;-;-
+Tennis ATP;Geneva 2026;-;-
+Tennis ATP;Hamburg 2026;-;-
+Tennis ATP;'s-Hertogenbosch 2026;-;-
+Tennis ATP;Stuttgart 2026;-;-
+Tennis ATP;Halle 2026;-;-
+Tennis ATP;Queen's Club 2026;-;-
+Tennis ATP;Eastbourne 2026;-;-
+Tennis ATP;Mallorca 2026;-;-
+Tennis ATP;Umag 2026;-;-
+Tennis ATP;Bastad 2026;-;-
+Tennis ATP;Gstaad 2026;-;-
+Tennis ATP;Kitzbuhel 2026;-;-
+Tennis ATP;Estoril 2026;-;-
+Tennis ATP;Los Cabos 2026;-;-
+Tennis ATP;Washington 2026;-;-
+Tennis ATP;Winston-Salem 2026;-;-
+Tennis ATP;Davis Cup Qualifiers 2nd Round 2026;-;-
+Tennis ATP;Chengdu 2026;-;-
+Tennis ATP;Hangzhou 2026;-;-
+Tennis ATP;Beijing 2026;-;-
+Tennis ATP;Tokyo 2026;-;-
+Tennis ATP;Shanghai 2026;-;-
+Tennis ATP;Almaty 2026;-;-
+Tennis ATP;Brussels 2026;-;-
+Tennis ATP;Lyon 2026;-;-
+Tennis ATP;Basel 2026;-;-
+Tennis ATP;Vienna 2026;-;-
+Tennis ATP;Paris 2026;-;-
+Tennis ATP;Stockholm 2026;-;-
+Tennis ATP;ATP Finals 2026;-;-
+Tennis ATP;Davis Cup Finals 2026;-;-
+Tennis WTA;Australian Open 2026;🎾2026 Australian Open;A
+Tennis WTA;Indian Wells 2026;2026IndianWells;B
+Tennis WTA;Miami 2026;2026MiamiOpen;B
+Tennis WTA;Roland Garros 2026;2026Roland Garros;A
+Tennis WTA;Wimbledon 2026;2026Wimbledon🌱;A
+Tennis WTA;Toronto 2026;2026Can🇨🇦Open;B
+Tennis WTA;Cincinnati 2026;2026CincinnatiOpen;B
+Tennis WTA;US Open 2026;2026🎾US Open;A
+Tennis WTA;Auckland 2026;-;-
+Tennis WTA;Brisbane 2026;-;-
+Tennis WTA;United Cup 2026;-;-
+Tennis WTA;Adelaide 2026;-;-
+Tennis WTA;Hobart 2026;-;-
+Tennis WTA;Abu Dhabi 2026;-;-
+Tennis WTA;Cluj-Napoca 2026;-;-
+Tennis WTA;Ostrava 2026;-;-
+Tennis WTA;Doha 2026;-;-
+Tennis WTA;Dubai 2026;-;-
+Tennis WTA;Austin 2026;-;-
+Tennis WTA;Mérida 2026;-;-
+Tennis WTA;Bogotá 2026;-;-
+Tennis WTA;Charleston 2026;-;-
+Tennis WTA;BJK Cup Qualifiers 2026;-;-
+Tennis WTA;Linz 2026;-;-
+Tennis WTA;Rouen 2026;-;-
+Tennis WTA;Stuttgart 2026;-;-
+Tennis WTA;Madrid 2026;-;-
+Tennis WTA;Rome 2026;-;-
+Tennis WTA;Rabat 2026;-;-
+Tennis WTA;Strasbourg 2026;-;-
+Tennis WTA;Queen's Club 2026;-;-
+Tennis WTA;Rosmalen 2026;-;-
+Tennis WTA;Nottingham 2026;-;-
+Tennis WTA;Berlin 2026;-;-
+Tennis WTA;Bad Homburg 2026;-;-
+Tennis WTA;Eastbourne 2026;-;-
+Tennis WTA;Athens 2026;-;-
+Tennis WTA;Iași 2026;-;-
+Tennis WTA;Hamburg 2026;-;-
+Tennis WTA;Prague 2026;-;-
+Tennis WTA;Memphis 2026;-;-
+Tennis WTA;Washington 2026;-;-
+Tennis WTA;Monterrey 2026;-;-
+Tennis WTA;Guadalajara 2026;-;-
+Tennis WTA;São Paulo 2026;-;-
+Tennis WTA;BJK Cup Finals 2026;-;-
+Tennis WTA;Seoul 2026;-;-
+Tennis WTA;Singapore 2026;-;-
+Tennis WTA;Beijing 2026;-;-
+Tennis WTA;Wuhan 2026;-;-
+Tennis WTA;Ningbo 2026;-;-
+Tennis WTA;Osaka 2026;-;-
+Tennis WTA;Guangzhou 2026;-;-
+Tennis WTA;Tokyo 2026;-;-
+Tennis WTA;Hong Kong 2026;-;-
+Tennis WTA;Chennai 2026;-;-
+Tennis WTA;WTA Finals 2026;-;-
+Tennis WTA;BJK Cup Play-offs 2026;-;-

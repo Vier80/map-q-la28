@@ -1,4 +1,4 @@
-# ponte_eventi.csv · versione 0.27 (31/12/2026) · tabella «torneo dell'agente -> tuo Evento -> database»
+# ponte_eventi.csv · versione 0.28 (31/12/2026) · tabella «torneo dell'agente -> tuo Evento -> database»
 # Una riga per torneo. L'Evento va scritto IDENTICO all'opzione di Notion: le formule cercano simboli come 🌐 e 🇪🇺.
 # Un torneo che non è qui non viene preparato: compare nel rapporto. Con evento e db = - il torneo è escluso per scelta.
 # Quinta colonna facoltativa: «confronta» = il torneo si confronta soltanto, senza aggiungere righe.
@@ -608,3 +608,10 @@ Triathlon;2026 World Triathlon Cup Miyazaki (JPN);-;-
 Triathlon;2026 World Triathlon Cup Tauranga (NZL);-;-
 Triathlon;2026 Asia Triathlon Sprint Championships Aqaba (JOR);-;-
 Triathlon;2026 World Triathlon Women's Cup Dubai (UAE);-;-
+Canoe Slalom;2026 ICF CANOE SLALOM WORLD CUP TACEN;2026Lubiana🛶;B
+Canoe Slalom;2026 ICF CANOE SLALOM WORLD CUP PRAGUE;2026Praga🛶;B
+Canoe Slalom;2026 ICF CANOE SLALOM WORLD CUP AUGSBURG;2026AUG🛶;B
+Canoe Slalom;2026 ICF CANOE SLALOM WORLD CHAMPIONSHIPS;2026🌐ICF Slalom;A
+Canoe Slalom;2026 CANOE SLALOM WORLD CUP VAIRES-SUR-MARNE;2026surMarne;B
+Canoe Slalom;2026 CANOE SLALOM WORLD CUP FINAL LA SEU;2026FINAL🛶;B
+Canoe Slalom;2026 CANOE SLALOM EUROPEAN CHAMPIONSHIPS;2026🇪🇺Slalom;A

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Ponte risultati · dagli agenti a Risultati A e B – repo map-q-la28        versione 0.26 (31/12/2026)
+"""Ponte risultati · dagli agenti a Risultati A e B – repo map-q-la28        versione 0.27 (31/12/2026)
 
 DUE MODI DI LANCIO (variabile MODO)
   prova    (predefinito) legge e scrive solo il rapporto: Notion non cambia.
@@ -9,7 +9,7 @@ DUE MODI DI LANCIO (variabile MODO)
 
 CHE COSA FA
   1. Legge i risultati dai database degli agenti (Pentathlon, Trampoline, Badminton, Scherma, Tiro,
-     Ginnastica artistica e ritmica, Canottaggio e beach sprint, Surf, Equitazione, Pugilato, Lotta, Tuffi, Tennistavolo, Vela, Tiro con l'arco, Arrampicata, Judo, Taekwondo, Tennis ATP e WTA, Triathlon).
+     Ginnastica artistica e ritmica, Canottaggio e beach sprint, Surf, Equitazione, Pugilato, Lotta, Tuffi, Tennistavolo, Vela, Tiro con l'arco, Arrampicata, Judo, Taekwondo, Tennis ATP e WTA, Triathlon, Canoa slalom).
   2. Tiene i primi 8 di ogni gara (nella ritmica i primi 10, ai Mondiali i primi 18) e TUTTI gli italiani (decisione del 29/12/2026; nella scherma, per ora,
      gli italiani oltre l'8° posto si contano soltanto; nel tiro e nell'artistica si scrivono in Risultati A e si contano in B).
   3. Trova la pagina dell'atleta in Athletes: prima con il codice federale, poi con nome + NOC.
@@ -129,6 +129,12 @@ IL TRIATHLON
   perché Gualtiero può inserirla in un altro Evento. Nell'agente non c'è un codice che sia anche in Athletes: vale il nome + NOC.
   Rating solo nell'individuale, con la formula comune. Un file con l'ELO del triathlon non esiste ancora: la classifica la calcola
   EloTriathlon da tutte le gare dell'agente (dal 2025), con le regole proposte nella scheda 79 §9 e K 96.
+
+LA CANOA SLALOM
+  K1, C1 e kayak cross. L'agente ha una riga per turno: se ne tiene una per atleta, con il Piazzamento finale (classifica ufficiale).
+  Mondiali, Europei e Finale di Coppa del Mondo: primi 12 (kayak cross di Mondiali ed Europei: primi 16); altre Coppe del Mondo: primi 8;
+  più gli italiani, scritti in Risultati A e solo contati in B. Il codice ICF non è in Athletes: vale il nome + NOC, anche contenuto
+  nell'altro. Non usa il Rating.
 
 FILE NELLA STESSA CARTELLA
   athletes2.py        lettura di Notion e confronto dei nomi (funzioni già collaudate, non si modifica)
@@ -573,7 +579,8 @@ PESI = {f"Men's {k}kg" for k in ("50", "55", "60", "65", "70", "80", "90", "+90"
 
 # Nome scritto dall'agente -> nome della pagina in Athletes, quando sono troppo diversi per riconoscerli da soli.
 # Tutti confermati dalle righe a mano del 2026: stessa gara, stessa categoria, stesso risultato.
-SOPRANNOMI = {"Josh OFORI": "Joshua OFORI", "Ikhriiar NISHONOV": "Ikhtiiar NISHONOV", "Bayram NURMUHAMMEDOV": "Bayramdurdy NURMUHAMMEDOV",
+SOPRANNOMI = {"GDULOVA Martina": "Martina SATKOVA",      # canoa slalom: stessi posti nelle righe a mano
+              "Josh OFORI": "Joshua OFORI", "Ikhriiar NISHONOV": "Ikhtiiar NISHONOV", "Bayram NURMUHAMMEDOV": "Bayramdurdy NURMUHAMMEDOV",
               "Nyousha NAKHJIRI": "Nyousha NAKHUJIRI", "Gustiniano MINA": "Giustiniano MINA", "Melanie MARTINEZ": "Melani MARTINEZ",
               "Keylor Dariel GARCIA RODRIGUEZ": "Keylor Daniel GARCIA RODRIGUEZ", "Parmida KHOSHKHABAR OGHANI": "Parmida KOSHKHABAR",
               "Dimeji SHITTU": "Oladimeji SHITTU", "GREENTREE": "Emma Sue GREENTREE", "Juci CERQUEIRA": "Jucielen CERQUEIRA ROMEU",
@@ -697,6 +704,27 @@ class EloTriathlon:
             posti = [i for i, (c, _) in enumerate(classifica, 1) if c in partecipanti]
             fuori[genere] = rating(posti) if len(posti) >= 8 else None
         return fuori
+
+
+# ---------------------------------------------------------------------- canoa slalom
+def primi_slalom(righe):
+    r = righe[0]
+    if r["Livello"] in ("Campionati del Mondo", "Campionati continentali"):
+        return 16
+    return 12 if "FINAL" in r["Torneo"].upper() else PRIMI
+
+
+def da_slalom(righe):
+    """Una riga per atleta e specialità: il Piazzamento finale è lo stesso in tutte le righe dei suoi turni."""
+    primi, viste, fuori = primi_slalom(righe), set(), []
+    for r in righe:
+        chi = (r["Gender"], r["Specialità"], A.chiave_nome(r["Atleta"]), r["NOC"])
+        if chi in viste or not r["Piazzamento finale"]:
+            continue
+        viste.add(chi)
+        if da_tenere(r["Piazzamento finale"], r["NOC"], primi if r["Specialità"] == "Kayak Cross" else min(primi, 12)):
+            fuori.append((r, 1, str(int(r["Piazzamento finale"]))))
+    return fuori
 
 
 # ---------------------------------------------------------------------- lotta
@@ -1197,6 +1225,9 @@ SPORT = {
                       oltre=lambda r: True if r["Disciplina"] == "Staffetta mista" else "A", spec=lambda r: r["Gender"],
                       con_rating=lambda r: r["Disciplina"] == "Individuale",
                       disc=lambda r: "3️⃣MixedRelay" if r["Disciplina"] == "Staffetta mista" else f"{A.G[r['Gender']]} Triathlon"),
+    "Canoe Slalom": dict(agente="Canoe Slalom", sport="Canoe Slalom", codice=None, rating=None,
+                         colonne=["Specialità", "Piazzamento finale", "Livello"], posti=da_slalom, primi=primi_slalom, oltre="A",
+                         disc=lambda r: f"{A.G[r['Gender']]} {r['Specialità']}"),
     "Rowing": dict(agente="Rowing", sport="Rowing", codice=None, rating=None,
                    colonne=["Disciplina", "Specialità", "Turno", "Barca", "Piazzamento finale", "Livello"],
                    posti=da_canottaggio, primi=primi_canottaggio, prepara=prepara_canottaggio("Rowing"), oltre="A",
@@ -1339,7 +1370,7 @@ def nazione_pugilato(pagina, noc):
 def trova_atleta(persona, pagine, sport):
     """(esito, pagina, motivo). Codice federale, poi nome + NOC; nel dubbio NON si sceglie."""
     nome, noc, ident, gara = persona
-    if sport["sport"] in ("Boxing", "Diving", "Archery"):
+    if sport["sport"] in ("Boxing", "Diving", "Archery", "Canoe Slalom"):
         nome = SOPRANNOMI.get(A.chiave_nome(nome), nome)
     if sport["sport"] == "Diving":                             # una pagina per disciplina: si cerca solo lì
         nella_gara = [p for p in pagine if gara in (p["Disciplina"] or []) and A.noc_compatibili(A.codice_noc(p["NOC"]), noc)
@@ -1379,7 +1410,7 @@ def trova_atleta(persona, pagine, sport):
                   and stesso_equipaggio(nome, p["Cognome e Nome"])]
         if len(stesse) == 1:
             return "trovato", stesse[0], "equipaggio: cognomi + NOC"
-    if sport["sport"] in ("Boxing", "Taekwondo") or sport["sport"] == "Archery" and "/" not in nome:
+    if sport["sport"] in ("Boxing", "Taekwondo", "Canoe Slalom") or sport["sport"] == "Archery" and "/" not in nome:
         stesse = [p for p in pagine if nazione_pugilato(A.codice_noc(p["NOC"]), noc) and nome_contenuto(nome, p["Cognome e Nome"])
                   and (not p["Disciplina"] or any(re.search(rf"\b{genere}\b", d) for d in p["Disciplina"]))]
         if len(stesse) == 1:
@@ -1775,7 +1806,7 @@ def main():
     if MODO not in ("prova", "scrivi"):
         sys.exit(f"ERRORE: MODO sconosciuto: {MODO}. Ammessi: prova, scrivi")
     scelti = {n: s for n, s in SPORT.items() if scelto in ("tutti", n)}
-    A.log(f"PONTE RISULTATI · versione 0.26 · {', '.join(scelti)} · anno {anno} · "
+    A.log(f"PONTE RISULTATI · versione 0.27 · {', '.join(scelti)} · anno {anno} · "
           + ("SCRITTURA delle sole righe nuove" if MODO == "scrivi" else "SOLO PROVA: Notion non cambia"))
 
     athletes = A.leggi(A.DS_ATHLETES, ["Cognome e Nome", "Sport", "NOC", "Disciplina", "Nations"] +

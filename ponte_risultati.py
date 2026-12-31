@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Ponte risultati · dagli agenti a Risultati A e B – repo map-q-la28        versione 0.28 (31/12/2026)
+"""Ponte risultati · dagli agenti a Risultati A e B – repo map-q-la28        versione 0.29 (31/12/2026)
 
 DUE MODI DI LANCIO (variabile MODO)
   prova    (predefinito) legge e scrive solo il rapporto: Notion non cambia.
@@ -9,7 +9,7 @@ DUE MODI DI LANCIO (variabile MODO)
 
 CHE COSA FA
   1. Legge i risultati dai database degli agenti (Pentathlon, Trampoline, Badminton, Scherma, Tiro,
-     Ginnastica artistica e ritmica, Canottaggio e beach sprint, Surf, Equitazione, Pugilato, Lotta, Tuffi, Tennistavolo, Vela, Tiro con l'arco, Arrampicata, Judo, Taekwondo, Tennis ATP e WTA, Triathlon, Canoa slalom e sprint).
+     Ginnastica artistica e ritmica, Canottaggio e beach sprint, Surf, Equitazione, Pugilato, Lotta, Tuffi, Tennistavolo, Vela, Tiro con l'arco, Arrampicata, Judo, Taekwondo, Tennis ATP e WTA, Triathlon, Canoa slalom e sprint, Skateboarding).
   2. Tiene i primi 8 di ogni gara (nella ritmica i primi 10, ai Mondiali i primi 18) e TUTTI gli italiani (decisione del 29/12/2026; nella scherma, per ora,
      gli italiani oltre l'8° posto si contano soltanto; nel tiro e nell'artistica si scrivono in Risultati A e si contano in B).
   3. Trova la pagina dell'atleta in Athletes: prima con il codice federale, poi con nome + NOC.
@@ -141,6 +141,11 @@ LA CANOA SPRINT
   ha corso una finale. Si tengono i primi 9 (la finale A); ai Campionati Asiatici i primi 4; più gli italiani, scritti in Risultati A
   e solo contati in B. K1 e C1 = pagina dell'atleta; K2 e C2 = pagina della coppia; K4 = pagina della nazione («ITA Men's K4 500»):
   se una nazione ha due K4 vale il migliore, che conserva il suo posto ufficiale. Non usa il Rating.
+
+LO SKATEBOARDING
+  Park e Street. L'agente ha una riga per skater, con la Posizione della classifica finale. Mondiali e Coppa del Mondo (WST): primi 8;
+  Street League: tutti i finalisti; più gli italiani, scritti in Risultati A e solo contati in B. Chi non è partito e non ha una posizione
+  non si prepara. Nessun codice atleta: vale il nome + NOC, anche contenuto nell'altro. Non usa il Rating.
 
 FILE NELLA STESSA CARTELLA
   athletes2.py        lettura di Notion e confronto dei nomi (funzioni già collaudate, non si modifica)
@@ -585,7 +590,8 @@ PESI = {f"Men's {k}kg" for k in ("50", "55", "60", "65", "70", "80", "90", "+90"
 
 # Nome scritto dall'agente -> nome della pagina in Athletes, quando sono troppo diversi per riconoscerli da soli.
 # Tutti confermati dalle righe a mano del 2026: stessa gara, stessa categoria, stesso risultato.
-SOPRANNOMI = {"CIRILO DUBOY Yarisleidis": "Yarisleidis CIRILO DUBOYS", "YARCHEVSKA Viktoria": "Viktoriia YARCHEVSKA",      # canoa sprint
+SOPRANNOMI = {"GONZALEZ Jhanka": "Jhancarlos GONZALEZ", "MIDLER Alexander": "Alex MIDLER",      # skateboarding
+              "CIRILO DUBOY Yarisleidis": "Yarisleidis CIRILO DUBOYS", "YARCHEVSKA Viktoria": "Viktoriia YARCHEVSKA",      # canoa sprint
               "GDULOVA Martina": "Martina SATKOVA",      # canoa slalom: stessi posti nelle righe a mano
               "Josh OFORI": "Joshua OFORI", "Ikhriiar NISHONOV": "Ikhtiiar NISHONOV", "Bayram NURMUHAMMEDOV": "Bayramdurdy NURMUHAMMEDOV",
               "Nyousha NAKHJIRI": "Nyousha NAKHUJIRI", "Gustiniano MINA": "Giustiniano MINA", "Melanie MARTINEZ": "Melani MARTINEZ",
@@ -756,6 +762,26 @@ def da_sprint(righe):
             viste.add(chi)
             if da_tenere(r["Piazzamento finale"], r["NOC"], primi):
                 fuori.append((r, 1, str(int(r["Piazzamento finale"]))))
+    return fuori
+
+
+# ---------------------------------------------------------------------- skateboarding
+def primi_skate(righe):
+    """Street League: quanti sono arrivati in finale nella gara più numerosa (di solito 6-10). Altri tornei: 8."""
+    if righe[0]["Livello"] != "Street League":
+        return PRIMI
+    finalisti = Counter(r["Gender"] for r in righe if r["Fase raggiunta"] == "Finale" and r["Posizione"])
+    return max(finalisti.values(), default=PRIMI)
+
+
+def da_skate(righe):
+    lega = righe[0]["Livello"] == "Street League"
+    fuori = []
+    for r in righe:
+        if r["Posizione"]:
+            tenere = r["Fase raggiunta"] == "Finale" or A.pulisci_noc(r["NOC"]) == CASA if lega else da_tenere(r["Posizione"], r["NOC"])
+            if tenere:
+                fuori.append((r, 1, str(int(r["Posizione"]))))
     return fuori
 
 
@@ -1178,7 +1204,11 @@ RATING_SCHERMA = {"Coppa del Mondo": 320, "Grand Prix": 480, "Campionati contine
 # «draw»   = funzione che dà il numero da scrivere in Draw (pugilato e lotta)
 # «correggi» = funzione che corregge il Rating calcolato dall'ELO (solo tennistavolo, doppi)
 # «punti»  = funzione che dà il punteggio da scrivere in PFM (solo ginnastica); se manca, PFM non si tocca
-# «agente» = nome nella lista AGENTI di athletes2.py; «disc» = Disciplina come è scritta in Risultati A e B
+# Agenti che athletes2.py non conosce ancora: si leggono e basta, athletes2.py non si tocca.
+# ds = data source del database Notion; chi = (colonna del nome, colonna del NOC, colonna del codice, componenti)
+AGENTI_IN_PIU = [dict(nome="Skateboarding", ds="443f48c9-aad9-8107-99fa-000b7623fb45", chi=[("Skater", "NOC", None, None)])]
+
+# «agente» = nome nella lista AGENTI di athletes2.py (o in AGENTI_IN_PIU); «disc» = Disciplina come è scritta in Risultati A e B
 SPORT = {
     "Pentathlon": dict(agente="Pentathlon", sport="Modern Pentathlon", codice="ID UIPM", rating=None,
                        colonne=["Fase", "Posizione", "Totale"], posti=da_fasi,
@@ -1263,6 +1293,9 @@ SPORT = {
     "Canoe Sprint": dict(agente="Canoe Sprint", sport="Canoe Sprint", codice=None, rating=None,
                          colonne=["Specialità", "Piazzamento finale", "Livello"], prepara=prepara_sprint, posti=da_sprint,
                          primi=primi_sprint, oltre="A", disc=lambda r: r["Specialità"]),
+    "Skateboarding": dict(agente="Skateboarding", sport="Skateboarding", codice=None, rating=None,
+                          colonne=["Specialità", "Posizione", "Fase raggiunta", "Livello"], posti=da_skate, primi=primi_skate, oltre="A",
+                          disc=lambda r: f"{A.G[r['Gender']]} {r['Specialità']}"),
     "Rowing": dict(agente="Rowing", sport="Rowing", codice=None, rating=None,
                    colonne=["Disciplina", "Specialità", "Turno", "Barca", "Piazzamento finale", "Livello"],
                    posti=da_canottaggio, primi=primi_canottaggio, prepara=prepara_canottaggio("Rowing"), oltre="A",
@@ -1405,7 +1438,7 @@ def nazione_pugilato(pagina, noc):
 def trova_atleta(persona, pagine, sport):
     """(esito, pagina, motivo). Codice federale, poi nome + NOC; nel dubbio NON si sceglie."""
     nome, noc, ident, gara = persona
-    if sport["sport"] in ("Boxing", "Diving", "Archery", "Canoe Slalom", "Canoe Sprint"):
+    if sport["sport"] in ("Boxing", "Diving", "Archery", "Canoe Slalom", "Canoe Sprint", "Skateboarding"):
         nome = SOPRANNOMI.get(A.chiave_nome(nome), nome)
     if sport["sport"] == "Diving":                             # una pagina per disciplina: si cerca solo lì
         nella_gara = [p for p in pagine if gara in (p["Disciplina"] or []) and A.noc_compatibili(A.codice_noc(p["NOC"]), noc)
@@ -1445,7 +1478,7 @@ def trova_atleta(persona, pagine, sport):
                   and stesso_equipaggio(nome, p["Cognome e Nome"])]
         if len(stesse) == 1:
             return "trovato", stesse[0], "equipaggio: cognomi + NOC"
-    if sport["sport"] in ("Boxing", "Taekwondo", "Canoe Slalom") or sport["sport"] in ("Archery", "Canoe Sprint") and "/" not in nome and " K4 " not in nome:
+    if sport["sport"] in ("Boxing", "Taekwondo", "Canoe Slalom", "Skateboarding") or sport["sport"] in ("Archery", "Canoe Sprint") and "/" not in nome and " K4 " not in nome:
         stesse = [p for p in pagine if nazione_pugilato(A.codice_noc(p["NOC"]), noc) and nome_contenuto(nome, p["Cognome e Nome"])
                   and (not p["Disciplina"] or any(re.search(rf"\b{genere}\b", d) for d in p["Disciplina"]))]
         if len(stesse) == 1:
@@ -1498,7 +1531,7 @@ def leggi_eventi():
 
 def lavora(nome, sport, eventi, anno, athletes, manuali, discipline):
     """Tutto il lavoro di uno sport. Restituisce le righe preparate e quelle presenti solo a mano."""
-    agente = next(a for a in A.AGENTI if a["nome"] == sport["agente"])
+    agente = next(a for a in A.AGENTI + AGENTI_IN_PIU if a["nome"] == sport["agente"])
     colonne = {c for voce in agente["chi"] for c in voce if c} | set(sport["colonne"]) | {"Torneo", "Data"} | (set() if agente.get("senza_genere") else {"Gender"})
     col_torneo, col_data = agente.get("torneo", "Torneo"), agente.get("data", "Data")      # vela: «Evento» e «Data fine»
     colonne = colonne - {"Torneo", "Data"} | {col_torneo, col_data}
@@ -1841,7 +1874,7 @@ def main():
     if MODO not in ("prova", "scrivi"):
         sys.exit(f"ERRORE: MODO sconosciuto: {MODO}. Ammessi: prova, scrivi")
     scelti = {n: s for n, s in SPORT.items() if scelto in ("tutti", n)}
-    A.log(f"PONTE RISULTATI · versione 0.28 · {', '.join(scelti)} · anno {anno} · "
+    A.log(f"PONTE RISULTATI · versione 0.29 · {', '.join(scelti)} · anno {anno} · "
           + ("SCRITTURA delle sole righe nuove" if MODO == "scrivi" else "SOLO PROVA: Notion non cambia"))
 
     athletes = A.leggi(A.DS_ATHLETES, ["Cognome e Nome", "Sport", "NOC", "Disciplina", "Nations"] +

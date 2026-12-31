@@ -1,4 +1,4 @@
-# ponte_eventi.csv · versione 0.29 (31/12/2026) · tabella «torneo dell'agente -> tuo Evento -> database»
+# ponte_eventi.csv · versione 0.30 (31/12/2026) · tabella «torneo dell'agente -> tuo Evento -> database»
 # Una riga per torneo. L'Evento va scritto IDENTICO all'opzione di Notion: le formule cercano simboli come 🌐 e 🇪🇺.
 # Un torneo che non è qui non viene preparato: compare nel rapporto. Con evento e db = - il torneo è escluso per scelta.
 # Quinta colonna facoltativa: «confronta» = il torneo si confronta soltanto, senza aggiungere righe.
@@ -629,3 +629,21 @@ Canoe Sprint;2026 Asian Games Aichi-Nagoya (JPN);-;-
 Canoe Sprint;2026 CAC African Canoe Sprint Championships Boumerdes (ALG);-;-
 Canoe Sprint;2026 South American Canoe Sprint Championships Quillon (CHI);-;-
 Canoe Sprint;2026 Oceania Canoe Sprint Championships Adelaide (AUS);-;-
+Skateboarding;World Skateboarding Championships 2025 - Sao Paulo (BRA);2025🌐WorldSkate;A
+Skateboarding;World Skateboarding Championships 2026 - Asuncion (PAR);2026🌐WorldSkate;A
+Skateboarding;WST World Cup 2026 - Rome Ostia Park (ITA);2026WSTRoma;A
+Skateboarding;WST World Cup 2026 - Rome Street (ITA);2026WSTRoma;A
+Skateboarding;WST World Cup 2026 - Utsunomiya Street (JPN);2026WSTJPN;A
+Skateboarding;SLS Championship Tour 2026 - Sydney (AUS);2026🛹SLS-Sydney;B
+Skateboarding;SLS Championship Tour 2026 - Los Angeles (USA);2026🛹SLS-LA;B
+Skateboarding;SLS Championship Tour 2026 - Rio de Janeiro (BRA);2026🛹SLS-RIO;B
+Skateboarding;SLS Championship Tour 2026 - Tempe (USA);2026🛹SLS_Temple;B
+Skateboarding;SLS Championship Tour 2026 - Paris (FRA);2026🛹SLS_Parigi;B
+Skateboarding;SLS Championship Tour 2026 - Tokyo (JPN);2026🛹SLS-Tokyo;B
+Skateboarding;SLS Super Crown 2026 - São Paulo (BRA);2026🛹SLS-Super👑;B
+Skateboarding;Asian Skateboarding Championships 2026 - Meishan (CHN);-;-
+Skateboarding;20th Asian Games Aichi-Nagoya 2026 (JPN);-;-
+Skateboarding;South American Games 2026 - Santa Fe (ARG);-;-
+Skateboarding;Mediterranean Games 2026 - Taranto (ITA);-;-
+Skateboarding;Central American and Caribbean Games 2026 - Santo Domingo (DOM);-;-
+Skateboarding;Youth Olympic Games 2026 - Dakar (SEN);-;-

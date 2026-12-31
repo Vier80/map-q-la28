@@ -1,4 +1,4 @@
-# ponte_eventi.csv · versione 0.31 (31/12/2026) · tabella «torneo dell'agente -> tuo Evento -> database»
+# ponte_eventi.csv · versione 0.32 (31/12/2026) · tabella «torneo dell'agente -> tuo Evento -> database»
 # Una riga per torneo. L'Evento va scritto IDENTICO all'opzione di Notion: le formule cercano simboli come 🌐 e 🇪🇺.
 # Un torneo che non è qui non viene preparato: compare nel rapporto. Con evento e db = - il torneo è escluso per scelta.
 # Quinta colonna facoltativa: «confronta» = il torneo si confronta soltanto, senza aggiungere righe.
@@ -647,3 +647,13 @@ Skateboarding;South American Games 2026 - Santa Fe (ARG);-;-
 Skateboarding;Mediterranean Games 2026 - Taranto (ITA);-;-
 Skateboarding;Central American and Caribbean Games 2026 - Santo Domingo (DOM);-;-
 Skateboarding;Youth Olympic Games 2026 - Dakar (SEN);🇸🇳Dakar2026;A
+Beach Volley;BPT Elite João Pessoa · 2026;2026⛱️E16-Pessoa;B
+Beach Volley;BPT Elite Saquarema · 2026;2026⛱️E16-SAQ;B
+Beach Volley;BPT Elite Brasilia · 2026;2026⛱️E16-Bra;B
+Beach Volley;BPT Elite Ostrava · 2026;2026⛱️E16-CZE;B
+Beach Volley;BPT Elite Gstaad · 2026;2026🏖️E16-SUI;B
+Beach Volley;BPT Elite Rio de Janeiro · 2026;2026⛱️E16-Rio;B
+Beach Volley;BPT Elite16 Hamburg · 2026;2026⛱️E16-Ham;B
+Beach Volley;BPT Elite16 Montreal · 2026;2026🏖️E16-CAN;B
+Beach Volley;BPT Elite Montreal · 2026;2026🏖️E16-CAN;B
+Beach Volley;Beach Elite Itapema · 2026;27Itapema;B

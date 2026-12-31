@@ -1,4 +1,4 @@
-# ponte_eventi.csv · versione 0.37 (31/12/2026) · tabella «torneo dell'agente -> tuo Evento -> database»
+# ponte_eventi.csv · versione 0.38 (31/12/2026) · tabella «torneo dell'agente -> tuo Evento -> database»
 # Una riga per torneo. L'Evento va scritto IDENTICO all'opzione di Notion: le formule cercano simboli come 🌐 e 🇪🇺.
 # Un torneo che non è qui non viene preparato: compare nel rapporto. Con evento e db = - il torneo è escluso per scelta.
 # Quinta colonna facoltativa: «confronta» = il torneo si confronta soltanto, senza aggiungere righe.
@@ -770,3 +770,16 @@ Cycling Road;Grand Prix Cycliste de Québec 2026 (CAN);-;-
 Cycling Road;Grand Prix Cycliste de Montréal 2026 (CAN);-;-
 Cycling Road;Aichi Nagoya Asian Games Cycling - Road 2026 (JPN);-;-
 Cycling Road;CAC Road Cycling African Championships 2026 (KEN);-;-
+Weightlifting;European Championships 2026;2026🇪🇺EWF;A
+Weightlifting;Pan-American Championships 2026;2026🏋🏻‍♀️PanAm;A
+Weightlifting;2026 IWF World Junior Championships;2026IWF🌏Junior;A
+Weightlifting;Asian Championships 2026;2026🏋🏻‍♀️Asian;A
+Weightlifting;XXIII Commonwealth Games 2026;2026❃CWGames;A;confronta
+Weightlifting;2026 IWF World Championships;2026🌐IWF;A
+Weightlifting;IWF Qualifier I 2026;2026IWF_Q1;A
+Weightlifting;Commonwealth Junior Championships 2026;-;-
+Weightlifting;Oceania Junior Championships 2026;-;-
+Weightlifting;Oceania Senior Championships 2026;-;-
+Weightlifting;African Championships 2026;-;-
+Weightlifting;Asian Junior Championships 2026;-;-
+Weightlifting;XX Mediterranean Games 2026;-;-

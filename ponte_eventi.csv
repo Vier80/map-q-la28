@@ -1,4 +1,4 @@
-# ponte_eventi.csv · versione 0.26 (31/12/2026) · tabella «torneo dell'agente -> tuo Evento -> database»
+# ponte_eventi.csv · versione 0.27 (31/12/2026) · tabella «torneo dell'agente -> tuo Evento -> database»
 # Una riga per torneo. L'Evento va scritto IDENTICO all'opzione di Notion: le formule cercano simboli come 🌐 e 🇪🇺.
 # Un torneo che non è qui non viene preparato: compare nel rapporto. Con evento e db = - il torneo è escluso per scelta.
 # Quinta colonna facoltativa: «confronta» = il torneo si confronta soltanto, senza aggiungere righe.
@@ -562,6 +562,7 @@ Triathlon;2026 World Triathlon Mixed Relay Championships Hamburg (GER) · Staffe
 Triathlon;2026 World Triathlon Championship Series London (GBR);20263️⃣Londra;B
 Triathlon;2026 World Triathlon Championship Series Weihai (CHN);20263️⃣Weihai;B
 Triathlon;2026 World Triathlon Championship Series Karlovy Vary (CZE);20263️⃣Karlovy;B
+Triathlon;2026 World Triathlon Championship Finals Pontevedra (ESP);20263️⃣Pontevedra;A
 Triathlon;2026 World Triathlon Championship Series Abu Dhabi (UAE);20263️⃣AbuDhabi;B
 Triathlon;2026 World Triathlon Championship Series Abu Dhabi (UAE) · Staffetta mista;2026🌐WTSeries;A
 Triathlon;2026 Oceania Triathlon Sprint Championships Napier (NZL);-;-
@@ -593,7 +594,6 @@ Triathlon;2026 South American Games Santa Fe (ARG);-;-
 Triathlon;2026 South American Games Santa Fe (ARG) · Staffetta mista;-;-
 Triathlon;2026 Aichi-Nagoya Asian Games (JPN);-;-
 Triathlon;2026 Aichi-Nagoya Asian Games (JPN) · Staffetta mista;-;-
-Triathlon;2026 World Triathlon Championship Finals Pontevedra (ESP);-;-
 Triathlon;2026 World Triathlon Cup Rome (ITA);-;-
 Triathlon;2026 World Triathlon Cup Rome (ITA) · Staffetta mista;-;-
 Triathlon;2026 Africa Triathlon Championships Hurghada (EGY);-;-

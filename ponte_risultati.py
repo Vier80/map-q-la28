@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Ponte risultati · dagli agenti a Risultati A e B – repo map-q-la28        versione 0.23 (31/12/2026)
+"""Ponte risultati · dagli agenti a Risultati A e B – repo map-q-la28        versione 0.24 (31/12/2026)
 
 DUE MODI DI LANCIO (variabile MODO)
   prova    (predefinito) legge e scrive solo il rapporto: Notion non cambia.
@@ -1084,7 +1084,8 @@ SPORT = {
                  disc=lambda r: f"{A.G[r['Gender']]} {r['Categoria'].replace(' ', '')}"),
     "Taekwondo": dict(agente="Taekwondo", sport="Taekwondo", codice="ID WT", rating="taekwondo-performance.json",
                       colonne=["Categoria", "Turno", "Livello"], prepara=prepara_taekwondo, posti=da_taekwondo, primi=primi_taekwondo,
-                      oltre="A", spec=lambda r: r["Categoria"], disc=disciplina_tkd),
+                      oltre="A", spec=lambda r: r["Categoria"], disc=disciplina_tkd,
+                      senza_codice=lambda r, n: f"{A.chiave_nome(r[f'Player {n}'])}|{r[f'NOC {n}']}"),
     "Rowing": dict(agente="Rowing", sport="Rowing", codice=None, rating=None,
                    colonne=["Disciplina", "Specialità", "Turno", "Barca", "Piazzamento finale", "Livello"],
                    posti=da_canottaggio, primi=primi_canottaggio, prepara=prepara_canottaggio("Rowing"), oltre="A",
@@ -1130,8 +1131,10 @@ class ClassificaElo:
             return
         if "incontri" in dati and "olimpiche" in dati:                              # taekwondo: gare e categorie sono numeri d'ordine
             self.inizio = {g[1]: g[3] for g in dati["gare"]}
-            self.atleti = [{"spec": dati["categorie"][a["k"]], "id_bwf": a["id"], "storico": [(dati["gare"][g][3], v) for g, v in a["st"]]}
-                           for a in dati["atleti"] if a["id"] and a.get("st")]
+            self.atleti = [{"spec": dati["categorie"][a["k"]], "id_bwf": a["id"] or f"{A.chiave_nome(a['n'])}|{a['c']}",
+                            "storico": [(dati["gare"][g][3], v) for g, v in a["st"]]} for a in dati["atleti"] if a.get("st")]
+            # la categoria del file è quella di oggi: chi ne ha cambiata una si conta lo stesso tra i partecipanti (dalla 0.24)
+            self.unite = {"Men +80kg": ("Men +80kg", "Men -87kg", "Men +87kg"), "Women +67kg": ("Women +67kg", "Women -73kg", "Women +73kg")}
             return
         if "barche" in dati:                                                       # vela: nomi diversi, stesso contenuto
             self.inizio = {e["nome"]: e["inizio"] for e in dati["eventi"]}
@@ -1158,9 +1161,9 @@ class ClassificaElo:
         giorno = self.inizio.get(torneo)
         if not giorno:
             return None, 0
-        valori = []
+        valori, unite = [], getattr(self, "unite", None)                           # «unite» c'è solo nel taekwondo
         for a in self.atleti:
-            if a["spec"] == spec:
+            if a["spec"] == spec or unite is not None and (a["spec"] in unite.get(spec, ()) or A.chiave_id(a["id_bwf"]) in partecipanti):
                 prima = [v for data, v, *_ in a["storico"] if data < giorno]      # solo le gare precedenti
                 if prima:
                     valori.append((prima[-1], A.chiave_id(a.get("id_bwf") or a.get("id_ittf"))))
@@ -1366,7 +1369,7 @@ def lavora(nome, sport, eventi, anno, athletes, manuali, discipline):
                         partecipanti[spec] = {A.chiave_id(b["id_bwf"]) for b in classifica.atleti if b["spec"] == spec and any(x[2] == regata for x in b["storico"])}
                     continue
                 for lato in (1, 2):
-                    partecipanti[sport["spec"](r) if sport.get("spec") else r["Disciplina"]].add(A.chiave_id(r[f"{sport['codice']} {lato}"]))
+                    partecipanti[sport["spec"](r) if sport.get("spec") else r["Disciplina"]].add(A.chiave_id(r[f"{sport['codice']} {lato}"] or (sport["senza_codice"](r, lato) if sport.get("senza_codice") else "")))
             iscritti = Counter()                              # vela: barche in classifica per ogni classe
             for r in rr:
                 if sport.get("formula"):
@@ -1656,7 +1659,7 @@ def main():
     if MODO not in ("prova", "scrivi"):
         sys.exit(f"ERRORE: MODO sconosciuto: {MODO}. Ammessi: prova, scrivi")
     scelti = {n: s for n, s in SPORT.items() if scelto in ("tutti", n)}
-    A.log(f"PONTE RISULTATI · versione 0.23 · {', '.join(scelti)} · anno {anno} · "
+    A.log(f"PONTE RISULTATI · versione 0.24 · {', '.join(scelti)} · anno {anno} · "
           + ("SCRITTURA delle sole righe nuove" if MODO == "scrivi" else "SOLO PROVA: Notion non cambia"))
 
     athletes = A.leggi(A.DS_ATHLETES, ["Cognome e Nome", "Sport", "NOC", "Disciplina", "Nations"] +

@@ -1,4 +1,4 @@
-# ponte_eventi.csv · versione 0.25 (31/12/2026) · tabella «torneo dell'agente -> tuo Evento -> database»
+# ponte_eventi.csv · versione 0.26 (31/12/2026) · tabella «torneo dell'agente -> tuo Evento -> database»
 # Una riga per torneo. L'Evento va scritto IDENTICO all'opzione di Notion: le formule cercano simboli come 🌐 e 🇪🇺.
 # Un torneo che non è qui non viene preparato: compare nel rapporto. Con evento e db = - il torneo è escluso per scelta.
 # Quinta colonna facoltativa: «confronta» = il torneo si confronta soltanto, senza aggiungere righe.
@@ -552,3 +552,59 @@ Tennis WTA;Hong Kong 2026;-;-
 Tennis WTA;Chennai 2026;-;-
 Tennis WTA;WTA Finals 2026;-;-
 Tennis WTA;BJK Cup Play-offs 2026;-;-
+Triathlon;2026 World Triathlon Championship Series Samarkand (UZB);20263️⃣Samarcanda;B
+Triathlon;2026 World Triathlon Championship Series Yokohama (JPN);20263️⃣Yokohama;B
+Triathlon;2026 World Triathlon Championship Series Alghero (ITA);20263️⃣Alghero;B
+Triathlon;2026 World Triathlon Championship Series Quiberon (FRA);20263️⃣QuiberonSP;B
+Triathlon;2026 World Triathlon Championship Series Quiberon (FRA) · Staffetta mista;20263️⃣QuiberonSP;B
+Triathlon;2026 World Triathlon Championship Series Hamburg (GER);20263️⃣Amburgo;B
+Triathlon;2026 World Triathlon Mixed Relay Championships Hamburg (GER) · Staffetta mista;2026🌐WTCS;A
+Triathlon;2026 World Triathlon Championship Series London (GBR);20263️⃣Londra;B
+Triathlon;2026 World Triathlon Championship Series Weihai (CHN);20263️⃣Weihai;B
+Triathlon;2026 World Triathlon Championship Series Karlovy Vary (CZE);20263️⃣Karlovy;B
+Triathlon;2026 World Triathlon Championship Series Abu Dhabi (UAE);20263️⃣AbuDhabi;B
+Triathlon;2026 World Triathlon Championship Series Abu Dhabi (UAE) · Staffetta mista;2026🌐WTSeries;A
+Triathlon;2026 Oceania Triathlon Sprint Championships Napier (NZL);-;-
+Triathlon;2026 Oceania Triathlon Mixed Relay Championships Napier (NZL) · Staffetta mista;-;-
+Triathlon;2026 Oceania Triathlon Championships Devonport (AUS);-;-
+Triathlon;2026 World Triathlon Cup Lanzarote (ESP);-;-
+Triathlon;2026 World Triathlon Cup Haikou (CHN);-;-
+Triathlon;2026 Oceania Triathlon SuperSprint Championships and Cup Runaway Bay (AUS);-;-
+Triathlon;2026 World Triathlon Cup Chengdu (CHN);-;-
+Triathlon;2026 World Triathlon Cup Chengdu (CHN) · Staffetta mista;-;-
+Triathlon;2026 Asia Triathlon Super Sprint Elite Youth U15 Championship Xuzhou (CHN);-;-
+Triathlon;2026 Europe Triathlon Championships Tarragona (ESP);-;-
+Triathlon;2026 Africa Triathlon Sprint Championships Blue Bay (MRI);-;-
+Triathlon;2026 World Triathlon Cup Huatulco (MEX);-;-
+Triathlon;2026 World Triathlon Cup Tiszaujvaros (HUN);-;-
+Triathlon;2026 Americas Triathlon Championships Antofagasta (CHI);-;-
+Triathlon;2026 Americas Triathlon Championships Antofagasta (CHI) · Staffetta mista;-;-
+Triathlon;2026 World Triathlon Cup Edmonton (CAN);-;-
+Triathlon;2026 World Triathlon Cup Edmonton (CAN) · Staffetta mista;-;-
+Triathlon;2026 Europe Triathlon Sprint and Relay Championships Elblag (POL);-;-
+Triathlon;2026 Europe Triathlon Sprint and Relay Championships Elblag (POL) · Staffetta mista;-;-
+Triathlon;2026 Santo Domingo Central America and Caribbean Games (DOM);-;-
+Triathlon;2026 World Triathlon Cup Rio de Janeiro (BRA);-;-
+Triathlon;2026 Santo Domingo Central America and Caribbean Games (DOM) · Staffetta mista;-;-
+Triathlon;2026 World Triathlon Cup Asuncion (PAR);-;-
+Triathlon;2026 Taranto Mediterranean Games (ITA);-;-
+Triathlon;2026 Taranto Mediterranean Games (ITA) · Staffetta mista;-;-
+Triathlon;2026 South American Games Santa Fe (ARG);-;-
+Triathlon;2026 South American Games Santa Fe (ARG) · Staffetta mista;-;-
+Triathlon;2026 Aichi-Nagoya Asian Games (JPN);-;-
+Triathlon;2026 Aichi-Nagoya Asian Games (JPN) · Staffetta mista;-;-
+Triathlon;2026 World Triathlon Championship Finals Pontevedra (ESP);-;-
+Triathlon;2026 World Triathlon Cup Rome (ITA);-;-
+Triathlon;2026 World Triathlon Cup Rome (ITA) · Staffetta mista;-;-
+Triathlon;2026 Africa Triathlon Championships Hurghada (EGY);-;-
+Triathlon;2026 Africa Triathlon Championships Hurghada (EGY) · Staffetta mista;-;-
+Triathlon;2026 World Triathlon Cup Beijing (CHN);-;-
+Triathlon;2026 World Triathlon Cup Tongyeong (KOR);-;-
+Triathlon;2026 World Triathlon Cup San Pedro de la Paz (CHI);-;-
+Triathlon;2026 World Triathlon Cup Hong Kong (HKG);-;-
+Triathlon;2026 World Triathlon Cup Hong Kong (HKG) · Staffetta mista;-;-
+Triathlon;2026 World Triathlon Cup Iquique (CHI);-;-
+Triathlon;2026 World Triathlon Cup Miyazaki (JPN);-;-
+Triathlon;2026 World Triathlon Cup Tauranga (NZL);-;-
+Triathlon;2026 Asia Triathlon Sprint Championships Aqaba (JOR);-;-
+Triathlon;2026 World Triathlon Women's Cup Dubai (UAE);-;-

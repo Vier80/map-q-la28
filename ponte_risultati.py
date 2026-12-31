@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Ponte risultati · dagli agenti a Risultati A e B – repo map-q-la28        versione 0.38 (31/12/2026)
+"""Ponte risultati · dagli agenti a Risultati A e B – repo map-q-la28        versione 0.39 (31/12/2026)
 
 DUE MODI DI LANCIO (variabile MODO)
   prova    (predefinito) legge e scrive solo il rapporto: Notion non cambia.
@@ -192,6 +192,8 @@ LO SQUASH
   Ogni riga dell'agente è un incontro: conta l'ultimo turno in cui compare il giocatore. 1, 2, SF, QF; per gli italiani anche R16, R32, R64,
   scritti in Risultati A e solo contati in B. Nella finale il vincitore lo dà il punteggio (funzione «lato_squash» di athletes2.py).
   Senza la finale il genere non si prepara. Nessun codice in Athletes: vale il nome + NOC, anche contenuto nell'altro. Non usa il Rating.
+  Nelle righe a mano la disciplina può essere anche «Men's Individual» / «Women's Individual» (5 tornei del 2026): vale come «Men's Squash» /
+  «Women's Squash» (altri_nomi). Le righe nuove si scrivono sempre con «… Squash».
 
 FILE NELLA STESSA CARTELLA
   athletes2.py        lettura di Notion e confronto dei nomi (funzioni già collaudate, non si modifica)
@@ -1558,6 +1560,7 @@ SPORT = {
                           colonne=["Categoria", "Posizione", "Totale", "Livello", "Fascia"], prepara=prepara_pesi, primi=primi_pesi, posti=da_pesi,
                           uguale=uguale_pesi, kg=lambda r: r["Totale"] or "", oltre="A", disc=lambda r: CATEGORIE_PESI.get(r["Categoria"], r["Categoria"])),
     "Squash": dict(agente="Squash", sport="Squash", codice=None, rating=None, colonne=["Turno", "Score"], posti=da_squash, oltre="A",
+                   altri_nomi={"Men's Individual": "Men's Squash", "Women's Individual": "Women's Squash"},
                    disc=lambda r: f"{A.G[r['Gender']]} Squash"),
     "Rowing": dict(agente="Rowing", sport="Rowing", codice=None, rating=None,
                    colonne=["Disciplina", "Specialità", "Turno", "Barca", "Piazzamento finale", "Livello"],
@@ -1905,6 +1908,9 @@ def lavora(nome, sport, eventi, anno, athletes, manuali, discipline):
             d = sport["disc"](r)
             return VARIANTI[d] if d not in opzioni and VARIANTI.get(d) in opzioni else d
 
+        for m in manuali:                       # squash: la stessa gara può avere a mano un altro nome («Men's Individual»)
+            if m["Evento"] == evento and m["Disciplina"] in sport.get("altri_nomi", {}):
+                m["Disciplina"] = sport["altri_nomi"][m["Disciplina"]]
         stesse = [m for m in manuali if m["_db"] == db and m["Evento"] == evento
                   and m["Disciplina"] in {nome_disciplina(r) for r in rr}]
         a_mano = [m for m in stesse if m["Anno"] == anno]
@@ -2193,7 +2199,7 @@ def main():
     if MODO not in ("prova", "scrivi"):
         sys.exit(f"ERRORE: MODO sconosciuto: {MODO}. Ammessi: prova, scrivi")
     scelti = {n: s for n, s in SPORT.items() if scelto in ("tutti", n)}
-    A.log(f"PONTE RISULTATI · versione 0.38 · {', '.join(scelti)} · anno {anno} · "
+    A.log(f"PONTE RISULTATI · versione 0.39 · {', '.join(scelti)} · anno {anno} · "
           + ("SCRITTURA delle sole righe nuove" if MODO == "scrivi" else "SOLO PROVA: Notion non cambia"))
 
     athletes = A.leggi(A.DS_ATHLETES, ["Cognome e Nome", "Sport", "NOC", "Disciplina", "Nations"] +

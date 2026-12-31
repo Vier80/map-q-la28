@@ -1,4 +1,4 @@
-# ponte_eventi.csv · versione 0.39 (31/12/2026) · tabella «torneo dell'agente -> tuo Evento -> database»
+# ponte_eventi.csv · versione 0.40 (31/12/2026) · tabella «torneo dell'agente -> tuo Evento -> database»
 # Una riga per torneo. L'Evento va scritto IDENTICO all'opzione di Notion: le formule cercano simboli come 🌐 e 🇪🇺.
 # Un torneo che non è qui non viene preparato: compare nel rapporto. Con evento e db = - il torneo è escluso per scelta.
 # Quinta colonna facoltativa: «confronta» = il torneo si confronta soltanto, senza aggiungere righe.
@@ -792,12 +792,12 @@ Squash;Texas Open 2026;-;-
 Squash;Squash Australian Open 2026;-;-
 Squash;Optasia Championships 2026;-;-
 Squash;Grasshopper Cup 2026;-;-
-Squash;Quilter Cheviot British Open 2026;-;-
+Squash;Quilter Cheviot British Open 2026;2026BritishOpen;B
 Squash;PSA Squash Tour Finals 2025-26 presented by TWG Global;-;-
 Squash;London Squash Classic 2026;-;-
-Squash;QTerminals Qatar Classic 2026;-;-
-Squash;CIB Egyptian Squash Open 2026;-;-
+Squash;QTerminals Qatar Classic 2026;2026DohaPlatinum;B
+Squash;CIB Egyptian Squash Open 2026;2026🇪🇬Diamond;B
 Squash;Silicon Valley Open 2026 presented by Oracle NetSuite;-;-
-Squash;US Open Squash Championships 2026 powered by Comcast Business;-;-
+Squash;US Open Squash Championships 2026 powered by Comcast Business;2026🟠USOpen;B
 Squash;China Squash Open 2026;-;-
-Squash;Milwaukee Hong Kong Squash Open 2026;-;-
+Squash;Milwaukee Hong Kong Squash Open 2026;2026🇭🇰Platinum;B

@@ -1,4 +1,4 @@
-# ponte_eventi.csv · versione 0.28 (31/12/2026) · tabella «torneo dell'agente -> tuo Evento -> database»
+# ponte_eventi.csv · versione 0.29 (31/12/2026) · tabella «torneo dell'agente -> tuo Evento -> database»
 # Una riga per torneo. L'Evento va scritto IDENTICO all'opzione di Notion: le formule cercano simboli come 🌐 e 🇪🇺.
 # Un torneo che non è qui non viene preparato: compare nel rapporto. Con evento e db = - il torneo è escluso per scelta.
 # Quinta colonna facoltativa: «confronta» = il torneo si confronta soltanto, senza aggiungere righe.
@@ -615,3 +615,17 @@ Canoe Slalom;2026 ICF CANOE SLALOM WORLD CHAMPIONSHIPS;2026🌐ICF Slalom;A
 Canoe Slalom;2026 CANOE SLALOM WORLD CUP VAIRES-SUR-MARNE;2026surMarne;B
 Canoe Slalom;2026 CANOE SLALOM WORLD CUP FINAL LA SEU;2026FINAL🛶;B
 Canoe Slalom;2026 CANOE SLALOM EUROPEAN CHAMPIONSHIPS;2026🇪🇺Slalom;A
+Canoe Sprint;2026 ACC Canoe Sprint Asian Championships Hefei (CHN);2026Asian🚣🏻;A
+Canoe Sprint;2026 ICF Canoe Sprint World Cup Szeged (HUN);2026Szeged🚣🏻;B
+Canoe Sprint;2026 ICF Canoe Sprint World Cup Brandenburg (GER);2026Branden🚣🏻;B
+Canoe Sprint;2026 Paddle Europe Sprint Championships Montemor-o-Velho (POR);2026🇪🇺Sprint;A
+Canoe Sprint;2026 ICF Canoe Sprint World Cup Montreal (CAN);2026Montreal🚣‍♀️;B
+Canoe Sprint;2026 Canoe Sprint World Championships Poznan (POL);2026🌐Sprint;A
+Canoe Sprint;2026 COPAC Pan American Sprint Championships Montreal (CAN);-;-
+Canoe Sprint;2026 Central American and Caribbean Games Santo Domingo (DOM);-;-
+Canoe Sprint;2026 Mediterranean Games Taranto (ITA);-;-
+Canoe Sprint;2026 South American Games Santa Fe (ARG);-;-
+Canoe Sprint;2026 Asian Games Aichi-Nagoya (JPN);-;-
+Canoe Sprint;2026 CAC African Canoe Sprint Championships Boumerdes (ALG);-;-
+Canoe Sprint;2026 South American Canoe Sprint Championships Quillon (CHI);-;-
+Canoe Sprint;2026 Oceania Canoe Sprint Championships Adelaide (AUS);-;-

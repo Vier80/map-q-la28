@@ -1,11 +1,14 @@
 name: Ponte Risultati
 
-# Repo map-q-la28, file .github/workflows/ponte-risultati.yml (versione 33 del 1/1/2027).
+# Repo map-q-la28, file .github/workflows/ponte-risultati.yml (versione 34 del 1/1/2027).
 # Confronta i risultati degli agenti con Risultati A e B e, solo se lo chiedi, aggiunge le righe che mancano.
 #   prova   (predefinito) Notion non cambia: produce solo il rapporto.
 #   scrivi  aggiunge le righe NUOVE. Non modifica e non cancella nulla.
-# Parte solo a mano: Actions -> Ponte Risultati -> Run workflow.
+# Parte DA SOLO ogni giorno (tutti gli sport, scrivi) e, quando vuoi, a mano: Actions -> Ponte Risultati -> Run workflow.
+# Per fermare il lancio automatico: Actions -> Ponte Risultati -> «...» in alto a destra -> Disable workflow.
 on:
+  schedule:
+    - cron: "40 8 * * *"      # 8:40 UTC = 9:40 in Italia (10:40 con l'ora legale), dopo gli agenti del mattino; GitHub può tardare
   workflow_dispatch:
     inputs:
       modo:
@@ -37,7 +40,7 @@ concurrency:
 jobs:
   ponte:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 240
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -46,11 +49,17 @@ jobs:
       - name: Prepara, confronta e (se richiesto) scrive
         env:
           NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
-          MODO: ${{ inputs.modo }}
-          SPORT: ${{ inputs.sport }}
+          # nel lancio automatico i campi sono vuoti: valgono scrivi, tutti, 100
+          MODO: ${{ github.event_name == 'schedule' && 'scrivi' || inputs.modo }}
+          SPORT: ${{ inputs.sport || 'tutti' }}
           ANNO: ${{ inputs.anno }}
-          MAX_NUOVE: ${{ inputs.max_nuove }}
-        run: python -u ponte_risultati.py
+          MAX_NUOVE: ${{ inputs.max_nuove || '100' }}
+          AUTOMATICO: ${{ github.event_name == 'schedule' && 'si' || '' }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}      # facoltativo: senza, nessuna notifica
+        run: |
+          # anno del lancio automatico: quello di 10 giorni fa, così a inizio gennaio si finiscono le gare di dicembre
+          export ANNO="${ANNO:-$(date -d '10 days ago' +%Y)}"
+          python -u ponte_risultati.py
       - name: Conserva il rapporto (Artifacts in fondo alla pagina del lancio)
         if: always()
         uses: actions/upload-artifact@v4
@@ -62,3 +71,4 @@ jobs:
             ponte_solo_a_mano.csv
             ponte_scritte.csv
           if-no-files-found: ignore
+

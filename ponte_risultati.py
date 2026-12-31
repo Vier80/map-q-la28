@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Ponte risultati · dagli agenti a Risultati A e B – repo map-q-la28        versione 0.39 (31/12/2026)
+"""Ponte risultati · dagli agenti a Risultati A e B – repo map-q-la28        versione 0.40 (1/1/2027)
 
 DUE MODI DI LANCIO (variabile MODO)
   prova    (predefinito) legge e scrive solo il rapporto: Notion non cambia.
@@ -195,6 +195,15 @@ LO SQUASH
   Nelle righe a mano la disciplina può essere anche «Men's Individual» / «Women's Individual» (5 tornei del 2026): vale come «Men's Squash» /
   «Women's Squash» (altri_nomi). Le righe nuove si scrivono sempre con «… Squash».
 
+IL LANCIO AUTOMATICO (dalla 0.40)
+  Ogni giorno il workflow lancia tutti gli sport con MODO=scrivi e AUTOMATICO=si. Le protezioni:
+  - MAX_NUOVE vale per ogni sport: chi ne ha di più viene saltato e segnalato, gli altri si scrivono;
+  - se uno sport va in errore gli altri continuano, e il lancio risulta fallito;
+  - un torneo dell'anno in corso collegato a un Evento di un anno passato («2026…») non si scrive: è segnalato;
+  - un torneo che non è in ponte_eventi.csv non si scrive mai: compare tra i TORNEI NUOVI.
+  Se c'è il secret NTFY_TOPIC arriva una notifica: quando sono state scritte righe, quando qualcosa non va e il lunedì
+  se ci sono tornei nuovi da collegare o atleti senza pagina. Negli altri casi nessun messaggio.
+
 FILE NELLA STESSA CARTELLA
   athletes2.py        lettura di Notion e confronto dei nomi (funzioni già collaudate, non si modifica)
   ponte_eventi.csv    tabella «torneo dell'agente -> tuo Evento -> database A o B»
@@ -208,6 +217,7 @@ import json
 import os
 import re
 import sys
+import urllib.request
 from difflib import SequenceMatcher
 from collections import Counter, defaultdict
 from pathlib import Path
@@ -218,7 +228,9 @@ CARTELLA = Path(__file__).resolve().parent
 DS_RISULTATI = {"A": "2caf48c9-aad9-80f2-ac49-000b94979383",     # Risultati A (MASTER RESULTS)
                 "B": "2cbf48c9-aad9-8095-bd49-000bf60d6cdf"}     # Risultati B (MASTER MINOR)
 MODO = (os.getenv("MODO") or "prova").strip().lower()             # «prova» oppure «scrivi»
-MAX_NUOVE = int(os.getenv("MAX_NUOVE") or 100)                    # oltre questo numero ci si ferma senza scrivere
+MAX_NUOVE = int(os.getenv("MAX_NUOVE") or 100)                    # oltre questo numero di righe nuove uno sport non si scrive
+AUTOMATICO = (os.getenv("AUTOMATICO") or "").strip().lower() == "si"   # lancio di ogni giorno, senza nessuno che guarda
+AVVISI = {"nuovi": Counter(), "problemi": []}                      # per la notifica: tornei da collegare e cose che non vanno
 GIORNI_ATTESA = 2              # un torneo si scrive solo se è finito da almeno 2 giorni
 # opzioni di Disciplina scritte in un altro modo in Risultati A o B: si usano solo se il nome giusto non esiste.
 # Se un giorno Gualtiero corregge l'opzione in Notion, lo script usa da solo il nome corretto.
@@ -1877,6 +1889,12 @@ def lavora(nome, sport, eventi, anno, athletes, manuali, discipline):
         if evento == "-":                                     # torneo che Gualtiero ha deciso di non inserire
             esclusi += 1
             continue
+        anni_evento = re.findall(r"20[2-3]\d", evento)
+        gia_usato = any(m["Evento"] == evento and m["Anno"] == anno for m in manuali)      # es. Mondiali 2025 disputati nel 2026
+        if AUTOMATICO and anni_evento and int(anni_evento[0]) < anno and not gia_usato:    # torneo ancora collegato all'Evento vecchio
+            A.log(f"  {evento}: è l'Evento di un altro anno, ma «{torneo}» è del {anno}. Non scrivo: correggi ponte_eventi.csv")
+            AVVISI["problemi"].append(f"{nome}: «{torneo}» collegato a {evento}")
+            continue
         ultimo = max(r["Data"] for r in rr)
         valori_rating = calcolata.rating_gare(rr) if calcolata else {}
         if classifica:                                        # un Rating per ogni specialità
@@ -2021,6 +2039,7 @@ def lavora(nome, sport, eventi, anno, athletes, manuali, discipline):
     if esclusi:
         A.log(f"\n  Tornei che hai deciso di non inserire (evento «-» nella tabella): {esclusi}")
     if senza_evento:
+        AVVISI["nuovi"][nome] = len(senza_evento)
         A.log(f"\n  TORNEI NUOVI ({len(senza_evento)}): non sono in ponte_eventi.csv. Per ognuno aggiungi una riga, con il tuo")
         A.log("  Evento e A o B al posto dei puntini; oppure  -;-  se non lo vuoi inserire:")
         for t in senza_evento:
@@ -2160,10 +2179,13 @@ def esiste(r):
 
 
 def scrivi(nuove):
-    """Aggiunge le righe NUOVE, una alla volta. Al primo errore si ferma: il lancio dopo riprende da lì."""
-    if len(nuove) > MAX_NUOVE:
-        A.log(f"\nFERMO: {len(nuove)} righe nuove sono più del massimo ({MAX_NUOVE}). Non ho scritto nulla.")
-        return False
+    """Aggiunge le righe NUOVE, una alla volta. Al primo errore si ferma: il lancio dopo riprende da lì.
+    Restituisce (tutto bene?, righe scritte)."""
+    troppe = {s: n for s, n in Counter(r["sport"] for r in nuove).items() if n > MAX_NUOVE}
+    for s, n in troppe.items():
+        A.log(f"\nFERMO {s}: {n} righe nuove sono più del massimo ({MAX_NUOVE}). Per questo sport non ho scritto nulla.")
+        AVVISI["problemi"].append(f"{s}: {n} righe nuove, oltre il massimo di {MAX_NUOVE}. Non scritte")
+    nuove = [r for r in nuove if r["sport"] not in troppe]
     opzioni = {}
     for db in {r["db"] for r in nuove}:                       # una Disciplina scritta male creerebbe un'opzione nuova
         schema = A.chiama("GET", f"data_sources/{DS_RISULTATI[db]}")["properties"]
@@ -2186,8 +2208,34 @@ def scrivi(nuove):
     A.log(f"\nSCRITTE IN NOTION: {len(scritte)} righe su {len(nuove)}. L'elenco con i collegamenti è in ponte_scritte.csv.")
     if errore:
         A.log(f"MI SONO FERMATO PER UN ERRORE: {errore}")
+        AVVISI["problemi"].append(f"scrittura interrotta: {errore}"[:200])
     salva_csv("ponte_scritte.csv", scritte)
-    return not errore
+    return not errore and not troppe, scritte
+
+
+def notifica(scritte, senza_pagina):
+    """Un messaggio sul telefono con ntfy (la stessa app del riepilogo delle 8:10). Il nome dell'argomento sta solo nel secret."""
+    argomento = (os.getenv("NTFY_TOPIC") or "").strip()
+    if not AUTOMATICO or not argomento:
+        return
+    parti = []
+    if scritte:
+        parti.append(f"✍️ {len(scritte)} righe scritte: " + ", ".join(f"{s} {n}" for s, n in Counter(r["sport"] for r in scritte).most_common()))
+    if AVVISI["problemi"]:
+        parti.append("⚠️ Da guardare:\n" + "\n".join(f"- {x}" for x in AVVISI["problemi"][:8]))
+    if dt.date.today().weekday() == 0:                         # lunedì: le cose che aspettano Gualtiero
+        if AVVISI["nuovi"]:
+            parti.append("🆕 Tornei da collegare: " + ", ".join(f"{s} {n}" for s, n in AVVISI["nuovi"].most_common()))
+        if senza_pagina:
+            parti.append(f"👤 Atleti senza pagina: {senza_pagina}")
+    if not parti:
+        return
+    corpo = json.dumps({"topic": argomento, "title": "🌉 LA28 · Ponte risultati", "message": "\n".join(parti)[:3000]}).encode()
+    try:
+        urllib.request.urlopen(urllib.request.Request("https://ntfy.sh/", data=corpo, method="POST"), timeout=30).close()
+        A.log("Notifica inviata.")
+    except OSError as e:                                       # la notifica non deve far fallire il lancio
+        A.log(f"Notifica non inviata ({type(e).__name__}).")
 
 
 def main():
@@ -2199,7 +2247,7 @@ def main():
     if MODO not in ("prova", "scrivi"):
         sys.exit(f"ERRORE: MODO sconosciuto: {MODO}. Ammessi: prova, scrivi")
     scelti = {n: s for n, s in SPORT.items() if scelto in ("tutti", n)}
-    A.log(f"PONTE RISULTATI · versione 0.39 · {', '.join(scelti)} · anno {anno} · "
+    A.log(f"PONTE RISULTATI · versione 0.40 · {', '.join(scelti)} · anno {anno} · "
           + ("SCRITTURA delle sole righe nuove" if MODO == "scrivi" else "SOLO PROVA: Notion non cambia"))
 
     athletes = A.leggi(A.DS_ATHLETES, ["Cognome e Nome", "Sport", "NOC", "Disciplina", "Nations"] +
@@ -2214,21 +2262,29 @@ def main():
                   for db, ds in DS_RISULTATI.items()}
     eventi, pronte, solo_mano = leggi_eventi(), [], []
     for nome, sport in scelti.items():
-        p, s = lavora(nome, sport, eventi, anno, athletes, manuali, discipline)
+        try:
+            p, s = lavora(nome, sport, eventi, anno, athletes, manuali, discipline)
+        except Exception as e:                                 # negli altri lanci l'errore si vede per intero
+            if not AUTOMATICO:
+                raise
+            A.log(f"\nERRORE in {nome}: {type(e).__name__}: {e}. Passo allo sport dopo.")
+            AVVISI["problemi"].append(f"{nome}: errore {type(e).__name__}")
+            continue
         pronte, solo_mano = pronte + p, solo_mano + s
     A.log(f"\n{'=' * 78}\nRIEPILOGO")
     for nome in scelti:
         riepilogo(nome, pronte, solo_mano)
     anni_da_controllare(manuali)
-    nuove, riuscito = [r for r in pronte if r["stato"] == "NUOVA"], True
+    nuove, riuscito, scritte = [r for r in pronte if r["stato"] == "NUOVA"], True, []
     if MODO == "scrivi":
-        riuscito = scrivi(nuove)
+        riuscito, scritte = scrivi(nuove)
     else:
         A.log(f"\nPROVA: Notion non è stato modificato. Con MODO=scrivi aggiungerei {len(nuove)} righe.")
     salva_csv("ponte_righe.csv", pronte)
     salva_csv("ponte_solo_a_mano.csv", solo_mano)
     Path("rapporto_ponte.txt").write_text("\n".join(A._log) + "\n", encoding="utf-8")
-    if not riuscito:
+    notifica(scritte, len({(r["sport"], r["atleta"]) for r in pronte if r["stato"] == "DA CREARE"}))
+    if not riuscito or AVVISI["problemi"]:
         sys.exit(1)                                           # il lancio su GitHub risulta fallito: si vede subito
 
 

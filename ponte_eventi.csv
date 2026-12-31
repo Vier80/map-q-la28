@@ -1,4 +1,4 @@
-# ponte_eventi.csv · versione 0.30 (31/12/2026) · tabella «torneo dell'agente -> tuo Evento -> database»
+# ponte_eventi.csv · versione 0.31 (31/12/2026) · tabella «torneo dell'agente -> tuo Evento -> database»
 # Una riga per torneo. L'Evento va scritto IDENTICO all'opzione di Notion: le formule cercano simboli come 🌐 e 🇪🇺.
 # Un torneo che non è qui non viene preparato: compare nel rapporto. Con evento e db = - il torneo è escluso per scelta.
 # Quinta colonna facoltativa: «confronta» = il torneo si confronta soltanto, senza aggiungere righe.
@@ -646,4 +646,4 @@ Skateboarding;20th Asian Games Aichi-Nagoya 2026 (JPN);-;-
 Skateboarding;South American Games 2026 - Santa Fe (ARG);-;-
 Skateboarding;Mediterranean Games 2026 - Taranto (ITA);-;-
 Skateboarding;Central American and Caribbean Games 2026 - Santo Domingo (DOM);-;-
-Skateboarding;Youth Olympic Games 2026 - Dakar (SEN);-;-
+Skateboarding;Youth Olympic Games 2026 - Dakar (SEN);🇸🇳Dakar2026;A

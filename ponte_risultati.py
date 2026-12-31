@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Ponte risultati · dagli agenti a Risultati A e B – repo map-q-la28        versione 0.29 (31/12/2026)
+"""Ponte risultati · dagli agenti a Risultati A e B – repo map-q-la28        versione 0.30 (31/12/2026)
 
 DUE MODI DI LANCIO (variabile MODO)
   prova    (predefinito) legge e scrive solo il rapporto: Notion non cambia.
@@ -143,7 +143,7 @@ LA CANOA SPRINT
   se una nazione ha due K4 vale il migliore, che conserva il suo posto ufficiale. Non usa il Rating.
 
 LO SKATEBOARDING
-  Park e Street. L'agente ha una riga per skater, con la Posizione della classifica finale. Mondiali e Coppa del Mondo (WST): primi 8;
+  Park e Street. L'agente ha una riga per skater, con la Posizione della classifica finale. Mondiali, Coppa del Mondo (WST) e Giochi: primi 8;
   Street League: tutti i finalisti; più gli italiani, scritti in Risultati A e solo contati in B. Chi non è partito e non ha una posizione
   non si prepara. Nessun codice atleta: vale il nome + NOC, anche contenuto nell'altro. Non usa il Rating.
 
@@ -590,7 +590,7 @@ PESI = {f"Men's {k}kg" for k in ("50", "55", "60", "65", "70", "80", "90", "+90"
 
 # Nome scritto dall'agente -> nome della pagina in Athletes, quando sono troppo diversi per riconoscerli da soli.
 # Tutti confermati dalle righe a mano del 2026: stessa gara, stessa categoria, stesso risultato.
-SOPRANNOMI = {"GONZALEZ Jhanka": "Jhancarlos GONZALEZ", "MIDLER Alexander": "Alex MIDLER",      # skateboarding
+SOPRANNOMI = {"GONZALEZ Jhanka": "Jhancarlos GONZALEZ", "MIDLER Alexander": "Alex MIDLER", "JEANGAGLIARDI Julian": "Julian AGLIARDI",      # skateboarding
               "CIRILO DUBOY Yarisleidis": "Yarisleidis CIRILO DUBOYS", "YARCHEVSKA Viktoria": "Viktoriia YARCHEVSKA",      # canoa sprint
               "GDULOVA Martina": "Martina SATKOVA",      # canoa slalom: stessi posti nelle righe a mano
               "Josh OFORI": "Joshua OFORI", "Ikhriiar NISHONOV": "Ikhtiiar NISHONOV", "Bayram NURMUHAMMEDOV": "Bayramdurdy NURMUHAMMEDOV",
@@ -1874,7 +1874,7 @@ def main():
     if MODO not in ("prova", "scrivi"):
         sys.exit(f"ERRORE: MODO sconosciuto: {MODO}. Ammessi: prova, scrivi")
     scelti = {n: s for n, s in SPORT.items() if scelto in ("tutti", n)}
-    A.log(f"PONTE RISULTATI · versione 0.29 · {', '.join(scelti)} · anno {anno} · "
+    A.log(f"PONTE RISULTATI · versione 0.30 · {', '.join(scelti)} · anno {anno} · "
           + ("SCRITTURA delle sole righe nuove" if MODO == "scrivi" else "SOLO PROVA: Notion non cambia"))
 
     athletes = A.leggi(A.DS_ATHLETES, ["Cognome e Nome", "Sport", "NOC", "Disciplina", "Nations"] +

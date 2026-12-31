@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Ponte risultati · dagli agenti a Risultati A e B – repo map-q-la28        versione 0.31 (31/12/2026)
+"""Ponte risultati · dagli agenti a Risultati A e B – repo map-q-la28        versione 0.32 (31/12/2026)
 
 DUE MODI DI LANCIO (variabile MODO)
   prova    (predefinito) legge e scrive solo il rapporto: Notion non cambia.
@@ -9,7 +9,7 @@ DUE MODI DI LANCIO (variabile MODO)
 
 CHE COSA FA
   1. Legge i risultati dai database degli agenti (Pentathlon, Trampoline, Badminton, Scherma, Tiro,
-     Ginnastica artistica e ritmica, Canottaggio e beach sprint, Surf, Equitazione, Pugilato, Lotta, Tuffi, Tennistavolo, Vela, Tiro con l'arco, Arrampicata, Judo, Taekwondo, Tennis ATP e WTA, Triathlon, Canoa slalom e sprint, Skateboarding, Beach volley).
+     Ginnastica artistica e ritmica, Canottaggio e beach sprint, Surf, Equitazione, Pugilato, Lotta, Tuffi, Tennistavolo, Vela, Tiro con l'arco, Arrampicata, Judo, Taekwondo, Tennis ATP e WTA, Triathlon, Canoa slalom e sprint, Skateboarding, Beach volley, BMX Racing).
   2. Tiene i primi 8 di ogni gara (nella ritmica i primi 10, ai Mondiali i primi 18) e TUTTI gli italiani (decisione del 29/12/2026; nella scherma, per ora,
      gli italiani oltre l'8° posto si contano soltanto; nel tiro e nell'artistica si scrivono in Risultati A e si contano in B).
   3. Trova la pagina dell'atleta in Athletes: prima con il codice federale, poi con nome + NOC.
@@ -153,6 +153,11 @@ IL BEACH VOLLEY
   Primi 8, più gli italiani, scritti in Risultati A e solo contati in B. Le qualificazioni non contano. Una gara senza la finale non si prepara.
   Il VIS ripete ogni anno lo stesso nome: in ponte_eventi.csv il torneo porta anche l'anno («BPT Elite Gstaad · 2026»).
   La pagina è quella della coppia. Il VIS abbrevia i nomi («Crabb Tr./Budinger», «Anouk/Zoé»): vedi «stessa_coppia_beach». Non usa il Rating.
+
+IL BMX RACING
+  L'agente ha una riga per corridore, con la Posizione della classifica finale. Coppa del Mondo ed Europei: primi 8; Mondiali: primi 20; più gli
+  italiani, scritti in Risultati A e solo contati in B. Chi cade in finale (DNF) non ha una Posizione, ma prende i punti UCI del suo posto:
+  se tra i primi 8 manca un posto, il ponte lo dà a lui (vedi «da_bmx»). Nessun codice in Athletes: vale il nome + NOC. Non usa il Rating.
 
 FILE NELLA STESSA CARTELLA
   athletes2.py        lettura di Notion e confronto dei nomi (funzioni già collaudate, non si modifica)
@@ -597,7 +602,8 @@ PESI = {f"Men's {k}kg" for k in ("50", "55", "60", "65", "70", "80", "90", "+90"
 
 # Nome scritto dall'agente -> nome della pagina in Athletes, quando sono troppo diversi per riconoscerli da soli.
 # Tutti confermati dalle righe a mano del 2026: stessa gara, stessa categoria, stesso risultato.
-SOPRANNOMI = {"Daubas/Aye, C.": "Rèmi BASSEREAU/Aye CALVIN", "Savvy/Newberry": "Savannah CORY/Devon NEWBERRY",      # beach volley: stessi posti nelle righe a mano
+SOPRANNOMI = {"MAY Bella": "Isabell MAY",      # BMX Racing: stessi posti nelle righe a mano
+              "Daubas/Aye, C.": "Rèmi BASSEREAU/Aye CALVIN", "Savvy/Newberry": "Savannah CORY/Devon NEWBERRY",      # beach volley: stessi posti nelle righe a mano
               "Ana Patrícia/Duda": "Eduarda SANTOS/Ana Patricia RAMOS", "Chouikh/Genevieve-Gardoque": "Elouan CHOUIKH/Joadel GARDOQUE",
               "GONZALEZ Jhanka": "Jhancarlos GONZALEZ", "MIDLER Alexander": "Alex MIDLER", "JEANGAGLIARDI Julian": "Julian AGLIARDI",      # skateboarding
               "CIRILO DUBOY Yarisleidis": "Yarisleidis CIRILO DUBOYS", "YARCHEVSKA Viktoria": "Viktoriia YARCHEVSKA",      # canoa sprint
@@ -814,6 +820,31 @@ def da_beach(righe):
 def chiave_coppia_beach(r, lato):
     """I due codici VIS dei giocatori, in ordine fisso; se mancano, i nomi."""
     return "/".join(sorted((r[f"ID VIS {lato}"] or r[f"Coppia {lato}"]).split(",")))
+
+
+# ---------------------------------------------------------------------- BMX Racing
+def primi_bmx(righe):
+    return 20 if righe[0]["Livello"] == "Campionati del Mondo" else PRIMI
+
+
+def da_bmx(righe):
+    """Classifica finale. Un posto vuoto tra i primi 8 è di chi non ha finito la finale: lo si riconosce dai punti UCI, più alti di
+    quelli del primo escluso (Coppa del Mondo: 7° = 202, 8° = 174, 9° = 165). Gli altri DNF, caduti nei turni prima, hanno meno punti."""
+    primi, fuori = primi_bmx(righe), []
+    for genere in ("Men", "Women"):
+        rr = [r for r in righe if r["Gender"] == genere]
+        posti = {int(r["Posizione"]): r for r in rr if r["Posizione"]}
+        if 1 not in posti:
+            continue                                          # senza un vincitore la classifica non è completa
+        fuori += [(r, 1, str(int(r["Posizione"]))) for r in rr if r["Posizione"] and da_tenere(r["Posizione"], r["NOC"], primi)]
+        esclusi = [p for p in posti if p > 8]
+        vuoti = [p for p in range(1, 9) if p not in posti]
+        if esclusi and vuoti:
+            soglia = posti[min(esclusi)]["Punti UCI"] or 0
+            caduti = sorted((r for r in rr if r["Stato"] and (r["Punti UCI"] or 0) > soglia), key=lambda r: -r["Punti UCI"])
+            if len(caduti) == len(vuoti):                     # se i conti non tornano non si indovina
+                fuori += [(r, 1, str(p)) for p, r in zip(vuoti, caduti)]
+    return fuori
 
 
 # ---------------------------------------------------------------------- lotta
@@ -1330,6 +1361,9 @@ SPORT = {
     "Beach Volley": dict(agente="Beach Volley", sport="Beachvolley", codice=None, rating=None,
                          colonne=["Turno", "Fase", "Piazzamento vincitore", "Piazzamento sconfitto"], prepara=prepara_beach, posti=da_beach, oltre="A",
                          disc=lambda r: f"Beach Volley {A.G[r['Gender']]}"),
+    "BMX-Race": dict(agente="BMX-Race", sport="Cycling", codice=None, rating=None,
+                     colonne=["Posizione", "Stato", "Punti UCI", "Livello"], posti=da_bmx, primi=primi_bmx, oltre="A",
+                     disc=lambda r: f"{A.G[r['Gender']]} BMX Race"),
     "Rowing": dict(agente="Rowing", sport="Rowing", codice=None, rating=None,
                    colonne=["Disciplina", "Specialità", "Turno", "Barca", "Piazzamento finale", "Livello"],
                    posti=da_canottaggio, primi=primi_canottaggio, prepara=prepara_canottaggio("Rowing"), oltre="A",
@@ -1498,7 +1532,7 @@ def nazione_pugilato(pagina, noc):
 def trova_atleta(persona, pagine, sport):
     """(esito, pagina, motivo). Codice federale, poi nome + NOC; nel dubbio NON si sceglie."""
     nome, noc, ident, gara = persona
-    if sport["sport"] in ("Boxing", "Diving", "Archery", "Canoe Slalom", "Canoe Sprint", "Skateboarding", "Beachvolley"):
+    if sport["sport"] in ("Boxing", "Diving", "Archery", "Canoe Slalom", "Canoe Sprint", "Skateboarding", "Beachvolley", "Cycling"):
         nome = SOPRANNOMI.get(A.chiave_nome(nome), nome)
     if sport["sport"] == "Diving":                             # una pagina per disciplina: si cerca solo lì
         nella_gara = [p for p in pagine if gara in (p["Disciplina"] or []) and A.noc_compatibili(A.codice_noc(p["NOC"]), noc)
@@ -1547,7 +1581,7 @@ def trova_atleta(persona, pagine, sport):
                   and stesso_equipaggio(nome, p["Cognome e Nome"])]
         if len(stesse) == 1:
             return "trovato", stesse[0], "equipaggio: cognomi + NOC"
-    if sport["sport"] in ("Boxing", "Taekwondo", "Canoe Slalom", "Skateboarding") or sport["sport"] in ("Archery", "Canoe Sprint") and "/" not in nome and " K4 " not in nome:
+    if sport["sport"] in ("Boxing", "Taekwondo", "Canoe Slalom", "Skateboarding", "Cycling") or sport["sport"] in ("Archery", "Canoe Sprint") and "/" not in nome and " K4 " not in nome:
         stesse = [p for p in pagine if nazione_pugilato(A.codice_noc(p["NOC"]), noc) and nome_contenuto(nome, p["Cognome e Nome"])
                   and (not p["Disciplina"] or any(re.search(rf"\b{genere}\b", d) for d in p["Disciplina"]))]
         if len(stesse) == 1:
@@ -1943,7 +1977,7 @@ def main():
     if MODO not in ("prova", "scrivi"):
         sys.exit(f"ERRORE: MODO sconosciuto: {MODO}. Ammessi: prova, scrivi")
     scelti = {n: s for n, s in SPORT.items() if scelto in ("tutti", n)}
-    A.log(f"PONTE RISULTATI · versione 0.31 · {', '.join(scelti)} · anno {anno} · "
+    A.log(f"PONTE RISULTATI · versione 0.32 · {', '.join(scelti)} · anno {anno} · "
           + ("SCRITTURA delle sole righe nuove" if MODO == "scrivi" else "SOLO PROVA: Notion non cambia"))
 
     athletes = A.leggi(A.DS_ATHLETES, ["Cognome e Nome", "Sport", "NOC", "Disciplina", "Nations"] +

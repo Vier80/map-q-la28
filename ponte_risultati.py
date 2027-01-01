@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Ponte risultati · dagli agenti a Risultati A e B – repo map-q-la28        versione 0.40 (1/1/2027)
+"""Ponte risultati · dagli agenti a Risultati A e B – repo map-q-la28        versione 0.41 (1/1/2027)
 
 DUE MODI DI LANCIO (variabile MODO)
   prova    (predefinito) legge e scrive solo il rapporto: Notion non cambia.
@@ -195,6 +195,11 @@ LO SQUASH
   Nelle righe a mano la disciplina può essere anche «Men's Individual» / «Women's Individual» (5 tornei del 2026): vale come «Men's Squash» /
   «Women's Squash» (altri_nomi). Le righe nuove si scrivono sempre con «… Squash».
 
+LE RIGHE CHE LA RICERCA DI NOTION NON MOSTRA (dalla 0.41)
+  A volte Notion non mostra nelle ricerche alcune righe scritte da poco, anche per molte ore: sembrerebbero mancare e nascerebbe
+  un doppione. Prima di dire che una riga è NUOVA il ponte apre la pagina dell'atleta e guarda le righe collegate
+  («MASTER RESULTS» per Risultati A, «MASTER MINOR» per B): lì il collegamento c'è sempre.
+
 IL LANCIO AUTOMATICO (dalla 0.40)
   Ogni giorno il workflow lancia tutti gli sport con MODO=scrivi e AUTOMATICO=si. Le protezioni:
   - MAX_NUOVE vale per ogni sport: chi ne ha di più viene saltato e segnalato, gli altri si scrivono;
@@ -217,6 +222,7 @@ import json
 import os
 import re
 import sys
+import urllib.parse
 import urllib.request
 from difflib import SequenceMatcher
 from collections import Counter, defaultdict
@@ -1880,6 +1886,7 @@ def lavora(nome, sport, eventi, anno, athletes, manuali, discipline):
     for r in righe:
         gare[r["Torneo"]].append(r)
     pronte, solo_mano, senza_evento, esclusi = [], [], [], 0
+    gia_lette = {m["_page"] for m in manuali}
     limite = (dt.date.today() - dt.timedelta(days=GIORNI_ATTESA)).isoformat()
     for torneo, rr in sorted(gare.items(), key=lambda x: max(r["Data"] for r in x[1])):
         if (nome, torneo) not in eventi:
@@ -1979,7 +1986,7 @@ def lavora(nome, sport, eventi, anno, athletes, manuali, discipline):
                      DRAW: sport["draw"](r) if sport.get("draw") else "",
                      "Result a mano": "", "Rating a mano": "", "PFM a mano": "", "Draw a mano": "",
                      SCORE: sport["score"](r) if sport.get("score") else "", "Score a mano": "",
-                     KG: sport["kg"](r) if sport.get("kg") else "", "KG a mano": ""}
+                     KG: sport["kg"](r) if sport.get("kg") else "", "KG a mano": "", "nascosta": ""}
             if esito != "trovato":
                 nuova["stato"] = esito.upper()
             else:
@@ -2023,6 +2030,13 @@ def lavora(nome, sport, eventi, anno, athletes, manuali, discipline):
                 nuova["stato"] = "OLTRE L'8°"
             if nuova["stato"] == "NUOVA" and disc not in opzioni:
                 nuova["stato"], nuova["motivo"] = "DISCIPLINA ASSENTE", f"«{disc}» non è tra le opzioni di Risultati {db}"
+            if nuova["stato"] == "NUOVA" and not confronta:
+                m = riga_nascosta(pagina["_page"], db, evento, disc, anno, gia_lette, sport.get("altri_nomi", {}))
+                if m:                                          # c'è già: la ricerca di Notion non la mostra
+                    nuova["stato"] = "UGUALE" if uguale(risultato, m["Result"]) else "RESULT DIVERSO"
+                    nuova["nascosta"], nuova["Result a mano"], nuova["Rating a mano"] = "sì", m["Result"], m[RATING]
+                    nuova["PFM a mano"], nuova["Draw a mano"], nuova["Score a mano"] = (m[PUNTI] or "").strip(), m[DRAW] or "", m[SCORE] or ""
+                    nuova["KG a mano"] = m[KG] or ""
             if confronta and nuova["stato"] not in ("UGUALE", "RESULT DIVERSO", "ANNO SBAGLIATO", "DA CONTROLLARE"):
                 nuova["stato"] = "SOLO CONFRONTO"
             conta[nuova["stato"]] += 1
@@ -2063,6 +2077,11 @@ def riepilogo(nome, pronte, solo_mano):
     A.log(f"  già inserite da te: {trovate}, di cui uguali {conta['UGUALE']}" +
           (f" ({100 * conta['UGUALE'] / trovate:.1f}%)" if trovate else ""))
     A.log(f"  nuove (da scrivere): {conta['NUOVA']}")
+    nascoste = [r for r in mie if r["nascosta"]]
+    if nascoste:
+        A.log(f"  già in Notion, ma la ricerca non le mostra: {len(nascoste)} (trovate dalla pagina dell'atleta, non si riscrivono)")
+        for r in nascoste:
+            A.log(f"    {r['Evento']} · {r['Disciplina']} · {r['Result']} · {r['atleta']}")
     for stato in ("ANNO SBAGLIATO", "DA CONTROLLARE", "SENZA RATING", "IN ATTESA", "DISCIPLINA ASSENTE", "OLTRE L'8°", "SOLO CONFRONTO"):
         if conta[stato]:
             A.log(f"  {stato.lower()} (non si scrivono): {conta[stato]}")
@@ -2169,6 +2188,46 @@ def corpo_riga(r):
     return {"parent": {"type": "data_source_id", "data_source_id": DS_RISULTATI[r["db"]]}, "properties": campi}
 
 
+RELAZIONE = {"A": "MASTER RESULTS", "B": "MASTER MINOR"}      # colonne di Athletes con le righe collegate di Risultati A e B
+_collegate, _aperte = {}, {}                                   # memoria: ogni pagina si apre una volta sola
+
+
+def righe_collegate(atleta, db):
+    """Gli id delle righe di Risultati A o B collegate alla pagina dell'atleta. Non passa dalla ricerca di Notion."""
+    if (atleta, db) not in _collegate:
+        colonna = A.chiama("GET", f"pages/{atleta}")["properties"].get(RELAZIONE[db])
+        if not colonna or colonna.get("type") != "relation":
+            raise RuntimeError(f"in Athletes non trovo la relazione «{RELAZIONE[db]}»: senza quella non posso escludere i doppioni")
+        trovate = [x["id"] for x in colonna["relation"]]
+        if colonna.get("has_more"):                            # la pagina ne dà al massimo 25: le altre si leggono a parte
+            trovate, cursore = [], ""
+            while True:
+                p = A.chiama("GET", f"pages/{atleta}/properties/{urllib.parse.quote(urllib.parse.unquote(colonna['id']), safe='')}"
+                                    f"?page_size=100{'&start_cursor=' + urllib.parse.quote(cursore) if cursore else ''}")
+                trovate += [x["relation"]["id"] for x in p["results"]]
+                if not p.get("has_more"):
+                    break
+                cursore = p["next_cursor"]
+        _collegate[atleta, db] = trovate
+    return _collegate[atleta, db]
+
+
+def riga_nascosta(atleta, db, evento, disciplina, anno, gia_lette, altri_nomi):
+    """La riga di questa gara che esiste ma che la ricerca non ha mostrato, oppure None."""
+    for x in righe_collegate(atleta, db):
+        if x in gia_lette:
+            continue
+        if x not in _aperte:
+            _aperte[x] = A.chiama("GET", f"pages/{x}")
+        p = _aperte[x]
+        if p.get("archived") or p.get("in_trash"):
+            continue
+        v = {c: A.valore(p["properties"].get(c)) for c in ("Result", "Evento", "Anno", "Disciplina", RATING, PUNTI, DRAW, SCORE, KG)}
+        if v["Evento"] == evento and v["Anno"] == anno and altri_nomi.get(v["Disciplina"], v["Disciplina"]) == disciplina:
+            return v
+    return None
+
+
 def esiste(r):
     """Ultimo controllo prima di scrivere: cerca di nuovo in Notion lo stesso atleta nella stessa gara."""
     filtro = {"and": [{"property": "Athlete", "relation": {"contains": r["pagina"]}},
@@ -2247,7 +2306,7 @@ def main():
     if MODO not in ("prova", "scrivi"):
         sys.exit(f"ERRORE: MODO sconosciuto: {MODO}. Ammessi: prova, scrivi")
     scelti = {n: s for n, s in SPORT.items() if scelto in ("tutti", n)}
-    A.log(f"PONTE RISULTATI · versione 0.40 · {', '.join(scelti)} · anno {anno} · "
+    A.log(f"PONTE RISULTATI · versione 0.41 · {', '.join(scelti)} · anno {anno} · "
           + ("SCRITTURA delle sole righe nuove" if MODO == "scrivi" else "SOLO PROVA: Notion non cambia"))
 
     athletes = A.leggi(A.DS_ATHLETES, ["Cognome e Nome", "Sport", "NOC", "Disciplina", "Nations"] +

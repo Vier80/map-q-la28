@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Risultati in Athletes · repo map-q-la28                                              versione 0.1 (01/01/2027)
+"""Risultati in Athletes · repo map-q-la28                                              versione 0.2 (01/01/2027)
 
 CHE COSA FA
   Nella pagina di ogni atleta di «Athletes» mette la stessa tabella dei risultati che athletes2.py scrive in
@@ -8,10 +8,17 @@ CHE COSA FA
   Se l'atleta ha risultati nuovi la tabella si aggiorna da sola. Un atleta appena creato a mano in Athletes riceve
   la tabella al primo lancio successivo, se gli agenti lo conoscono.
 
+NOVITÀ DELLA 0.2 (pagine che restavano senza tabella)
+  - i titoli scritti dopo il nome («OLY», «WC», «2x OLY 3x WC») non impediscono più di riconoscere l'atleta;
+  - pagina senza NOC ma con nome identico: si accetta se in quello sport c'è un solo atleta con quel nome;
+  - CONFERMATI: elenco di pagine scritte in modo diverso dalla fonte, controllate una per una;
+  - SQUADRE: anche le pagine delle nazionali («ITA Men's Epee», «Team ITA», «ITA M4x»…) ricevono i loro risultati.
+
 COME FUNZIONA
   1. Legge i database degli agenti e ricostruisce le gare con le STESSE funzioni di athletes2.py: le tabelle sono
      identiche a quelle di Agents Athletes, senza dover rileggere le sue 49.000 pagine.
-  2. Legge Athletes e riconosce le pagine: codice federale, poi nome + NOC + genere. Nei casi dubbi NON scrive.
+  2. Legge Athletes e riconosce le pagine: codice federale, poi nome + NOC + genere, poi l'elenco CONFERMATI.
+     Le nazionali si riconoscono da NOC + disciplina. Nei casi dubbi NON scrive.
   3. SOLO nel lancio vero (DRY_RUN=false) scrive la tabella nelle pagine nuove o cambiate.
 
 SICUREZZA: CHE COSA PUÒ FARE IN ATHLETES
@@ -49,6 +56,103 @@ MAX_RIGHE = 800                                  # Notion accetta al massimo 1.0
 PAGINE_ATHLETES = set()                          # le pagine lette da Athletes: le sole in cui si può aggiungere
 BLOCCHI_NOSTRI = set()                           # i vecchi blocchi verificati: i soli che si possono cancellare
 
+SQUADRE = True                                   # False = le pagine delle nazionali restano senza tabella
+
+# Titoli aggiunti a mano dopo il nome: «Kelsey MITCHELL OLY», «Max WHITLOCK 2x OLY 3x WC». Si ignorano nel confronto.
+# Valgono solo in fondo al nome (o prima di «/» nelle coppie), così non si tocca un cognome.
+TITOLI = re.compile(r"(?:\s+(?:\d+\s*x\s*)?(?:OLY|WC))+(?=\s*(?:/|$))")
+
+# (Sport, nome in Athletes) -> come lo scrivono gli agenti. Controllati uno per uno il 01/01/2027: stesso sport, genere
+# e disciplina. Più nomi = la fonte scrive la stessa persona in più modi, e la tabella li riunisce.
+CONFERMATI = {
+    ('Badminton', 'Sabar GUTAMA/Muhammad ISFAHANI'): ['Sabar Karyaman GUTAMA/Moh Reza Pahlevi ISFAHANI'],
+    ('Boxing', 'Alfonso BLANCO PARRA'): ['ALFONSO BLANCO', 'Alfonso PARRA'],
+    ('Boxing', 'Altantsegtseg LUTSAIKHAN'): ['Altantsetseg LUTSAIKHAN'],
+    ('Boxing', 'Atheyna BYLON'): ['Atheyna Bibeichi BYLON'],
+    ('Boxing', 'Bilbars ZHEXEN'): ['ZHEXEN BIIBARS'],
+    ('Boxing', 'Diego PEREYRA MEJIAS'): ['DIEGO PEREYRA', 'Diego MEJIAS'],
+    ('Boxing', 'Garyn MCALLISTER'): ['Garyn McALLISTER'],
+    ('Boxing', 'Ingrit Lorena VALENCIA'): ['Ingrit Lorena VALENCIA VICTORIA'],
+    ('Boxing', 'Kaci ROCK'): ['Kaci ROCK'],
+    ('Boxing', 'Katherina Jessica BERA'): ['KATHERINE JESSICA BERA', 'Katherine Jessica Bera Cabral', 'KATHERINE JESSICA BERA KATHERINE'],
+    ('Boxing', 'Luiz Gabriel DE OLIVEIRA'): ['Luiz Gabriel OLIVEIRA', 'Luiz Gabriel Do DE OLIVEIRA N. C.', 'LUIZ GABRIEL', 'OLIVEIRA LUIZ GABRIEL NASCIMENTO'],
+    ('Boxing', 'Minerva MONTIEL MERELES'): ['MINERVA MONTIEL', 'Minerva MERELES'],
+    ('Boxing', 'Nicole CLYDE'): ['Nicole CLYDE'],
+    ('Boxing', 'Svetlana STANEVA'): ['STANEVA SVETLANA KAMENOVA'],
+    ('Boxing', 'Tatiana Regina CHAGAS'): ['Tatiana CHAGAS'],
+    ('Boxing', 'Victoria PENNEY'): ['Viktoria Madelyne PENNEY'],
+    ('Boxing', 'William MCCARTAN'): ['William John McCARTAN'],
+    ('Canoe Slalom', 'Alsu MINAZAVA'): ['Alsu MINAZOVA'],
+    ('Canoe Slalom', 'Antoine GALUSKOVA'): ['Antonie GALUSKOVA'],
+    ('Canoe Slalom', 'Carole Diana BOUZIDI'): ['Carole BOUZIDI'],
+    ('Canoe Slalom', 'Martin SREBOTNIK'): ['Martin SRABOTNIK'],
+    ('Canoe Sprint', 'Angels MORENO/Viktoriia YARCHEVSKA'): ['Angels MORENO/Viktoria YARCHEVSKA'],
+    ('Canoe Sprint', 'Jakob SCHOPF/Max LEMKE'): ['Jacob SCHOPF/Max LEMKE'],
+    ('Canoe Sprint', 'Karina MORALES/Beatriz BRIONES FRAGOZA'): ['Karina ALANIS MORALES/Beatriz BRIONES FRAGOZA'],
+    ('Canoe Sprint', 'Levent KURUCZ/Mark OPAVSZKY'): ['Levente KURUCZ/Mark OPAVSZKY'],
+    ('Canoe Sprint', 'Shakhriyot MAKHKAMOV/Oleksandr ZARUBIN'): ['Shakhriyor MAKHKAMOV/Oleksandr ZARUBIN'],
+    ('Canoe Sprint', 'Sloan MACKENZIE/Elizabeth DESROSIERS-MCARTHUR'): ['Sloan MACKENZIE/Elizabeth MCARTHUR'],
+    ('Canoe Sprint', 'Uladzislau KRAVETS/Dzimitry NATYNCHYK'): ['Uladzislau KRAVETS/Dzmitry NATYNCHYK'],
+    ('Canoe Sprint', 'Yarisleidis CIRILO/Yinnoly LOPEZ LAMADRID'): ['Yarisleidis CIRILO DUBOY/Yinnoly Francheska LOPEZ LAMADRID'],
+    ('Cycling', 'Aaron GATE'): ['Aaron Murray GATE'],
+    ('Cycling', 'Alfredo Jose CAMPO'): ['Alfredo CAMPO'],
+    ('Cycling', 'Amalie DIDERIKSEN/Hjollund KLINGE'): ['Amalie DIDERIKSEN/Ellen KLINGE'],
+    ('Cycling', 'Caty MARCHANT'): ['Katy MARCHANT'],
+    ('Cycling', 'Ivo ALVES OLIVEIRA/Rui Felipe OLIVEIRA'): ['Ivo Emanuel ALVES OLIVEIRA/Rui Filipe ALVES OLIVEIRA'],
+    ('Cycling', 'Kim Lea MUELLER'): ['Kim Lea MÜLLER'],
+    ('Cycling', 'Knut ROEHME'): ['Knut RØHME'],
+    ('Cycling', 'Mieke KROEGER'): ['Mieke KRÖGER'],
+    ('Cycling', 'Richard CARAPAZ'): ['Richard Antonio CARAPAZ MONTENEGRO'],
+    ('Cycling', 'Sam WELSFORD'): ['Samuel WELSFORD'],
+    ('Cycling', 'Sebastian MORA VEDRI/Albert TORRES'): ['Sebastian MORA VEDRI/Albert TORRES BARCELO'],
+    ('Cycling', 'Sophie Madelaine LEECH'): ['Madelaine LEECH'],
+    ('Cycling Track', 'Mark STEWART/Joshua Michael TABERLING'): ['Mark STEWART/Joshua Michael TARLING'],
+    ('Diving', 'Alexander KOLOSKOV/Siarhei MALASHONAK'): ['Alexandr KOLOSKOV/Siarhei MALASHONAK'],
+    ('Diving', 'Anna KWONG/Sophia VERZYL'): ['Anna KWONG/Sophie VERZYL'],
+    ('Diving', 'Desharne BENT-ASHMEIL/Amy ROLLISON'): ['Desharne BENT-ASHMEIL/Amy ROLLINSON'],
+    ('Diving', 'Juan M CELAYA/Osmar OLVERA IBARRA'): ['Juan Manuel CELAYA HERNANDEZ/Osmar OLVERA IBARRA', 'Juan CELAYA/Osmar OLVERA'],
+    ('Diving', 'Kevin MUNOZ HEREDIA'): ['Kevin Alexander MUNOZ HEREDIA'],
+    ('Diving', 'Lia CUEVA LOBATO/Mia CUEVA LOBATO'): ['Lia Yatzil CUEVA LOBATO/Mia Zazil CUEVA LOBATO', 'Lia Yatzil CUEVA LOBATO/Mia CUEVA LOBATO'],
+    ('Diving', 'Sofia VYSTAVKINA'): ['Sofiia VYSTAVKINA'],
+    ('Diving', 'Valeria ANTOLINO PACHECO'): ['Valeria ANTOLINO', 'Valeria Ang. ANTOLINO PACHECO', 'Valeria Angelina ANTOLINO PACHECO'],
+    ('Diving', 'Valeria ANTOLINO PACHECO/Ana CARVAJAL'): ['Valeria ANTOLINO/Ana CARVAJAL', 'Valeria Ang. ANTOLINO PACHECO/Ana CARVAJAL SAN MIGUEL', 'Valeria Angelina ANTOLINO PACHECO/Ana CARVAJAL SAN MIGUEL'],
+    ('Diving', 'Viktoria KAZANTSEVA/Anna KONANYKHINA'): ['Viktoriia KAZANTSEVA/Anna KONANYKHINA'],
+    ('Equestrian', 'Jessica v BREDOW-WERNDL'): ['Jessica von Bredow-Werndl'],
+    ('Rowing', 'CHEN Yuxia/ZHANG Ling'): ['Yunxia CHEN/Ling ZHANG'],
+    ('Rowing', 'Dimitra KONTOU/Zoi FITSIOU'): ['Dimitra Eleni KONTOU/Zoi FITSIOU'],
+    ('Rowing', 'Eleonor BRINKHOFF/Megan SLABBERT'): ['Eleanor BRINKHOFF/Megan SLABBERT'],
+    ('Rowing', 'Elodie RAVERA/Emma LUNATTI'): ['Elodie RAVERA SCARAMOZZINO/Emma LUNATTI'],
+    ('Rowing', 'Konan PAZZAIA/Fintan MCCARTHY'): ['Fintan MC CARTHY/Konan PAZZAIA'],
+    ('Rowing', 'Patrick LONCARIC/Anton LONCARIC'): ['Patrik LONCARIC/Anton LONCARIC'],
+    ('Rowing', 'Teal COHEN/Kate KNIFTON'): ['Teal COHEN/Kaitlin KNIFTON'],
+    ('Rowing Coastal', 'Cam BUCHAN/Natacha SEARSON'): ['Cameron BUCHAN/Natacha SEARSON'],
+    ('Sailing', 'Mikolaj STANIUL/Jakub SZTORCH'): ['Mikolaj STANIUL/Jakub SZTORCH'],      # codice scritto in minuscolo nella fonte
+    ('Sailing', 'Danai PONTIFIX'): ['Danae PONTIFEX'],
+    ('Sailing', 'Diego BOTIN le CHEVER/Florian TRITTEL P'): ['Diego BOTIN/Florian TRITTEL PAUL'],
+    ('Shooting', 'Andelija STEVANOVIC/Aleksa RAKONJAC'): ['Andjelija STEVANOVIC/Aleksa RAKONJAC'],
+    ('Shooting', 'Cecilia OSSI/Peter FIORI'): ['Cecelia OSSI/Peter Matthew FIORI'],
+    ('Shooting', 'Inder Singh SURUCHI/KAMALJEET'): ['Inder Singh SURUCHI/Kamaljeet KAMALJEET'],
+    ('Shooting', 'Maria Ines COELHO de BARROS'): ['Ines DE BARROS'],
+    ('Shooting', 'Mohammed AL-RUMAIHI/Kholoud AL-KHALAF'): ['AL-RUMAIHI/Kholoud AL-KHALAF'],
+    ('Squash', 'Marwan EL SHORBAGY'): ['Marwan ELSHORBAGY'],
+    ('Squash', 'Miguel A RODRIGUEZ'): ['Miguel RODRIGUEZ'],
+    ('Squash', 'Mohamed EL SHORBAGY'): ['Mohamed ELSHORBAGY'],
+    ('Trampoline', 'Anzhela BLADTCEVA'): ['Anzhela BLADTSEVA'],
+    ('Weightlifting', 'Ajah PRITCHARD-LOLO'): ['Ajah PRITCHARD LOLO'],
+    ('Weightlifting', 'Andrea COSTRUTA'): ['Andreea COTRUTA'],
+    ('Weightlifting', 'Beatriz PIRON CANDELARIO'): ['Beatriz Elizabeth PIRON CANDELARIO'],
+    ('Weightlifting', 'Bernardin KINGUE MATAM'): ['Bernardin Ledoux KINGUE MATAM'],
+    ('Weightlifting', 'Erick ESTUPINAN VACACELA'): ['Erick Wellington ESTUPINAN VACACELA'],
+    ('Weightlifting', 'Faris Ibrahim EL-BAKH'): ['Fares Ibrahim E H ELBAKH'],
+    ('Weightlifting', 'Noureldin Mohamed Mahmoud ZAKY'): ['Mohamed Mahmoud NOURELDIN', 'Noureldin ZAKY'],
+    ('Weightlifting', 'Rahma Ahmed ELSAYED'): ['Ahmed Abdelrazek Hassan ELSAYED RAHMA'],
+    ('Weightlifting', 'Sohalia CORTEZ GONZALEZ'): ['Sohaila CORTEZ GONZALEZ'],
+    ('Wrestling', 'Amirreza Fardin MASOUMI'): ['Amirreza Fardin MASOUMI VALADI'],
+    ('Wrestling', 'Anthony MONTERO CHIRINOS'): ['Anthony Jose MONTERO CHIRINOS'],
+    ('Wrestling', 'Chirag CHIKKARA'): ['Chirag CHIRAG'],
+    ('Wrestling', 'Pedro GONCALVES'): ['Pedro Samuel GONCALVES DA SILVA'],
+}
+
 
 # ====================================================================== SICUREZZA
 def controllo(metodo, percorso, corpo=None):
@@ -71,8 +175,8 @@ A.controlla_scrittura = controllo                # da qui in poi ogni chiamata d
 
 # ====================================================================== LETTURA DEGLI AGENTI
 def leggi_agenti(agenti):
-    """Le gare di tutti gli atleti, come in athletes2.py. Restituisce (atleti, agenti non letti)."""
-    elenco, saltati, gia_letti = [], [], {}
+    """Le gare di tutti gli atleti, come in athletes2.py. Restituisce (atleti, squadre, agenti non letti)."""
+    elenco, squadre, saltati, gia_letti = [], [], [], {}
     for a in agenti:
         colonne = {c for voce in a["chi"] for c in voce if c} | set(a.get("altre", []))
         colonne |= {a.get("data", "Data"), a.get("torneo", "Torneo")}
@@ -88,15 +192,80 @@ def leggi_agenti(agenti):
             continue
         atleti = A.raccogli(a, [dict(r) for r in gia_letti[chiave]])
         elenco.append(atleti)
-        A.log(f"  {a['nome']:<16} {len(atleti):>5} atleti")
+        nazionali = raccogli_squadre(a, [dict(r) for r in gia_letti[chiave]]) if SQUADRE else []
+        squadre += nazionali
+        A.log(f"  {a['nome']:<16} {len(atleti):>5} atleti" + (f" · {len(nazionali)} squadre" if nazionali else ""))
     atleti, _ = A.unisci_agenti(elenco)
-    return atleti, saltati
+    return atleti, squadre, saltati
+
+
+# ====================================================================== LE NAZIONALI
+# Per ogni agente: quali righe sono gare di squadra. La disciplina è quella di athletes2.py, tranne dove è indicata.
+# Se una nazione ha due equipaggi nella stessa gara, nella tabella resta il piazzamento migliore.
+GARE_SQUADRA = {
+    "Archery": (lambda r: "Team" in (r["Categoria"] or ""), None),                      # uomini, donne e misto
+    "Scherma": (lambda r: r["Gara"] == "Squadre", lambda r: f"{A.G.get(r['Gender'], '?')} Team {A.ARMI.get(r['Arma'], '?')}"),
+    "Cycling Track": (lambda r: r["Specialità"] in ("Team Sprint", "Team Pursuit"), None),
+    "Canoe Sprint": (lambda r: " K4 " in (r["Specialità"] or ""), None),
+    "Equestrian": (lambda r: r["Tipo"] == "Squadra" and r["Cavaliere"] != "Next competitor", lambda r: f"{r['Disciplina']} Team"),
+    "Gym Artistic": (lambda r: r["Specialità"] in ("MAG Team", "WAG Team"), None),
+    "Gym Rhythmic": (lambda r: r["Specialità"] == "Group All-Around", None),
+    "Rowing": (lambda r: r["Disciplina"] == "Rowing" and bool(re.search(r"\((M|W)(4|8)", r["Specialità"] or "")), None),
+    "Triathlon": (lambda r: r["Disciplina"] == "Staffetta mista", None),
+}
+
+
+def raccogli_squadre(a, righe):
+    """Le gare delle nazionali di un agente: una voce per NOC e disciplina, con la stessa forma degli atleti."""
+    if a["nome"] not in GARE_SQUADRA:
+        return []
+    vale, disciplina = GARE_SQUADRA[a["nome"]]
+    disciplina = disciplina or a["disc"]
+    gruppi = defaultdict(list)
+    for r in righe:
+        if vale(r):
+            gruppi[disciplina(r)].append(r)
+    fuori = []
+    for d, sue in gruppi.items():
+        # lo stesso agente, ma al posto del nome dell'atleta c'è la sigla della nazione
+        finto = {k: v for k, v in a.items() if k not in ("squadra", "coppia", "tieni", "prepara", "dopo", "varianti", "id_membri")}
+        finto |= {"id": None, "chi": [(voce[1], voce[1], None, None) for voce in a["chi"]], "disc": lambda r, d=d: d}
+        for x in A.raccogli(finto, sue).values():
+            if re.fullmatch(r"[A-Z]{3}", x["noc"]) and x["noc"] not in A.SENZA_NAZIONE:
+                x["nome"] = f"{x['noc']} · {d}"
+                fuori.append(x)
+    return fuori
+
+
+def collega_squadre(squadre, righe, gia_prese):
+    """{pagina: [squadra]}. La pagina deve avere la sigla nel nome («ITA Men's Epee», «Team ITA»), lo stesso NOC,
+    lo stesso Sport e la stessa Disciplina; con due pagine uguali valgono tutte e due."""
+    per_chiave = {(x["sport"], x["noc"], A.norma_disc(d)): x for x in squadre for d in x["disc"]}
+    trovate = {}
+    for r in righe:
+        noc, nome = A.codice_noc(r["NOC"]), A.pulisci(r["Cognome e Nome"])
+        if r["_page"] in gia_prese or not noc or "/" in nome or not re.fullmatch(rf"Team {noc}|{noc} .+", nome):
+            continue
+        chi = [per_chiave[k] for k in {(r["Sport"], noc, A.norma_disc(d)) for d in r["Disciplina"] or []} if k in per_chiave]
+        if len(chi) == 1:
+            trovate[r["_page"]] = [dict(chi[0], come="squadra: NOC + disciplina")]
+    return trovate
 
 
 # ====================================================================== CHI È CHI IN ATHLETES
+def senza_titoli(nome):
+    """«Kelsey MITCHELL OLY» -> «Kelsey MITCHELL»."""
+    return TITOLI.sub("", nome or "")
+
+
 def noc_e_genere(x, r):
     """Stessa nazione (esatta) e genere compatibile, senza il codice federale di un altro atleta."""
     return bool(r["_noc"]) and r["_noc"] in x["nocs"] and A.compatibile(x, r)
+
+
+def stessa_nascita(x, r):
+    """False se la pagina r ha una data di nascita diversa dalle altre pagine già date all'atleta."""
+    return not r["DOB"] or all(y["DOB"] in (None, "", r["DOB"]) for y in x["righe_a"])
 
 
 def unici(coppie):
@@ -110,7 +279,10 @@ def collega(atleti, righe):
 
     Di norma a una pagina corrisponde un atleta. Sono due solo se fa due sport vicini (es. canottaggio e beach
     sprint) e in Athletes ha una pagina sola: la tabella allora li contiene tutti e due."""
-    pagine, dubbi = defaultdict(list), {}
+    pagine, dubbi, confermate = defaultdict(list), {}, set()
+    confermati = {(s, A.chiave_nome(n)): {A.chiave_nome(v) for v in veri} for (s, n), veri in CONFERMATI.items()}
+    # copie delle righe con il nome senza titoli: l'originale resta com'è per i rapporti
+    righe = [dict(r, **{"Cognome e Nome": senza_titoli(r["Cognome e Nome"])}) for r in righe]
     per_sport = defaultdict(list)
     for x in atleti:
         if x["ris"]:
@@ -146,16 +318,34 @@ def collega(atleti, righe):
                     chi[0]["righe_a"].append(r)
                 elif chi:
                     dubbi[r["_page"]] = "più atleti possibili con lo stesso nome"
+                elif not r["_noc"]:        # pagina senza NOC: serve un solo atleta con quel nome in tutto lo sport
+                    chi = [x for x in per_nome.get(r["_k"], []) if A.compatibile(x, r)]
+                    if len(chi) == 1 and chi[0]["righe_a"] and stessa_nascita(chi[0], r):
+                        chi[0]["righe_a"].append(r)
+        # 4) pagine scritte in modo diverso dalla fonte, controllate una per una (CONFERMATI)
+        presi = {r["_page"] for x in xx for r in x["righe_a"]}
+        for r in vicine:
+            veri = confermati.get((r["Sport"], r["_k"]))
+            if veri and r["_page"] not in presi and (r["_page"] not in pagine or r["_page"] in confermate):
+                # pagina «Cycling» di un pistard: si usa l'atleta della pista se su strada non ce n'è uno con quel nome
+                suo = any(x["chiavi"] & veri for x in per_sport.get(r["Sport"], []))
+                chi = [x for x in xx if x["chiavi"] & veri and (x["sport"] == r["Sport"] or not suo or not x["righe_a"])
+                       and not (r["_gen"] and x["genere"] and r["_gen"] != x["genere"]) and stessa_nascita(x, r)]
+                for x in chi:
+                    x["righe_a"].append(r)
+                    x["come"] = "nome confermato" if len(x["righe_a"]) == 1 else x["come"]
+                    confermate.add(r["_page"])
         for x in xx:
             # se c'è una pagina proprio di questo sport si usa quella, non quella dello sport vicino
             sue = [r for r in x["righe_a"] if r["Sport"] == sport] or x["righe_a"]
+            sue += [r for r in x["righe_a"] if r["_page"] in confermate and r not in sue]
             if len({r["DOB"] for r in sue if r["DOB"]}) > 1:       # date di nascita diverse: due persone omonime
                 dubbi.update({r["_page"]: "omonimi con date di nascita diverse" for r in sue})
                 continue
             for r in sue:
                 pagine[r["_page"]].append(x)
     for pagina, xx in list(pagine.items()):
-        if len({x["sport"] for x in xx}) < len(xx):                # due atleti dello stesso sport sulla stessa pagina
+        if len({x["sport"] for x in xx}) < len(xx) and pagina not in confermate:      # due atleti dello stesso sport sulla stessa pagina
             dubbi[pagina] = "due atleti degli agenti per la stessa pagina"
         if pagina in dubbi:
             del pagine[pagina]
@@ -305,7 +495,7 @@ def main():
     agenti = [a for a in A.AGENTI if scelto.lower() == "tutti" or a["sport"] in A.stesso_sport(scelto)]
     if not agenti:
         sys.exit(f"ERRORE: nessun agente per lo sport «{scelto}».")
-    A.log(f"RISULTATI IN ATHLETES · versione 0.1 · sport: {scelto} · " + ("SOLO PROVA (non scrivo)" if prova else "LANCIO VERO"))
+    A.log(f"RISULTATI IN ATHLETES · versione 0.2 · sport: {scelto} · " + ("SOLO PROVA (non scrivo)" if prova else "LANCIO VERO"))
 
     # 1. Athletes, letto nei due versi: una riga nascosta in una lettura compare nell'altra (README, regola 12)
     colonne = ["Cognome e Nome", "Sport", "NOC", "Disciplina", "DOB"] + A.COLONNE_ID
@@ -315,13 +505,16 @@ def main():
     A.log(f"Pagine in Athletes: {len(righe)}\n\nATLETI NEI DATABASE DEGLI AGENTI")
 
     # 2. Gli agenti. Se uno non si legge ci si ferma: le tabelle sarebbero incomplete
-    atleti, saltati = leggi_agenti(agenti)
+    atleti, squadre, saltati = leggi_agenti(agenti)
     if saltati:
         A.log(f"FERMATO: agenti non letti: {', '.join(saltati)}. In Notion non è stato scritto nulla.")
         return 1
 
     # 3. Chi è chi, e quali pagine sono nuove o cambiate
     pagine, dubbi = collega(atleti, righe)
+    nazionali = collega_squadre(squadre, righe, set(pagine) | set(dubbi))
+    pagine.update(nazionali)
+    A.log(f"\nPagine di squadre nazionali riconosciute: {len(nazionali)}")
     tabelle = {p: righe_della_pagina(xx) for p, xx in pagine.items()}
     per_pagina = {r["_page"]: r for r in righe}
     cache = carica_cache()
@@ -353,7 +546,7 @@ def main():
         for p, xx in sorted(pagine.items(), key=lambda v: (per_pagina[v[0]]["Sport"] or "", per_pagina[v[0]]["Cognome e Nome"])):
             r = per_pagina[p]
             w.writerow([r["Cognome e Nome"], " + ".join(x["nome"] for x in xx), r["Sport"], r["NOC"] or "", " + ".join(x["come"] for x in xx),
-                        "sì" if all(r["_k"] in x["chiavi"] for x in xx) else "NO", len(tabelle[p]), f"https://app.notion.com/p/{p.replace('-', '')}"])
+                        "squadra" if p in nazionali else "sì" if all(A.chiave_nome(senza_titoli(r["Cognome e Nome"])) in x["chiavi"] for x in xx) else "NO", len(tabelle[p]), f"https://app.notion.com/p/{p.replace('-', '')}"])
     esempi = sorted(tabelle, key=lambda p: (A.codice_noc(per_pagina[p]["NOC"]) != "ITA", -len(tabelle[p])))[:40]
     with open(CARTELLA / "risultati_athletes_esempio.txt", "w", encoding="utf-8") as f:
         for p in esempi:

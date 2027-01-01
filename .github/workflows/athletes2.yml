@@ -1,4 +1,5 @@
-# Workflow "Athletes 2" - versione 6 (28/12/2026): Canoe Sprint tra gli sport (BMX Freestyle è dentro Cycling);
+# Workflow "Athletes 2" - versione 7 (01/01/2027): Skateboarding tra gli sport (il ciclismo su strada è dentro Cycling).
+# Dalla 6: Canoe Sprint tra gli sport (BMX Freestyle è dentro Cycling);
 #   risultati nelle pagine degli atleti (athletes2.py 0.9): campi «risultati» e «ricontrolla», memoria delle tabelle
 #   già scritte (actions/cache) e file di esempio tra gli Artifacts. Diving dalla 5, Gym dalla 4, Rowing dalla 3.
 # Posizione: repo map-q-la28, .github/workflows/athletes2.yml
@@ -20,7 +21,7 @@ on:
         type: choice
         default: "tutti"
         options: ["tutti", "Archery", "Badminton", "Beachvolley", "Boxing", "Canoe Slalom", "Canoe Sprint", "Cycling", "Cycling Track", "Diving",
-                  "Equestrian", "Fencing", "Gym Artistic", "Gym Rhythmic", "Judo", "Modern Pentathlon", "Rowing", "Rowing Coastal", "Sailing", "Shooting", "Sport Climbing", "Squash",
+                  "Equestrian", "Fencing", "Gym Artistic", "Gym Rhythmic", "Judo", "Modern Pentathlon", "Rowing", "Rowing Coastal", "Sailing", "Shooting", "Skateboarding", "Sport Climbing", "Squash",
                   "Surfing", "Table Tennis", "Taekwondo", "Tennis", "Trampoline", "Triathlon", "Weightlifting", "Wrestling"]
       risultati:
         description: "Scrivi anche la tabella dei risultati nelle pagine degli atleti"
@@ -82,3 +83,4 @@ jobs:
             athletes2_elo_mancanti.csv
             athletes2_risultati_esempio.txt
           if-no-files-found: ignore
+

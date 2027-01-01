@@ -1,4 +1,4 @@
-# Workflow "Risultati in Athletes" - versione 1 (01/01/2027)
+# Workflow "Risultati in Athletes" - versione 2 (01/01/2027): Skateboarding tra gli sport
 # Posizione: repo map-q-la28, .github/workflows/risultati-athletes.yml
 # Copia nelle pagine di Athletes la tabella dei risultati degli agenti (risultati_athletes.py 0.1).
 # Parte: 1) da solo, appena finisce «Athletes 2» (ogni giorno in tarda mattinata);
@@ -24,7 +24,7 @@ on:
         type: choice
         default: "tutti"
         options: ["tutti", "Archery", "Badminton", "Beachvolley", "Boxing", "Canoe Slalom", "Canoe Sprint", "Cycling", "Cycling Track", "Diving",
-                  "Equestrian", "Fencing", "Gym Artistic", "Gym Rhythmic", "Judo", "Modern Pentathlon", "Rowing", "Rowing Coastal", "Sailing", "Shooting", "Sport Climbing", "Squash",
+                  "Equestrian", "Fencing", "Gym Artistic", "Gym Rhythmic", "Judo", "Modern Pentathlon", "Rowing", "Rowing Coastal", "Sailing", "Shooting", "Skateboarding", "Sport Climbing", "Squash",
                   "Surfing", "Table Tennis", "Taekwondo", "Tennis", "Trampoline", "Triathlon", "Weightlifting", "Wrestling"]
       massimo:
         description: "Quante pagine scrivere al massimo (0 = tutte; per la prima prova vera: 5)"

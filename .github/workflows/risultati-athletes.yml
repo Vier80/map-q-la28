@@ -1,0 +1,88 @@
+# Workflow "Risultati in Athletes" - versione 1 (01/01/2027)
+# Posizione: repo map-q-la28, .github/workflows/risultati-athletes.yml
+# Copia nelle pagine di Athletes la tabella dei risultati degli agenti (risultati_athletes.py 0.1).
+# Parte: 1) da solo, appena finisce «Athletes 2» (ogni giorno in tarda mattinata);
+#        2) da solo, ogni sera, per gli atleti creati a mano durante la giornata;
+#        3) a mano: Actions -> Risultati in Athletes -> Run workflow.
+# I lanci automatici non scrivono nulla finché non c'è stato un primo lancio vero a mano.
+name: Risultati in Athletes
+
+on:
+  workflow_run:
+    workflows: ["Athletes 2"]
+    types: [completed]
+  schedule:
+    - cron: "17 19 * * *"      # ogni giorno alle 19:17 UTC = 20:17 in Italia (21:17 con l'ora legale)
+  workflow_dispatch:
+    inputs:
+      solo_prova:
+        description: "Solo prova: prepara il rapporto, senza scrivere in Notion"
+        type: boolean
+        default: true
+      sport:
+        description: "Sport"
+        type: choice
+        default: "tutti"
+        options: ["tutti", "Archery", "Badminton", "Beachvolley", "Boxing", "Canoe Slalom", "Canoe Sprint", "Cycling", "Cycling Track", "Diving",
+                  "Equestrian", "Fencing", "Gym Artistic", "Gym Rhythmic", "Judo", "Modern Pentathlon", "Rowing", "Rowing Coastal", "Sailing", "Shooting", "Sport Climbing", "Squash",
+                  "Surfing", "Table Tennis", "Taekwondo", "Tennis", "Trampoline", "Triathlon", "Weightlifting", "Wrestling"]
+      massimo:
+        description: "Quante pagine scrivere al massimo (0 = tutte; per la prima prova vera: 5)"
+        type: string
+        default: "0"
+      ricontrolla:
+        description: "Ricontrolla tutte le pagine e permetti di accorciare le tabelle (molto più lento)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+# stesso gruppo di «Athletes 2»: i due workflow si aspettano, perché usano la stessa connessione a Notion
+concurrency:
+  group: athletes2
+  cancel-in-progress: false
+
+jobs:
+  scrivi:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      # memoria delle tabelle già scritte: le pagine che non cambiano non si rileggono
+      - name: Recupera la memoria
+        uses: actions/cache/restore@v4
+        with:
+          path: risultati_athletes_cache.json
+          key: risultati-athletes-${{ github.run_id }}
+          restore-keys: risultati-athletes-
+      - name: Prepara le tabelle (e, se non è una prova, le scrive in Athletes)
+        env:
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+          # nei lanci automatici i campi qui sopra non esistono: scrive, per tutti gli sport
+          DRY_RUN: ${{ github.event_name != 'workflow_dispatch' && 'false' || inputs.solo_prova }}
+          AUTOMATICO: ${{ github.event_name != 'workflow_dispatch' }}
+          SPORT: ${{ inputs.sport || 'tutti' }}
+          MASSIMO: ${{ inputs.massimo || '0' }}
+          RICONTROLLA: ${{ inputs.ricontrolla || 'false' }}
+        run: python -u risultati_athletes.py
+      - name: Salva la memoria
+        if: always() && hashFiles('risultati_athletes_cache.json') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: risultati_athletes_cache.json
+          key: risultati-athletes-${{ github.run_id }}
+      - name: Conserva rapporto ed elenchi (Artifacts)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: risultati-athletes
+          path: |
+            rapporto_risultati_athletes.txt
+            risultati_athletes_senza.csv
+            risultati_athletes_abbinati.csv
+            risultati_athletes_esempio.txt
+          if-no-files-found: ignore

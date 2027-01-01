@@ -1,15 +1,24 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Athletes 2 · carica gli atleti dai risultati degli agenti – repo map-q-la28       versione 0.9.1 (28/12/2026)
+"""Athletes 2 · carica gli atleti dai risultati degli agenti – repo map-q-la28       versione 0.10 (01/01/2027)
 
 CHE COSA FA
-  1. Legge i 25 database dei risultati («Agente Judo», «Agente Vela», ...) e ricava l'elenco degli atleti:
+  1. Legge i 31 database dei risultati («Agente Judo», «Agente Vela», ...) e ricava l'elenco degli atleti:
      nome, NOC, sport, discipline disputate, codice della federazione.
   2. Legge Athletes (SOLO LETTURA) e copia due cose: la data di nascita (DOB) e tutti gli ELO.
      Nome, NOC, Disciplina e codici di Athletes servono solo a riconoscere la riga giusta.
   3. SOLO nel lancio vero (DRY_RUN=false) scrive in «Athletes 2»: crea gli atleti che mancano e, in quelli
      che ci sono già, completa le celle vuote, aggiunge le discipline nuove e aggiorna ELO e vittorie.
      Non cancella mai nulla.
+
+NOVITÀ DELLA 0.10
+  - Skateboarding (scheda 92, db «Agente Skateboarding»): `Sport` = `Skateboarding`, `Disciplina` = «Men's / Women's Park»
+    o «Street». Vittoria = `Posizione` 1. Si copia `ELO Skate`. I PDF scrivono lo stesso skater in modi diversi: i nomi
+    si uniscono con le regole già decise per l'ELO (funzione riconosci_persone di elo_skateboarding.py).
+  - Ciclismo su strada (scheda 85, db «Agente Cycling Road»): `Sport` = `Cycling` (come BMX e MTB: una riga sola per chi fa
+    più specialità), `Disciplina` = «Men's / Women's Road Race» o «Time Trial». Le classifiche finali delle corse a tappe
+    (`General Classification`) non sono olimpiche: disciplina con 🔴. Nelle tappe a cronometro il nome della gara porta la
+    tappa («Tour de France 2026 (FRA) · Stage 16»). Vittoria = `Posizione` 1: gare, tappe e classifiche finali.
 
 NOVITÀ DELLA 0.9.1 (dopo l'esempio della «Solo prova»)
   - Equitazione: nelle classifiche parziali dei campionati il 1° non ha la medaglia («1° (classifica parziale)»).
@@ -393,6 +402,27 @@ def con_genere(testo):
     return lambda r: f"{G[r['Gender']]} {testo}" if r.get("Gender") in G else None
 
 
+def unisci_skater(atleti):
+    """Skateboard: nessun codice atleta e nomi scritti in modi diversi («LAVALLEE Gabi» / «LAVALLEE Gabriel»).
+    Usa le stesse unioni dell'ELO (scheda 92 §10.3): automatiche, più l'elenco STESSA_PERSONA."""
+    import elo_skateboarding as E                      # si usano solo le funzioni sui nomi: non legge e non scrive nulla
+    voci = [{"gender": x["genere"], "noc": x["noc"], "nome": x["nome"]} for x in atleti.values()]
+    persone, _, _ = E.riconosci_persone(voci)
+    gruppi = defaultdict(list)
+    for chiave, x in atleti.items():
+        gruppi[persone[x["genere"], x["noc"], E.parole_nome(x["nome"])]].append(chiave)
+    for membri in (m for m in gruppi.values() if len(m) > 1):
+        membri.sort(key=lambda c: atleti[c]["ultimo"])
+        x = atleti[membri[-1]]                         # vale il nome usato nella gara più recente
+        for c in membri[:-1]:
+            y = atleti.pop(c)
+            for campo in ("disc", "chiavi", "nocs", "ids"):
+                x[campo] |= y[campo]                   # «chiavi» tiene tutte le scritture: servono a trovare la pagina
+            x["vittorie"].update(y["vittorie"])
+            unisci_risultati(x, y)
+    return atleti
+
+
 # Per ogni agente:
 #   sport    valore di Sport in Athletes                    ds       data source del db dei risultati
 #   chi      (colonna nome, NOC, codice, componenti)        id       colonna di Athletes 2 per il codice (o None)
@@ -400,6 +430,7 @@ def con_genere(testo):
 #   tieni    righe da usare                                 nomecog  True se la fonte scrive «Nome Cognome»
 #   vince    funzione riga -> lato vincitore del torneo (1, 2, oppure 0 se la riga non assegna la vittoria)
 #   torneo   colonna con il nome del torneo (di norma Torneo)   gara  nome della gara, se non basta la disciplina
+#   dopo     funzione che riunisce gli atleti con regole proprie dello sport (dalla 0.10)
 #   varianti True = riunisce le scritture diverse della stessa persona
 #   id_membri colonna con i codici dei componenti           coppia   righe che contengono una coppia
 #   esito    funzione riga -> pezzo del risultato della gara (dalla 0.9, vedi e_pos, e_inc...)
@@ -434,6 +465,13 @@ AGENTI = [
          disc=lambda r: f"{G.get(r['Gender'], '?')} {r['Specialità']}",
          squadra=lambda r: r["Specialità"] in ("Team Sprint", "Team Pursuit", "Madison"),
          coppia=lambda r: r["Specialità"] == "Madison"),
+    dict(nome="Cycling Road", esito=e_pos(), facolt=["Stato"], sport="Cycling", ds="439f48c9-aad9-81be-b15c-000b007ff069", id=None, vince=primo(),
+         chi=[("Corridore", "NOC", "ID UCI", None)], altre=["Specialità", "Tappa", "Posizione"],
+         gara=lambda r: r["Tappa"] or "",                                 # «Stage 5», «Prologue»; vuota per gare e classifiche
+         disc=lambda r: f"{G.get(r['Gender'], '?')} {r['Specialità']}"),
+    dict(nome="Skateboarding", esito=e_pos(), facolt=["Stato"], sport="Skateboarding", ds="443f48c9-aad9-8107-99fa-000b7623fb45", id=None, vince=primo(),
+         chi=[("Skater", "NOC", None, None)], altre=["Specialità", "Posizione"], dopo=unisci_skater,
+         disc=lambda r: f"{G.get(r['Gender'], '?')} {r['Specialità']}"),
     dict(nome="Equestrian", esito=esito_equestre, facolt=["Stato"], sport="Equestrian", ds="42ff48c9-aad9-8117-9df7-000be12ea38b", id="ID FEI", vince=vince_equestre, gara=prova_equestre,
          chi=[("Cavaliere", "NOC", "ID FEI", None)], altre=["Disciplina", "Tipo", "Posizione", "Prova"],
          tieni=lambda r: r["Tipo"] != "Squadra", disc=lambda r: f"{r['Disciplina']} Individual",
@@ -514,7 +552,8 @@ COLONNE_ELO = ["ELO", "ELO ATP", "ELO Arc", "ELO Bad", "ELO Boulder", "ELO Box",
                "ELO Gym AA", "ELO Gym FX", "ELO Gym PH", "ELO Gym SR", "ELO Gym VT", "ELO Gym PB", "ELO Gym HB",
                "ELO Gym UB", "ELO Gym BB", "ELO Pent",
                "ELO Div",                                                  # dalla 0.7: tuffi (scheda 89)
-               "ELO BMX Free"]                                             # dalla 0.8: BMX Freestyle (scheda 95)
+               "ELO BMX Free",                                             # dalla 0.8: BMX Freestyle (scheda 95)
+               "ELO Skate"]                                                # dalla 0.10: skateboarding (scheda 92)
 WINS, N_WINS = "Wins 🔥", "Wins 🔢"      # in Athletes 2: testo e numero
 RIUNITI_PER_CODICE = []                   # taekwondo: scritture diverse con lo stesso codice, unite (0.7.1)
 VITTORIE_IN_MENO = []                     # atleti che in questo lancio avrebbero meno vittorie di quelle già scritte
@@ -1020,6 +1059,8 @@ def raccogli(a, righe):
             unisci_risultati(atleti[con_gen[0]], solo_miste)
     if a["id"] and not usa_codice:
         atleti = unisci_per_codice(atleti)
+    if a.get("dopo"):
+        atleti = a["dopo"](atleti)
     return unisci_varianti(atleti) if a.get("varianti") else atleti
 
 
@@ -1561,7 +1602,7 @@ def main():
     agenti = [a for a in AGENTI if a["sport"] in sport_scelti]
     if not agenti:
         sys.exit(f"ERRORE: sport sconosciuto: {scelto}")
-    log(f"ATHLETES 2 · versione 0.9.1 · sport: {scelto} · " + ("SOLO PROVA (non scrivo)" if prova else "LANCIO VERO"))
+    log(f"ATHLETES 2 · versione 0.10 · sport: {scelto} · " + ("SOLO PROVA (non scrivo)" if prova else "LANCIO VERO"))
 
     tipi = {c: p["type"] for c, p in chiama("GET", f"data_sources/{DS_ATHLETES2}")["properties"].items()}
     if (tipi.get(WINS), tipi.get(N_WINS)) != ("rich_text", "number"):

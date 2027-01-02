@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""ELO Beach Volley (scheda 77) – repo map-q-la28                                versione 0.1 (02/01/2027)
+"""ELO Beach Volley (scheda 77) – repo map-q-la28                                versione 0.2 (02/01/2027)
 
 CHE COSA FA
   1. Legge da Notion gli incontri del db «🏐 Agente Beach Volley».
@@ -9,13 +9,13 @@ CHE COSA FA
   4. Cerca ogni coppia in Athletes: abbinati, da creare, incerti. Non crea pagine.
   5. SOLO nel lancio vero (DRY_RUN=false) scrive in Athletes «ELO Beach» e, se è vuoto, «ID VIS».
 
-LE REGOLE (proposte da Claude il 02/01/2027 e provate sui dati veri, da confermare)
+LE REGOLE (proposte da Claude, provate sui dati veri, confermate da Gualtiero il 02/01/2027)
   - Probabilità attesa: E = 1 / (1 + 10^((ELO avversario - ELO mio) / 400)). Partenza 1500.
   - Dopo ogni incontro: ELO nuovo = ELO vecchio + K x peso del torneo x (risultato - probabilità attesa).
   - K = 48, x 1,5 nei primi 8 incontri. Nessun margine di vittoria.
   - ELO della COPPIA (in Athletes c'è una pagina per coppia). Una coppia nuova parte dalla media dell'ultimo ELO dei
     suoi due giocatori (1500 per chi non ne ha), avvicinata a 1500 del 20% come nella vela.
-  - Pesi: Olimpiadi 1,50 · Mondiali 1,30 · Finals 1,20 · Elite16 1,00 · World Series 1,00; qualificazioni x 0,80.
+  - Pesi: Olimpiadi 1,50 · Mondiali 1,30 · Finals 1,20 · World Series 1,10 · Elite16 1,00; qualificazioni x 0,80.
   - Forfait e infortuni contano solo se è finito almeno un set.
   - Inattività: 6 mesi senza effetto, poi il rating si avvicina a 1500 del 2% al mese.
   - ELO mostrato da 10 incontri in 3 tornei («provvisorio»), «stabile» da 20 incontri.
@@ -53,7 +53,7 @@ LIMITE_NOTION = 10000                  # una ricerca dell'API Notion dà al mass
 DS_ATHLETES = "2c5f48c9-aad9-801b-b4b0-000b7bb9d214"
 
 # ====================================================================== DATABASE E COLONNE (nomi ESATTI)
-NOME, VERSIONE = "ELO BEACH VOLLEY", "0.1"
+NOME, VERSIONE = "ELO BEACH VOLLEY", "0.2"
 NOME_DB = "🏐 Agente Beach Volley"
 DS_RISULTATI = "436f48c9-aad9-814f-be91-000beaf74974"
 MINIMO_RIGHE = 2503                    # righe presenti il 02/01/2027: leggerne meno vuol dire che Notion ne nasconde
@@ -75,7 +75,7 @@ MESI_SENZA_EFFETTO = 6
 CALO_MENSILE = 0.02
 SOGLIA_MOSTRA, MIN_TORNEI, SOGLIA_STABILE = 10, 3, 20
 DATA_VERIFICA = "2026-03-01"           # da qui si misurano le previsioni; i mesi prima servono ad assestare i rating
-PESI = {"Giochi Olimpici": 1.50, "Campionati del Mondo": 1.30, "Finals": 1.20, "Elite16": 1.00, "World Series": 1.00}
+PESI = {"Giochi Olimpici": 1.50, "Campionati del Mondo": 1.30, "Finals": 1.20, "Elite16": 1.00, "World Series": 1.10}
 PESO_QUALIFICAZIONI = 0.80
 SCONTO_COPPIA_NUOVA = 0.20             # una coppia nuova parte un po' più vicina a 1500 dei suoi giocatori
 # ordine dei turni nello stesso giorno: conta l'inizio del nome («Girone A», «Girone B»...)

@@ -1,4 +1,4 @@
-# ponte_eventi.csv · versione 0.40 (31/12/2026) · tabella «torneo dell'agente -> tuo Evento -> database»
+# ponte_eventi.csv · versione 0.41 (1/1/2027) · tabella «torneo dell'agente -> tuo Evento -> database»
 # Una riga per torneo. L'Evento va scritto IDENTICO all'opzione di Notion: le formule cercano simboli come 🌐 e 🇪🇺.
 # Un torneo che non è qui non viene preparato: compare nel rapporto. Con evento e db = - il torneo è escluso per scelta.
 # Quinta colonna facoltativa: «confronta» = il torneo si confronta soltanto, senza aggiungere righe.
@@ -801,3 +801,198 @@ Squash;Silicon Valley Open 2026 presented by Oracle NetSuite;-;-
 Squash;US Open Squash Championships 2026 powered by Comcast Business;2026🟠USOpen;B
 Squash;China Squash Open 2026;-;-
 Squash;Milwaukee Hong Kong Squash Open 2026;2026🇭🇰Platinum;B
+# ---- STAGIONE 2027: nomi previsti dal 2026 (1/1/2027). Gli altri tornei si aggiungono quando compaiono come TORNEI NUOVI.
+Badminton;PETRONAS Malaysia Open 2027;27Malaysia Open 1000;B
+Badminton;YONEX-SUNRISE India Open 2027;27India Open 750;B
+Badminton;All England Open Badminton Championships 2027;2027🏴󠁧󠁢󠁥󠁮󠁧󠁿Open;A
+Badminton;KFF Singapore Badminton Open 2027;27Singapore Open 750;B
+Badminton;POLYTRON Indonesia Open 2027;27INA Open 1000;B
+Badminton;DAIHATSU Japan Open 2027;27JapanOpen750;B
+Badminton;VICTOR China Open 2027;27CHNOpen1000;B
+Badminton;BWF World Championships 2027;2027🌐BWF;A
+Badminton;LI-NING China Masters 2027;27CHNMasters750;B
+Badminton;VICTOR Denmark Open 2027;27DENSuper750;B
+Badminton;YONEX French Open 2027;27FrenchOpen;B
+Badminton;HSBC BWF World Tour Finals 2027;2027🏸BWF;A
+Shooting;Coppa del Mondo Tangier 2027;27WCTangeri;B
+Shooting;Coppa del Mondo Granada 2027;27WCGranada;B
+Shooting;Coppa del Mondo Almaty 2027;27WCAlmaty;B
+Shooting;Coppa del Mondo Munich 2027;27WCMonaco;B
+Shooting;Coppa del Mondo Lonato 2027;27WCLonato;B
+Shooting;Coppa del Mondo Hangzhou 2027;27WCHangzhou;B
+Surfing;Rip Curl Pro Bells Beach 2027;27BellsBeach🌊#1;B
+Surfing;Western Australia Margaret River Pro 2027;27RiverPro🌊#2;B
+Surfing;Bonsoy Gold Coast Pro 2027;27GoldCoast🌊#3;B
+Surfing;Corona Cero New Zealand Pro 2027;27Corona🌊#4;B
+Surfing;Surf City El Salvador Pro 2027;27SurfCity#5;B
+Surfing;VIVO Rio Pro 2027;27RioPro#6;B
+Surfing;Outerknown Tahiti Pro 2027;27Tahiti#7;B
+Surfing;Fiji Pro 2027;27Fiji#8;B
+Surfing;Lexus Trestles Pro 2027;27Trestles#9;B
+Surfing;MEO Rip Curl Pro Portugal 2027;27RipCurl#10;B
+Surfing;Philippines Pro 2027;27PhiPRO#11;B
+Surfing;Lexus Pipe Masters 2027;27Masters#12;B
+Surfing;ISA World Surfing Games 2027;2027ISAGames;A
+Equestrian;The Dutch Masters 2027 - Rolex Grand Prix;2027👑DutchMasters;A
+Equestrian;Kentucky Three-Day Event 2027;2027Kentucky⑶;A
+Equestrian;Badminton Horse Trials 2027;2027BadHorseTrials;A
+Equestrian;Longines Luhmühlen Horse Trials 2027;2027Luhmühlen;A
+Equestrian;Burghley Horse Trials 2027;2027Burghley;A
+Equestrian;Spruce Meadows Masters 2027 - CPKC International;2027SpruceMeadows;A
+Equestrian;Les 5 Etoiles de Pau 2027;2027Pau;A
+Equestrian;CHI Geneva 2027 - Rolex Grand Prix;2027Ginevra👑;A
+Boxing;Campionati asiatici 2027;2027🥊Asian;A
+Boxing;Campionati panamericani 2027;2027🥊PanAm;A
+Boxing;World Boxing Cup Finals 2027;27WorldCup#🥊Finals;B
+Wrestling;Zagreb Open · 2027;🤼2027 Zagreb Open;B
+Wrestling;Muhamet Malo · 2027;🤼2027MuhametMalo;B
+Wrestling;Senior Asian Championships · 2027;2027🤼Asian;A
+Wrestling;Senior European Championships · 2027;2027🤼🇪🇺;A
+Wrestling;Senior Pan-American Championships · 2027;2027🤼PanAm;A
+Wrestling;Ulaanbaatar Open · 2027;🤼2027UlaaOpen;B
+Wrestling;Polyák Imre Varga János & Kozma István Memorial · 2027;🤼2027Imre;B
+Wrestling;Senior World Championships · 2027;2027🌐Wrestling;A
+Tennis Tavolo;WTT Star Contender Muscat 2027;27WTTStarContMuscat;B
+Tennis Tavolo;WTT Champions Doha 2027;27WTT Champions-Doha;B
+Tennis Tavolo;WTT Champions Yokohama 2027;27WTT Champions-JPN;B
+Tennis Tavolo;WTT Contender Skopje 2027;27WTT Contender Skopje;B
+Tennis Tavolo;WTT Contender Taiyuan 2027;27WTT Contender Taiyuan;B
+Tennis Tavolo;WTT Contender Zagreb 2027;27WTT Contender Zagabria;B
+Tennis Tavolo;WTT Star Contender Ljubljana 2027;27WTT Star Contender Lubjana;B
+Tennis Tavolo;WTT Star Contender São José dos Campos 2027;27WTT Star Contender SaoJose;B
+Tennis Tavolo;WTT Star Contender Chennai 2027;27WTT Star Contender-Chennai;B
+Tennis Tavolo;WTT Star Contender Doha 2027;27WTT Star Contender-Doha;B
+Tennis Tavolo;WTT Contender Muscat 2027;27WTT Contender-Muscat;B
+Tennis Tavolo;WTT Champions Macao 2027;27WTTChampionsMacao;B
+Tennis Tavolo;WTT Champions Frankfurt 2027;27WTTChampions🇩🇪;B
+Tennis Tavolo;WTT Champions Montpellier 2027;27WTTChampions🇫🇷;B
+Tennis Tavolo;ITTF Men’s & Women’s World Cup Macao 2027;2027ITTF🏆;A
+Tennis Tavolo;WTT Champions Chongqing 2027;2027🇨🇳Champions;A
+Tennis Tavolo;China Smash 2027;2027🇨🇳Smash;A
+Tennis Tavolo;Singapore Smash 2027;2027🇸🇬Smash;A
+Tennis Tavolo;United States Smash 2027;2027🇺🇸Smash;A
+Tennis Tavolo;Europe Smash - Sweden 2027;2027💶Smash;A
+Tennis Tavolo;WTT Finals Hong Kong 2027;2027🏓WTT;A
+Vela;2027 Europei 470 (Vilamoura);2027🇪🇺470;A
+Vela;2027 Europei 49er  49er FX e Nacra 17 (Eckernförde);2027🇪🇺49er/FX/Nacra;A
+Vela;2027 Europei Formula Kite (Akyaka);2027🇪🇺Kite;A
+Vela;2027 Europei ILCA (Kaštela);2027🇪🇺ILCA;A
+Vela;2027 Europei iQFOiL (Portimão);2027🇪🇺iQFOIL;A
+Vela;2027 Long Beach Olympic Classes Regatta (SGS5);2027LBRegatta;B
+Vela;2027 Los Angeles OCR – 49er  49er FX e Nacra 17 (SGS5);2027SanPedro;B
+Vela;2027 Los Angeles OCR – ILCA e 470 (SGS5);2027SanPedro;B
+Vela;2027 Mondiali 470 (Enoshima);2027🌐470;A
+Vela;2027 Mondiali 49er  49er FX e Nacra 17 (Quiberon);2027🌐49er/FX/Nacra;A
+Vela;2027 Mondiali Formula Kite (Viana do Castelo);2027🌐Kite;A
+Vela;2027 Mondiali ILCA 6 femminili (Dún Laoghaire);2027🌐ILCA;A
+Vela;2027 Mondiali ILCA 7 (Dún Laoghaire);2027🌐ILCA;A
+Vela;2027 Mondiali iQFOiL (Weymouth);2027🌐iQFOIL;A
+Vela;2027 Semaine Olympique Française (SGS2);2027Semaine⚓️OLY;B
+Vela;2027 Trofeo Princesa Sofía (SGS1);2027Trofeo👸🏻;B
+Vela;2027 iQFOiL International Games Cádiz;2027⛵︎Games#2;B
+Vela;2027 iQFOiL International Games Lanzarote;2027⛵︎Games#1;B
+Vela;2027 Dutch Water Week (SGS3);2027DutchWaterWeek;B
+Vela;2027 Kieler Woche (SGS4);2027KielerWoche;B
+Vela;2027 Sardinia Kiteboard Grand Slam (Quartu Sant'Elena);2027SardiniaKite;B
+Archery;European Outdoor Championships 2027;2027🇪🇺Archery;A
+Sport Climbing;World Climbing Series Bern 2027;2027🧗Berna;B
+Sport Climbing;World Climbing Series Keqiao 2027;2027🧗Keqiao;B
+Sport Climbing;World Climbing Series Comunidad de Madrid 2027;2027🧗Madrid;B
+Sport Climbing;World Climbing Series Wujiang 2027;2027🧗Wujiang;B
+Sport Climbing;World Climbing Series Innsbruck 2027;2027🧗Innsbruck;B
+Sport Climbing;World Climbing Series Prague 2027;2027🧗Praga;B
+Sport Climbing;World Climbing Series Chamonix 2027;2027🧗Chamonix;B
+Sport Climbing;World Climbing Series Krakow 2027;2027🧗Krakow;B
+Sport Climbing;World Climbing Series Chongqing 2027;2027🧗Chongqing;B
+Sport Climbing;World Climbing Series Guiyang 2027;2027🧗Guiyang;B
+Sport Climbing;World Climbing Series Koper 2027;2027🧗Koper;B
+Sport Climbing;World Climbing Series Salt Lake City 2027;2027🧗‍♀️SLCity;B
+Sport Climbing;World Climbing Series Santiago 2027;2027🧗‍♀️Santiago;B
+Sport Climbing;World Climbing Europe Championship Barcelona 2027;2027🇪🇺Boulder;A
+Sport Climbing;World Climbing Europe Championship Laval 2027;2027🇪🇺Climbing;A
+Judo;Paris Grand Slam 2027;27GS# Parigi;B
+Judo;OTP Group Tashkent Grand Slam 2027;27GS#Tashkent;B
+Judo;Tbilisi Grand Slam 2027;27GS#Tbilisi;B
+Judo;Dushanbe Grand Slam 2027;27GS#Tajikistan;B
+Judo;Qazaqstan Barysy Grand Slam 2027;27GS#Kazakhstan;B
+Judo;Ulaanbaatar Grand Slam 2027;27GS#Mongolia;B
+Judo;Ecole Mont-Olivet Lausanne Grand Slam 2027 - Switzerland;27GS#Losanna;B
+Judo;Hungary Grand Slam 2027;27GS#Budapest;B
+Judo;Abu Dhabi Grand Slam 2027;27GS#AbuDhabi;B
+Judo;Tokyo Grand Slam 2027;27GS#Tokyo;B
+Judo;European Senior Championships 2027 Individuals;2027🇪🇺Judo;A
+Judo;African Senior Championships 2027 Individuals;2027🥋AFR;A
+Judo;Asian Senior Championships 2027 Individuals;2027🥋Asian;A
+Judo;Panamerican Senior Championships 2027 Individuals;2027🥋Pan-Am;A
+Taekwondo;2027 European Senior Championships;2027🇪🇺TAE;A
+Taekwondo;Pan American Taekwondo Championship 2027;2027🙅🏼PanAm;A
+Taekwondo;Belgian Open 2027;2027BELOpen;B
+Taekwondo;Bulgaria Open 2027;2027BULOpen;B
+Taekwondo;Dutch Open 2027;2027DutchOpen;B
+Taekwondo;Spanish Open 2027;2027🇪🇸Open;B
+Tennis ATP;Australian Open 2027;🎾2027 Australian Open;A
+Tennis ATP;Indian Wells 2027;2027IndianWells;B
+Tennis ATP;Miami 2027;2027MiamiOpen;B
+Tennis ATP;Roland Garros 2027;2027Roland Garros;A
+Tennis ATP;Wimbledon 2027;2027Wimbledon🌱;A
+Tennis ATP;Canada 2027;2027Can🇨🇦Open;B
+Tennis ATP;Cincinnati 2027;2027CincinnatiOpen;B
+Tennis ATP;US Open 2027;2027🎾US Open;A
+Tennis WTA;Australian Open 2027;🎾2027 Australian Open;A
+Tennis WTA;Indian Wells 2027;2027IndianWells;B
+Tennis WTA;Miami 2027;2027MiamiOpen;B
+Tennis WTA;Roland Garros 2027;2027Roland Garros;A
+Tennis WTA;Wimbledon 2027;2027Wimbledon🌱;A
+Tennis WTA;Toronto 2027;2027Can🇨🇦Open;B
+Tennis WTA;Cincinnati 2027;2027CincinnatiOpen;B
+Tennis WTA;US Open 2027;2027🎾US Open;A
+Triathlon;2027 World Triathlon Championship Series Quiberon (FRA) · Staffetta mista;20273️⃣QuiberonSP;B
+Triathlon;2027 World Triathlon Mixed Relay Championships Hamburg (GER) · Staffetta mista;2027🌐WTCS;A
+Triathlon;2027 World Triathlon Championship Series Abu Dhabi (UAE) · Staffetta mista;2027🌐WTSeries;A
+Canoe Slalom;2027 ICF CANOE SLALOM WORLD CUP TACEN;2027Lubiana🛶;B
+Canoe Slalom;2027 ICF CANOE SLALOM WORLD CUP PRAGUE;2027Praga🛶;B
+Canoe Slalom;2027 ICF CANOE SLALOM WORLD CUP AUGSBURG;2027AUG🛶;B
+Canoe Slalom;2027 ICF CANOE SLALOM WORLD CHAMPIONSHIPS;2027🌐ICF Slalom;A
+Canoe Slalom;2027 CANOE SLALOM WORLD CUP VAIRES-SUR-MARNE;2027surMarne;B
+Canoe Slalom;2027 CANOE SLALOM WORLD CUP FINAL LA SEU;2027FINAL🛶;B
+Canoe Slalom;2027 CANOE SLALOM EUROPEAN CHAMPIONSHIPS;2027🇪🇺Slalom;A
+Beach Volley;BPT Elite João Pessoa · 2027;2027⛱️E16-Pessoa;B
+Beach Volley;BPT Elite Saquarema · 2027;2027⛱️E16-SAQ;B
+Beach Volley;BPT Elite Brasilia · 2027;2027⛱️E16-Bra;B
+Beach Volley;BPT Elite Ostrava · 2027;2027⛱️E16-CZE;B
+Beach Volley;BPT Elite Gstaad · 2027;2027🏖️E16-SUI;B
+Beach Volley;BPT Elite Rio de Janeiro · 2027;2027⛱️E16-Rio;B
+Beach Volley;BPT Elite16 Hamburg · 2027;2027⛱️E16-Ham;B
+Beach Volley;BPT Elite16 Montreal · 2027;2027🏖️E16-CAN;B
+Beach Volley;BPT Elite Montreal · 2027;2027🏖️E16-CAN;B
+Beach Volley;Beach Elite Itapema · 2027;2027⛱️E16-Itapema;B
+Cycling Road;Strade Bianche 2027 (ITA);27StradeBianche;B
+Cycling Road;Strade Bianche Donne 2027 (ITA);27StradeBianche;B
+Cycling Road;Trofeo Alfredo Binda - Comune di Cittiglio 2027 (ITA);2027Binda;B
+Cycling Road;Milano-Sanremo 2027 (ITA);2027MI-SMR;A
+Cycling Road;Milano-Sanremo Donne 2027 (ITA);2027MI-SMR;A
+Cycling Road;Ronde van Vlaanderen 2027 (BEL);2027Fiandre;A
+Cycling Road;Paris-Roubaix Femmes Hauts-de-France 2027 (FRA);2027🇫🇷PAR-ROU;A
+Cycling Road;Paris-Roubaix Hauts-de-France 2027 (FRA);2027🇫🇷PAR-ROU;A
+Cycling Road;Amstel Gold Race 2027 (NED);2027Amstel🍺;A
+Cycling Road;Amstel Gold Race Ladies Edition 2027 (NED);2027Amstel🍺;A
+Cycling Road;La Flèche Wallonne Femmes 2027 (BEL);2027↗Vallone;A
+Cycling Road;La Flèche Wallonne 2027 (BEL);2027↗Vallone;A
+Cycling Road;Liège-Bastogne-Liège Femmes 2027 (BEL);2027Liegi🪈Liegi;A
+Cycling Road;Liège-Bastogne-Liège 2027 (BEL);2027Liegi🪈Liegi;A
+Cycling Road;Tour de Romandie 2027 (SUI) · Prologue;27TDR🇨🇭;B
+Cycling Road;Il Lombardia 2027 (ITA);2027🇮🇹Lombardia;A
+Weightlifting;European Championships 2027;2027🇪🇺EWF;A
+Weightlifting;Pan-American Championships 2027;2027🏋🏻‍♀️PanAm;A
+Weightlifting;2027 IWF World Junior Championships;2027IWF🌏Junior;A
+Weightlifting;Asian Championships 2027;2027🏋🏻‍♀️Asian;A
+Weightlifting;2027 IWF World Championships;2027🌐IWF;A
+Weightlifting;IWF Qualifier I 2027;2027IWF_Q1;A
+Squash;Sprott Tournament of Champions 2027 presented by Crowd Street;2027🗽Platinum;B
+Squash;Windy City Open 2027 Presented by the Walter Family;2027💨CityPlatinum;B
+Squash;El Gouna International Squash Open 2027;2027ElGounaPLA;B
+Squash;CIB Palm Hills PSA World Championships 2026 – 2027;2027🌐Squash;A
+Squash;Quilter Cheviot British Open 2027;2027BritishOpen;B
+Squash;QTerminals Qatar Classic 2027;2027DohaPlatinum;B
+Squash;CIB Egyptian Squash Open 2027;2027🇪🇬Diamond;B
+Squash;US Open Squash Championships 2027 powered by Comcast Business;2027🟠USOpen;B

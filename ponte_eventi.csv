@@ -1,4 +1,4 @@
-# ponte_eventi.csv · versione 0.41 (1/1/2027) · tabella «torneo dell'agente -> tuo Evento -> database»
+# ponte_eventi.csv · versione 0.42 (2/1/2027) · tabella «torneo dell'agente -> tuo Evento -> database»
 # Una riga per torneo. L'Evento va scritto IDENTICO all'opzione di Notion: le formule cercano simboli come 🌐 e 🇪🇺.
 # Un torneo che non è qui non viene preparato: compare nel rapporto. Con evento e db = - il torneo è escluso per scelta.
 # Quinta colonna facoltativa: «confronta» = il torneo si confronta soltanto, senza aggiungere righe.
@@ -996,3 +996,321 @@ Squash;Quilter Cheviot British Open 2027;2027BritishOpen;B
 Squash;QTerminals Qatar Classic 2027;2027DohaPlatinum;B
 Squash;CIB Egyptian Squash Open 2027;2027🇪🇬Diamond;B
 Squash;US Open Squash Championships 2027 powered by Comcast Business;2027🟠USOpen;B
+# ---- 2027, tornei ESCLUSI come nel 2026 (confermato il 2/1/2027)
+Pentathlon;2027 South and Pan American Senior Championships Lima;-;-
+Pentathlon;2027 European Senior Championships İstanbul;-;-
+Trampoline;19th Senior African Championships 2027 - Tshwane (RSA);-;-
+Trampoline;Senior Pan American Championships 2027 - Medellin (COL);-;-
+Trampoline;7th Senior Trampoline Asian Championships 2027 - Hong Kong (HKG);-;-
+Trampoline;South American Senior and Junior Championships 2027 - Belo Horizonte (BRA);-;-
+Badminton;DAIHATSU Indonesia Masters 2027;-;-
+Badminton;Thailand Masters 2027;-;-
+Badminton;YONEX German Open 2027;-;-
+Badminton;YONEX Swiss Open 2027;-;-
+Badminton;Orleans Masters Badminton 2027 presented by VICTOR;-;-
+Badminton;TOYOTA Thailand Open 2027;-;-
+Badminton;PERODUA Malaysia Masters 2027;-;-
+Badminton;SATHIO GROUP Australian Badminton Open 2027;-;-
+Badminton;SANDS CHINA LTD. Macau Open 2027;-;-
+Badminton;YONEX US Open 2027;-;-
+Badminton;YONEX Canada Open 2027;-;-
+Badminton;YONEX Taipei Open 2027;-;-
+Badminton;VICTOR Korea Masters 2027;-;-
+Badminton;CLASH OF CLANS Arctic Open 2027 powered by YONEX;-;-
+Badminton;HYLO Open 2027;-;-
+Badminton;YEOSU VICTOR Korea Open 2027;-;-
+Badminton;Kumamoto Masters Japan 2027;-;-
+Badminton;LI-NING Hong Kong Open 2027;-;-
+Badminton;Syed Modi India International 2027;-;-
+Scherma;Campionati Africani Abidjan 2027 · 06;-;-
+Gym Artistic;FIG World Challenge Cup 2027 - Varna (BUL);-;-
+Gym Artistic;FIG World Challenge Cup 2027 - Tashkent (UZB);-;-
+Gym Artistic;FIG World Challenge Cup 2027 - Koper (SLO);-;-
+Gym Artistic;FIG World Challenge Cup 2027 - Szombathely (HUN);-;-
+Gym Artistic;FIG World Challenge Cup 2027 - Paris (FRA);-;-
+Gym Rhythmic;Tartu Miss Valentine International Tournament 2027 - Tartu (EST);-;-
+Gym Rhythmic;Tartu Grand Prix 2027 - Tartu (EST);-;-
+Gym Rhythmic;Gymnastik International 2027 - Fellbach-Schmiden (GER);-;-
+Gym Rhythmic;"Faliro International Tournamenent ""11th Aphrodite Cup"" 2027 - Palaio Faliro Athens (GRE)";-;-
+Gym Rhythmic;Grand Prix 2027 - Marbella (ESP);-;-
+Gym Rhythmic;37th Internationaux de Thiais 2027 - Thiais (FRA);-;-
+Gym Rhythmic;International Tournament Sofia Cup 2027 - Sofia (BUL);-;-
+Gym Rhythmic;European Cup 2027 Baku - Baku (AZE);-;-
+Gym Rhythmic;VIII Gdynia Rhythmic Stars 2027 - Gdynia (POL);-;-
+Gym Rhythmic;FIG World Challenge Cup 2027 - Portimao (POR);-;-
+Gym Rhythmic;FIG World Challenge Cup 2027 - Beijing (CHN);-;-
+Gym Rhythmic;FIG World Challenge Cup 2027 - Cluj-Napoca (ROU);-;-
+Gym Rhythmic;South American Senior Championships 2027 - Asuncion (PAR);-;-
+Gym Rhythmic;Grand Prix Brno 2027 - Brno (CZE);-;-
+Boxing;Torneo Strandja 2027;-;-
+Boxing;Golden Gong Skopje 2027;-;-
+Boxing;Golden Gong Skopje 2027 (tabellone B);-;-
+Boxing;Papp Cup 2027 (solo finali);-;-
+Boxing;Europei U23 2027;-;-
+Boxing;IBA President Cup Istanbul 2027;-;-
+Tennis Tavolo;WTT Contender Tunis 2027;-;-
+Tennis Tavolo;WTT Contender Lagos 2027;-;-
+Tennis Tavolo;WTT Contender Almaty 2027;-;-
+Tennis Tavolo;WTT Contender Panagyurishte 2027;-;-
+Tennis Tavolo;WTT Contender Istanbul 2027;-;-
+Tennis Tavolo;WTT Star Contender Astana 2027 - President’s Cup;-;-
+Archery;2027 World Archery Oceania Target Championships;-;-
+Archery;Tlaxcala 2027 Pan American Championships;-;-
+Archery;Oran 2027 African Archery Championships;-;-
+Sport Climbing;World Climbing Europe Series Kaunas 2027;-;-
+Sport Climbing;World Climbing Europe Series Liptovský Mikuláš 2027;-;-
+Sport Climbing;World Climbing Europe Series Zakopane 2027;-;-
+Sport Climbing;World Climbing Europe Series Barcelona 2027;-;-
+Sport Climbing;World Climbing Europe Series St. Pölten 2027;-;-
+Sport Climbing;World Climbing Europe Series Žilina 2027;-;-
+Sport Climbing;World Climbing Europe Series Ostermundigen 2027;-;-
+Sport Climbing;World Climbing Europe Series Leipzig 2027;-;-
+Judo;Grand Prix Upper Austria 2027;-;-
+Judo;Qingdao Grand Prix 2027;-;-
+Judo;Lima Grand Prix 2027;-;-
+Judo;Zagreb Grand Prix 2027;-;-
+Judo;Oceania Senior Championships 2027 Individuals;-;-
+Taekwondo;10th El Hassan International Open Taekwondo Championship 2027;-;-
+Taekwondo;2027 African Championships;-;-
+Taekwondo;2027 Austrian Open;-;-
+Taekwondo;2027 Canada Open;-;-
+Taekwondo;2027 China Open International Taekwondo Championships;-;-
+Taekwondo;2027 Chuncheon Korea Open;-;-
+Taekwondo;2027 US Open;-;-
+Taekwondo;23rd Galeb Belgrade Trophy-Serbia Open 2027;-;-
+Taekwondo;30th Zagreb Croatia Open 2027;-;-
+Taekwondo;6th Qatar Open Championships 2027;-;-
+Taekwondo;8th Asian Taekwondo Indonesia Open Championships 2027;-;-
+Taekwondo;Africa Open Solidarity 2027;-;-
+Taekwondo;Albania Open 2027;-;-
+Taekwondo;Altaic Open Championships 2027;-;-
+Taekwondo;Australian Open 2027;-;-
+Taekwondo;Balkan Cup 2027;-;-
+Taekwondo;Bosnia Open 2027;-;-
+Taekwondo;Brazil Open 2027;-;-
+Taekwondo;British Taekwondo International Open Manchester 2027;-;-
+Taekwondo;Dominican Open 2027;-;-
+Taekwondo;Dracula Open 2027;-;-
+Taekwondo;Fujairah 6th Arab Cup 2027;-;-
+Taekwondo;German Open 2027;-;-
+Taekwondo;Greece Open 2027;-;-
+Taekwondo;India International Open Championship 2027;-;-
+Taekwondo;Kazakhstan Open 2027;-;-
+Taekwondo;Luxembourg Open 2027;-;-
+Taekwondo;Montenegro Podgorica Open 2027;-;-
+Taekwondo;Nations Cup 2027;-;-
+Taekwondo;Oceania Championships 2027;-;-
+Taekwondo;Polish Open Warsaw Cup 2027;-;-
+Taekwondo;Portugal Open 2027;-;-
+Taekwondo;Riga Open 2027;-;-
+Taekwondo;Skopje Open Ramus 2027;-;-
+Taekwondo;Slovenia Open 2027;-;-
+Taekwondo;Solidarity Open 2027;-;-
+Taekwondo;Swiss Open 2027;-;-
+Taekwondo;The 2nd CJ Vietnam Open 2027;-;-
+Taekwondo;Uzbekistan Open 2027;-;-
+Taekwondo;WT President's Cup - Asia 2027;-;-
+Taekwondo;WT President's Cup Europe 2027;-;-
+Taekwondo;WT President's Cup Oceania 2027;-;-
+Taekwondo;WT President's Cup Pan Am 2027;-;-
+Tennis ATP;Brisbane 2027;-;-
+Tennis ATP;Hong Kong 2027;-;-
+Tennis ATP;United Cup 2027;-;-
+Tennis ATP;Adelaide 2027;-;-
+Tennis ATP;Auckland 2027;-;-
+Tennis ATP;Davis Cup Qualifiers 1st Round 2027;-;-
+Tennis ATP;Montpellier 2027;-;-
+Tennis ATP;Buenos Aires 2027;-;-
+Tennis ATP;Dallas 2027;-;-
+Tennis ATP;Rotterdam 2027;-;-
+Tennis ATP;Doha 2027;-;-
+Tennis ATP;Delray Beach 2027;-;-
+Tennis ATP;Rio de Janeiro 2027;-;-
+Tennis ATP;Acapulco 2027;-;-
+Tennis ATP;Dubai 2027;-;-
+Tennis ATP;Santiago 2027;-;-
+Tennis ATP;Bucharest 2027;-;-
+Tennis ATP;Houston 2027;-;-
+Tennis ATP;Marrakech 2027;-;-
+Tennis ATP;Monte Carlo 2027;-;-
+Tennis ATP;Barcelona 2027;-;-
+Tennis ATP;Munich 2027;-;-
+Tennis ATP;Madrid 2027;-;-
+Tennis ATP;Rome 2027;-;-
+Tennis ATP;Geneva 2027;-;-
+Tennis ATP;Hamburg 2027;-;-
+Tennis ATP;'s-Hertogenbosch 2027;-;-
+Tennis ATP;Stuttgart 2027;-;-
+Tennis ATP;Halle 2027;-;-
+Tennis ATP;Queen's Club 2027;-;-
+Tennis ATP;Eastbourne 2027;-;-
+Tennis ATP;Mallorca 2027;-;-
+Tennis ATP;Umag 2027;-;-
+Tennis ATP;Bastad 2027;-;-
+Tennis ATP;Gstaad 2027;-;-
+Tennis ATP;Kitzbuhel 2027;-;-
+Tennis ATP;Estoril 2027;-;-
+Tennis ATP;Los Cabos 2027;-;-
+Tennis ATP;Washington 2027;-;-
+Tennis ATP;Winston-Salem 2027;-;-
+Tennis ATP;Davis Cup Qualifiers 2nd Round 2027;-;-
+Tennis ATP;Chengdu 2027;-;-
+Tennis ATP;Hangzhou 2027;-;-
+Tennis ATP;Beijing 2027;-;-
+Tennis ATP;Tokyo 2027;-;-
+Tennis ATP;Shanghai 2027;-;-
+Tennis ATP;Almaty 2027;-;-
+Tennis ATP;Brussels 2027;-;-
+Tennis ATP;Lyon 2027;-;-
+Tennis ATP;Basel 2027;-;-
+Tennis ATP;Vienna 2027;-;-
+Tennis ATP;Paris 2027;-;-
+Tennis ATP;Stockholm 2027;-;-
+Tennis ATP;ATP Finals 2027;-;-
+Tennis ATP;Davis Cup Finals 2027;-;-
+Tennis WTA;Auckland 2027;-;-
+Tennis WTA;Brisbane 2027;-;-
+Tennis WTA;United Cup 2027;-;-
+Tennis WTA;Adelaide 2027;-;-
+Tennis WTA;Hobart 2027;-;-
+Tennis WTA;Abu Dhabi 2027;-;-
+Tennis WTA;Cluj-Napoca 2027;-;-
+Tennis WTA;Ostrava 2027;-;-
+Tennis WTA;Doha 2027;-;-
+Tennis WTA;Dubai 2027;-;-
+Tennis WTA;Austin 2027;-;-
+Tennis WTA;Mérida 2027;-;-
+Tennis WTA;Bogotá 2027;-;-
+Tennis WTA;Charleston 2027;-;-
+Tennis WTA;BJK Cup Qualifiers 2027;-;-
+Tennis WTA;Linz 2027;-;-
+Tennis WTA;Rouen 2027;-;-
+Tennis WTA;Stuttgart 2027;-;-
+Tennis WTA;Madrid 2027;-;-
+Tennis WTA;Rome 2027;-;-
+Tennis WTA;Rabat 2027;-;-
+Tennis WTA;Strasbourg 2027;-;-
+Tennis WTA;Queen's Club 2027;-;-
+Tennis WTA;Rosmalen 2027;-;-
+Tennis WTA;Nottingham 2027;-;-
+Tennis WTA;Berlin 2027;-;-
+Tennis WTA;Bad Homburg 2027;-;-
+Tennis WTA;Eastbourne 2027;-;-
+Tennis WTA;Athens 2027;-;-
+Tennis WTA;Iași 2027;-;-
+Tennis WTA;Hamburg 2027;-;-
+Tennis WTA;Prague 2027;-;-
+Tennis WTA;Memphis 2027;-;-
+Tennis WTA;Washington 2027;-;-
+Tennis WTA;Monterrey 2027;-;-
+Tennis WTA;Guadalajara 2027;-;-
+Tennis WTA;São Paulo 2027;-;-
+Tennis WTA;BJK Cup Finals 2027;-;-
+Tennis WTA;Seoul 2027;-;-
+Tennis WTA;Singapore 2027;-;-
+Tennis WTA;Beijing 2027;-;-
+Tennis WTA;Wuhan 2027;-;-
+Tennis WTA;Ningbo 2027;-;-
+Tennis WTA;Osaka 2027;-;-
+Tennis WTA;Guangzhou 2027;-;-
+Tennis WTA;Tokyo 2027;-;-
+Tennis WTA;Hong Kong 2027;-;-
+Tennis WTA;Chennai 2027;-;-
+Tennis WTA;WTA Finals 2027;-;-
+Tennis WTA;BJK Cup Play-offs 2027;-;-
+Triathlon;2027 Oceania Triathlon Sprint Championships Napier (NZL);-;-
+Triathlon;2027 Oceania Triathlon Mixed Relay Championships Napier (NZL) · Staffetta mista;-;-
+Triathlon;2027 Oceania Triathlon Championships Devonport (AUS);-;-
+Triathlon;2027 World Triathlon Cup Lanzarote (ESP);-;-
+Triathlon;2027 World Triathlon Cup Haikou (CHN);-;-
+Triathlon;2027 Oceania Triathlon SuperSprint Championships and Cup Runaway Bay (AUS);-;-
+Triathlon;2027 World Triathlon Cup Chengdu (CHN);-;-
+Triathlon;2027 World Triathlon Cup Chengdu (CHN) · Staffetta mista;-;-
+Triathlon;2027 Asia Triathlon Super Sprint Elite Youth U15 Championship Xuzhou (CHN);-;-
+Triathlon;2027 Europe Triathlon Championships Tarragona (ESP);-;-
+Triathlon;2027 Africa Triathlon Sprint Championships Blue Bay (MRI);-;-
+Triathlon;2027 World Triathlon Cup Huatulco (MEX);-;-
+Triathlon;2027 World Triathlon Cup Tiszaujvaros (HUN);-;-
+Triathlon;2027 Americas Triathlon Championships Antofagasta (CHI);-;-
+Triathlon;2027 Americas Triathlon Championships Antofagasta (CHI) · Staffetta mista;-;-
+Triathlon;2027 World Triathlon Cup Edmonton (CAN);-;-
+Triathlon;2027 World Triathlon Cup Edmonton (CAN) · Staffetta mista;-;-
+Triathlon;2027 Europe Triathlon Sprint and Relay Championships Elblag (POL);-;-
+Triathlon;2027 Europe Triathlon Sprint and Relay Championships Elblag (POL) · Staffetta mista;-;-
+Triathlon;2027 World Triathlon Cup Rio de Janeiro (BRA);-;-
+Triathlon;2027 World Triathlon Cup Asuncion (PAR);-;-
+Triathlon;2027 World Triathlon Cup Rome (ITA);-;-
+Triathlon;2027 World Triathlon Cup Rome (ITA) · Staffetta mista;-;-
+Triathlon;2027 Africa Triathlon Championships Hurghada (EGY);-;-
+Triathlon;2027 Africa Triathlon Championships Hurghada (EGY) · Staffetta mista;-;-
+Triathlon;2027 World Triathlon Cup Beijing (CHN);-;-
+Triathlon;2027 World Triathlon Cup Tongyeong (KOR);-;-
+Triathlon;2027 World Triathlon Cup San Pedro de la Paz (CHI);-;-
+Triathlon;2027 World Triathlon Cup Hong Kong (HKG);-;-
+Triathlon;2027 World Triathlon Cup Hong Kong (HKG) · Staffetta mista;-;-
+Triathlon;2027 World Triathlon Cup Iquique (CHI);-;-
+Triathlon;2027 World Triathlon Cup Miyazaki (JPN);-;-
+Triathlon;2027 World Triathlon Cup Tauranga (NZL);-;-
+Triathlon;2027 Asia Triathlon Sprint Championships Aqaba (JOR);-;-
+Triathlon;2027 World Triathlon Women's Cup Dubai (UAE);-;-
+Canoe Sprint;2027 COPAC Pan American Sprint Championships Montreal (CAN);-;-
+Canoe Sprint;2027 CAC African Canoe Sprint Championships Boumerdes (ALG);-;-
+Canoe Sprint;2027 South American Canoe Sprint Championships Quillon (CHI);-;-
+Canoe Sprint;2027 Oceania Canoe Sprint Championships Adelaide (AUS);-;-
+Skateboarding;Asian Skateboarding Championships 2027 - Meishan (CHN);-;-
+BMX-Race;Oceanian Continental Championships 2027 (AUS);-;-
+BMX-Race;American Continental Championships 2027 (COL);-;-
+BMX-Race;Asian Continental Championships 2027 (MAS);-;-
+BMX-Race;African Continental Championships 2027 (RSA);-;-
+BMX Freestyle;Oceanian Continental Championships 2027 (AUS);-;-
+BMX Freestyle;Asian Continental Championships 2027 (CHN);-;-
+BMX Freestyle;American Continental Championships 2027 (CHI);-;-
+MTB;Oceanian Continental Championships 2027 (AUS);-;-
+MTB;American Continental Championships 2027 (PAR);-;-
+MTB;African Continental Championships 2027 (CIV);-;-
+MTB;Asian Continental Championships 2027 (UZB);-;-
+Cycling Track;Oceania Track Championships 2027 (NZL);-;-
+Cycling Track;Campeonato Panamericano Pista Elite 2027 (CHI);-;-
+Cycling Track;Asian Track Cycling Continental Championships 2027 (PHI);-;-
+Cycling Track;CAC Track African Championships - Championnats Africains CAC Piste 2027 (NGR);-;-
+Cycling Road;Santos Tour Down Under 2027 (AUS) · Prologue;-;-
+Cycling Road;Mapei Cadel Evans Great Ocean Road Race - Women 2027 (AUS);-;-
+Cycling Road;Mapei Cadel Evans Great Ocean Road Race - Men 2027 (AUS);-;-
+Cycling Road;Asian Road Cycling Championships 2027 (KSA);-;-
+Cycling Road;UAE Tour 2027 (UAE) · Stage 2;-;-
+Cycling Road;Omloop Nieuwsblad 2027 (BEL);-;-
+Cycling Road;Road Continental Pan-Am Championships 2027 (COL);-;-
+Cycling Road;Ronde Van Brugge - Tour of Bruges 2027 (BEL);-;-
+Cycling Road;E3 Saxo Classic 2027 (BEL);-;-
+Cycling Road;In Flanders Fields - In Wevelgem 2027 (BEL);-;-
+Cycling Road;In Flanders Fields - From Middelkerke to Wevelgem 2027 (BEL);-;-
+Cycling Road;Dwars door Vlaanderen - A travers la Flandre 2027 (BEL);-;-
+Cycling Road;Dwars door Vlaanderen / A travers la Flandre 2027 (BEL);-;-
+Cycling Road;Itzulia Basque Country 2027 (ESP) · Stage 1;-;-
+Cycling Road;Oceania Road Championships 2027 (AUS);-;-
+Cycling Road;Eschborn-Frankfurt 2027 (GER);-;-
+Cycling Road;Copenhagen Sprint 2027 (DEN);-;-
+Cycling Road;Tour de Suisse Women 2027 (SUI) · Stage 4;-;-
+Cycling Road;DSSK (Donostia San Sebastian Klasikoa) 2027 (ESP);-;-
+Cycling Road;Tour de Pologne 2027 (POL) · Stage 7;-;-
+Cycling Road;ADAC Cyclassics 2027 (GER);-;-
+Cycling Road;La Vuelta Ciclista a España 2027 (ESP) · Stage 1;-;-
+Cycling Road;Classic Lorient Agglomération 2027 (FRA);-;-
+Cycling Road;Bretagne Classic - CIC 2027 (FRA);-;-
+Cycling Road;La Vuelta Ciclista a España 2027 (ESP) · Stage 18;-;-
+Cycling Road;Grand Prix Cycliste de Québec 2027 (CAN);-;-
+Cycling Road;Grand Prix Cycliste de Montréal 2027 (CAN);-;-
+Cycling Road;CAC Road Cycling African Championships 2027 (KEN);-;-
+Weightlifting;Commonwealth Junior Championships 2027;-;-
+Weightlifting;Oceania Junior Championships 2027;-;-
+Weightlifting;Oceania Senior Championships 2027;-;-
+Weightlifting;African Championships 2027;-;-
+Weightlifting;Asian Junior Championships 2027;-;-
+Squash;Rich Venus Karachi Open 2027;-;-
+Squash;Texas Open 2027;-;-
+Squash;Squash Australian Open 2027;-;-
+Squash;Optasia Championships 2027;-;-
+Squash;Grasshopper Cup 2027;-;-
+Squash;London Squash Classic 2027;-;-
+Squash;Silicon Valley Open 2027 presented by Oracle NetSuite;-;-
+Squash;China Squash Open 2027;-;-
